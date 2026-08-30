@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "../settings/settings";
 import type { PetState } from "../pet/petState";
-import { canSpeakProactively, nextAgentHeartbeatDelayMs } from "./heartbeat";
+import {
+  assessProactiveMessage,
+  buildHeartbeatContextSignals,
+  canSpeakProactively,
+  nextAgentHeartbeatDelayMs,
+} from "./heartbeat";
 
 const state: PetState = {
   energy: 80,
@@ -22,10 +27,28 @@ describe("Agent Heartbeat proactive policy", () => {
   });
 
   it("absolutely blocks speech while proactive interaction is off", () => {
-    expect(canSpeakProactively(DEFAULT_SETTINGS, state, [], 10_000)).toEqual({
+    expect(
+      canSpeakProactively(
+        { ...DEFAULT_SETTINGS, proactiveInteraction: false },
+        state,
+        [],
+        10_000,
+      ),
+    ).toEqual({
       allowed: false,
       reason: "proactive_interaction_off",
     });
+  });
+
+  it("blocks a disabled heartbeat before any proactive decision", () => {
+    expect(
+      canSpeakProactively(
+        { ...DEFAULT_SETTINGS, agentHeartbeat: false },
+        state,
+        [],
+        10_000,
+      ),
+    ).toEqual({ allowed: false, reason: "heartbeat_disabled" });
   });
 
   it("enforces cooldown and hourly limits", () => {
@@ -78,5 +101,94 @@ describe("Agent Heartbeat proactive policy", () => {
         10_000,
       ),
     ).toEqual({ allowed: false, reason: "agent_sleeping" });
+  });
+
+  it("debug gates bypass only production pacing gates", () => {
+    const now = 20 * 60_000;
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      proactiveInteraction: true,
+      proactiveCooldownMinutes: 30,
+      maxProactiveMessagesPerHour: 1,
+    };
+    const recentlyUsedState = {
+      ...state,
+      lastUserInteractionAt: now - 1_000,
+    };
+    expect(
+      canSpeakProactively(settings, recentlyUsedState, [now - 2_000], now),
+    ).toEqual({ allowed: false, reason: "recent_user_interaction" });
+    expect(
+      canSpeakProactively(
+        settings,
+        recentlyUsedState,
+        [now - 2_000],
+        now,
+        "force_speak",
+      ),
+    ).toEqual({ allowed: true, reason: "policy_allows" });
+
+    expect(
+      canSpeakProactively(
+        { ...settings, doNotDisturb: true },
+        recentlyUsedState,
+        [now - 2_000],
+        now,
+        "force_speak",
+      ),
+    ).toEqual({ allowed: false, reason: "do_not_disturb" });
+  });
+
+  it("builds grounded heartbeat signals without guessing user activity", () => {
+    const now = new Date(2026, 0, 2, 14, 30).getTime();
+    const signals = buildHeartbeatContextSignals(
+      {
+        ...state,
+        mood: "curious",
+        energy: 67,
+        currentGoal: "keep company quietly",
+        lastUserInteractionAt: now - 42 * 60_000,
+        lastAgentInteractionAt: now - 18 * 60_000,
+      },
+      [now - 10 * 60_000, now - 2 * 60 * 60_000],
+      ["早呀。", "窗边待一会儿也很好。"],
+      [{ dueAt: now + 25 * 60_000 }, {}],
+      now,
+    );
+
+    expect(signals.localTime.timeOfDay).toBe("afternoon");
+    expect(signals.interaction).toEqual({
+      minutesSinceUserInteraction: 42,
+      minutesSinceAgentInteraction: 18,
+    });
+    expect(signals.companion).toEqual(
+      expect.objectContaining({ mood: "curious", energy: 67 }),
+    );
+    expect(signals.proactiveHistory).toEqual({
+      messagesThisHour: 1,
+      recentMessages: ["早呀。", "窗边待一会儿也很好。"],
+    });
+    expect(signals.pendingReminders).toEqual({
+      count: 2,
+      overdueCount: 0,
+      dueSoonCount: 1,
+    });
+    expect(JSON.stringify(signals)).not.toContain("稍后喝水");
+    expect(JSON.stringify(signals)).not.toContain("screen");
+    expect(JSON.stringify(signals)).not.toContain("userActivity");
+  });
+
+  it("suppresses long or near-duplicate proactive copy", () => {
+    expect(assessProactiveMessage("要不要休息一下？", [])).toEqual({
+      allowed: true,
+      reason: "content_ok",
+    });
+    expect(
+      assessProactiveMessage("要不要，休息一下呀？", ["要不要休息一下呀？"]),
+    ).toEqual({ allowed: false, reason: "near_duplicate" });
+    expect(assessProactiveMessage("好".repeat(81), [])).toEqual({
+      allowed: false,
+      reason: "message_too_long",
+    });
   });
 });

@@ -1,0 +1,2333 @@
+{
+  "ok": true,
+  "canonical": {
+    "file": "src/assets/pets/remi_hanfu/idle_1.png",
+    "alphaBbox": [
+      92,
+      16,
+      932,
+      1489
+    ],
+    "headHeight": 524,
+    "faceBbox": [
+      363,
+      323,
+      636,
+      540
+    ],
+    "faceWidth": 273,
+    "eyeCenters": [
+      [
+        418.08,
+        410.37
+      ],
+      [
+        586.11,
+        395.04
+      ]
+    ],
+    "eyeDistance": 168.03,
+    "eyeY": 402.71,
+    "leftOrnament": [
+      343.04,
+      482.84
+    ],
+    "rightOrnament": [
+      661.32,
+      514.26
+    ]
+  },
+  "thresholds": {
+    "headHeightDriftRatio": 0.08,
+    "faceWidthDriftRatio": 0.08,
+    "eyeDistanceDriftRatio": 0.1,
+    "eyeYWithinFaceDelta": 0.16,
+    "ornamentRelativeToFaceWidthDelta": 0.22
+  },
+  "frames": [
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/idle_1.png",
+      "alphaBbox": [
+        86,
+        16,
+        939,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        363,
+        343,
+        632,
+        540
+      ],
+      "faceWidth": 269,
+      "eyeCenters": [
+        [
+          418.26,
+          409.07
+        ],
+        [
+          593.11,
+          398.3
+        ]
+      ],
+      "eyeDistance": 174.85,
+      "eyeY": 403.69,
+      "leftOrnament": [
+        341.68,
+        483.11
+      ],
+      "rightOrnament": [
+        657.61,
+        517.1
+      ],
+      "faceWidthDriftRatio": 0.01465,
+      "headHeightDriftRatio": 0.0,
+      "eyeDistanceToFaceWidth": 0.65,
+      "eyeDistanceDriftRatio": 0.03451,
+      "eyeYWithinFace": 0.30807,
+      "leftOrnamentRelativeDrift": 0.03394,
+      "rightOrnamentRelativeDrift": 0.02225,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/idle_2.png",
+      "alphaBbox": [
+        94,
+        16,
+        929,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        375,
+        391,
+        631,
+        540
+      ],
+      "faceWidth": 256,
+      "eyeCenters": [
+        [
+          429.77,
+          429.7
+        ],
+        [
+          580.65,
+          432.54
+        ]
+      ],
+      "eyeDistance": 150.88,
+      "eyeY": 431.12,
+      "leftOrnament": [
+        361.33,
+        481.93
+      ],
+      "rightOrnament": [
+        655.36,
+        512.89
+      ],
+      "faceWidthDriftRatio": 0.06227,
+      "headHeightDriftRatio": 0.0,
+      "eyeDistanceToFaceWidth": 0.58937,
+      "eyeDistanceDriftRatio": 0.02612,
+      "eyeYWithinFace": 0.26926,
+      "leftOrnamentRelativeDrift": 0.12544,
+      "rightOrnamentRelativeDrift": 0.11806,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/idle_3.png",
+      "alphaBbox": [
+        92,
+        16,
+        932,
+        1489
+      ],
+      "headHeight": 519,
+      "faceBbox": [
+        380,
+        332,
+        639,
+        535
+      ],
+      "faceWidth": 259,
+      "eyeCenters": [
+        [
+          430.98,
+          447.05
+        ],
+        [
+          601.02,
+          359.82
+        ]
+      ],
+      "eyeDistance": 170.04,
+      "eyeY": 403.44,
+      "leftOrnament": [
+        368.47,
+        475.55
+      ],
+      "rightOrnament": [
+        663.14,
+        495.42
+      ],
+      "faceWidthDriftRatio": 0.05128,
+      "headHeightDriftRatio": 0.00954,
+      "eyeDistanceToFaceWidth": 0.65653,
+      "eyeDistanceDriftRatio": 0.04103,
+      "eyeYWithinFace": 0.35192,
+      "leftOrnamentRelativeDrift": 0.03845,
+      "rightOrnamentRelativeDrift": 0.06408,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/idle_4.png",
+      "alphaBbox": [
+        90,
+        16,
+        933,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        375,
+        388,
+        632,
+        539
+      ],
+      "faceWidth": 257,
+      "eyeCenters": [
+        [
+          418.12,
+          408.37
+        ],
+        [
+          581.32,
+          432.42
+        ]
+      ],
+      "eyeDistance": 163.2,
+      "eyeY": 420.39,
+      "leftOrnament": [
+        362.26,
+        481.27
+      ],
+      "rightOrnament": [
+        656.55,
+        510.44
+      ],
+      "faceWidthDriftRatio": 0.05861,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.63502,
+      "eyeDistanceDriftRatio": 0.01952,
+      "eyeYWithinFace": 0.2145,
+      "leftOrnamentRelativeDrift": 0.12122,
+      "rightOrnamentRelativeDrift": 0.12054,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/idle_5.png",
+      "alphaBbox": [
+        96,
+        16,
+        929,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        376,
+        385,
+        633,
+        540
+      ],
+      "faceWidth": 257,
+      "eyeCenters": [
+        [
+          431.25,
+          445.47
+        ],
+        [
+          581.87,
+          433.4
+        ]
+      ],
+      "eyeDistance": 150.62,
+      "eyeY": 439.43,
+      "leftOrnament": [
+        361.03,
+        481.84
+      ],
+      "rightOrnament": [
+        657.64,
+        514.33
+      ],
+      "faceWidthDriftRatio": 0.05861,
+      "headHeightDriftRatio": 0.0,
+      "eyeDistanceToFaceWidth": 0.58607,
+      "eyeDistanceDriftRatio": 0.02942,
+      "eyeYWithinFace": 0.35116,
+      "leftOrnamentRelativeDrift": 0.11378,
+      "rightOrnamentRelativeDrift": 0.10153,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/walk_1.png",
+      "alphaBbox": [
+        85,
+        16,
+        940,
+        1488
+      ],
+      "headHeight": 539,
+      "faceBbox": [
+        407,
+        334,
+        688,
+        555
+      ],
+      "faceWidth": 281,
+      "eyeCenters": [
+        [
+          466.63,
+          418.1
+        ],
+        [
+          628.92,
+          448.38
+        ]
+      ],
+      "eyeDistance": 162.28,
+      "eyeY": 433.24,
+      "leftOrnament": [
+        379.79,
+        538.58
+      ],
+      "rightOrnament": [
+        724.93,
+        482.79
+      ],
+      "faceWidthDriftRatio": 0.0293,
+      "headHeightDriftRatio": 0.02863,
+      "eyeDistanceToFaceWidth": 0.57751,
+      "eyeDistanceDriftRatio": 0.03799,
+      "eyeYWithinFace": 0.44905,
+      "leftOrnamentRelativeDrift": 0.14865,
+      "rightOrnamentRelativeDrift": 0.17131,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/walk_2.png",
+      "alphaBbox": [
+        64,
+        16,
+        959,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        400,
+        328,
+        674,
+        540
+      ],
+      "faceWidth": 274,
+      "eyeCenters": [
+        [
+          453.96,
+          404.22
+        ],
+        [
+          616.48,
+          433.79
+        ]
+      ],
+      "eyeDistance": 162.52,
+      "eyeY": 419.0,
+      "leftOrnament": [
+        375.59,
+        503.26
+      ],
+      "rightOrnament": [
+        700.6,
+        484.32
+      ],
+      "faceWidthDriftRatio": 0.00366,
+      "headHeightDriftRatio": 0.0,
+      "eyeDistanceToFaceWidth": 0.59314,
+      "eyeDistanceDriftRatio": 0.02236,
+      "eyeYWithinFace": 0.42925,
+      "leftOrnamentRelativeDrift": 0.06666,
+      "rightOrnamentRelativeDrift": 0.11958,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/walk_3.png",
+      "alphaBbox": [
+        78,
+        16,
+        945,
+        1489
+      ],
+      "headHeight": 542,
+      "faceBbox": [
+        410,
+        342,
+        688,
+        558
+      ],
+      "faceWidth": 278,
+      "eyeCenters": [
+        [
+          441.55,
+          371.62
+        ],
+        [
+          645.15,
+          411.44
+        ]
+      ],
+      "eyeDistance": 203.59,
+      "eyeY": 391.53,
+      "leftOrnament": [
+        384.48,
+        526.59
+      ],
+      "rightOrnament": [
+        721.42,
+        526.48
+      ],
+      "faceWidthDriftRatio": 0.01832,
+      "headHeightDriftRatio": 0.03435,
+      "eyeDistanceToFaceWidth": 0.73234,
+      "eyeDistanceDriftRatio": 0.11684,
+      "eyeYWithinFace": 0.22931,
+      "leftOrnamentRelativeDrift": 0.08942,
+      "rightOrnamentRelativeDrift": 0.03925,
+      "errors": [],
+      "warnings": [
+        "eye-distance/face-width candidate drift 11.7%"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/walk_4.png",
+      "alphaBbox": [
+        76,
+        16,
+        949,
+        1489
+      ],
+      "headHeight": 542,
+      "faceBbox": [
+        388,
+        351,
+        661,
+        558
+      ],
+      "faceWidth": 273,
+      "eyeCenters": [
+        [
+          442.51,
+          419.46
+        ],
+        [
+          620.13,
+          412.79
+        ]
+      ],
+      "eyeDistance": 177.62,
+      "eyeY": 416.13,
+      "leftOrnament": [
+        362.01,
+        491.06
+      ],
+      "rightOrnament": [
+        693.78,
+        525.24
+      ],
+      "faceWidthDriftRatio": 0.0,
+      "headHeightDriftRatio": 0.03435,
+      "eyeDistanceToFaceWidth": 0.65062,
+      "eyeDistanceDriftRatio": 0.03513,
+      "eyeYWithinFace": 0.31464,
+      "leftOrnamentRelativeDrift": 0.05847,
+      "rightOrnamentRelativeDrift": 0.05182,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/walk_5.png",
+      "alphaBbox": [
+        92,
+        16,
+        931,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        374,
+        337,
+        645,
+        539
+      ],
+      "faceWidth": 271,
+      "eyeCenters": [
+        [
+          427.86,
+          406.1
+        ],
+        [
+          604.75,
+          399.58
+        ]
+      ],
+      "eyeDistance": 176.89,
+      "eyeY": 402.84,
+      "leftOrnament": [
+        348.1,
+        503.08
+      ],
+      "rightOrnament": [
+        676.68,
+        521.75
+      ],
+      "faceWidthDriftRatio": 0.00733,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.65273,
+      "eyeDistanceDriftRatio": 0.03724,
+      "eyeYWithinFace": 0.32594,
+      "leftOrnamentRelativeDrift": 0.05672,
+      "rightOrnamentRelativeDrift": 0.02486,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/walk_6.png",
+      "alphaBbox": [
+        94,
+        16,
+        931,
+        1489
+      ],
+      "headHeight": 516,
+      "faceBbox": [
+        382,
+        332,
+        636,
+        532
+      ],
+      "faceWidth": 254,
+      "eyeCenters": [
+        [
+          422.44,
+          403.08
+        ],
+        [
+          598.5,
+          392.24
+        ]
+      ],
+      "eyeDistance": 176.07,
+      "eyeY": 397.66,
+      "leftOrnament": [
+        363.14,
+        494.03
+      ],
+      "rightOrnament": [
+        665.56,
+        516.35
+      ],
+      "faceWidthDriftRatio": 0.0696,
+      "headHeightDriftRatio": 0.01527,
+      "eyeDistanceToFaceWidth": 0.69319,
+      "eyeDistanceDriftRatio": 0.07769,
+      "eyeYWithinFace": 0.3283,
+      "leftOrnamentRelativeDrift": 0.05617,
+      "rightOrnamentRelativeDrift": 0.03736,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/talk_1.png",
+      "alphaBbox": [
+        89,
+        16,
+        935,
+        1489
+      ],
+      "headHeight": 525,
+      "faceBbox": [
+        363,
+        343,
+        633,
+        541
+      ],
+      "faceWidth": 270,
+      "eyeCenters": [
+        [
+          419.32,
+          409.64
+        ],
+        [
+          594.32,
+          399.59
+        ]
+      ],
+      "eyeDistance": 175.0,
+      "eyeY": 404.61,
+      "leftOrnament": [
+        346.01,
+        496.27
+      ],
+      "rightOrnament": [
+        657.95,
+        518.41
+      ],
+      "faceWidthDriftRatio": 0.01099,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.64815,
+      "eyeDistanceDriftRatio": 0.03265,
+      "eyeYWithinFace": 0.31116,
+      "leftOrnamentRelativeDrift": 0.01647,
+      "rightOrnamentRelativeDrift": 0.02015,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/talk_2.png",
+      "alphaBbox": [
+        97,
+        16,
+        927,
+        1489
+      ],
+      "headHeight": 520,
+      "faceBbox": [
+        365,
+        384,
+        631,
+        536
+      ],
+      "faceWidth": 266,
+      "eyeCenters": [
+        [
+          430.4,
+          429.93
+        ],
+        [
+          580.48,
+          432.25
+        ]
+      ],
+      "eyeDistance": 150.08,
+      "eyeY": 431.09,
+      "leftOrnament": [
+        344.92,
+        475.01
+      ],
+      "rightOrnament": [
+        657.82,
+        511.08
+      ],
+      "faceWidthDriftRatio": 0.02564,
+      "headHeightDriftRatio": 0.00763,
+      "eyeDistanceToFaceWidth": 0.56421,
+      "eyeDistanceDriftRatio": 0.05128,
+      "eyeYWithinFace": 0.3098,
+      "leftOrnamentRelativeDrift": 0.13165,
+      "rightOrnamentRelativeDrift": 0.11141,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/talk_3.png",
+      "alphaBbox": [
+        97,
+        16,
+        927,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        371,
+        341,
+        632,
+        540
+      ],
+      "faceWidth": 261,
+      "eyeCenters": [
+        [
+          430.68,
+          445.08
+        ],
+        [
+          591.65,
+          397.8
+        ]
+      ],
+      "eyeDistance": 160.97,
+      "eyeY": 421.44,
+      "leftOrnament": [
+        355.83,
+        483.15
+      ],
+      "rightOrnament": [
+        656.91,
+        511.84
+      ],
+      "faceWidthDriftRatio": 0.04396,
+      "headHeightDriftRatio": 0.0,
+      "eyeDistanceToFaceWidth": 0.61674,
+      "eyeDistanceDriftRatio": 0.00125,
+      "eyeYWithinFace": 0.40422,
+      "leftOrnamentRelativeDrift": 0.02885,
+      "rightOrnamentRelativeDrift": 0.02994,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/talk_4.png",
+      "alphaBbox": [
+        92,
+        16,
+        932,
+        1489
+      ],
+      "headHeight": 525,
+      "faceBbox": [
+        377,
+        388,
+        633,
+        541
+      ],
+      "faceWidth": 256,
+      "eyeCenters": [
+        [
+          430.88,
+          447.57
+        ],
+        [
+          581.6,
+          434.59
+        ]
+      ],
+      "eyeDistance": 150.72,
+      "eyeY": 441.08,
+      "leftOrnament": [
+        368.51,
+        504.94
+      ],
+      "rightOrnament": [
+        657.72,
+        516.02
+      ],
+      "faceWidthDriftRatio": 0.06227,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.58875,
+      "eyeDistanceDriftRatio": 0.02674,
+      "eyeYWithinFace": 0.34693,
+      "leftOrnamentRelativeDrift": 0.05001,
+      "rightOrnamentRelativeDrift": 0.10197,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/talk_5.png",
+      "alphaBbox": [
+        94,
+        16,
+        929,
+        1489
+      ],
+      "headHeight": 525,
+      "faceBbox": [
+        379,
+        342,
+        632,
+        541
+      ],
+      "faceWidth": 253,
+      "eyeCenters": [
+        [
+          429.93,
+          430.32
+        ],
+        [
+          580.99,
+          434.22
+        ]
+      ],
+      "eyeDistance": 151.06,
+      "eyeY": 432.27,
+      "leftOrnament": [
+        366.01,
+        482.9
+      ],
+      "rightOrnament": [
+        656.95,
+        514.74
+      ],
+      "faceWidthDriftRatio": 0.07326,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.59708,
+      "eyeDistanceDriftRatio": 0.01842,
+      "eyeYWithinFace": 0.45362,
+      "leftOrnamentRelativeDrift": 0.03272,
+      "rightOrnamentRelativeDrift": 0.01487,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/think_1.png",
+      "alphaBbox": [
+        90,
+        17,
+        933,
+        1489
+      ],
+      "headHeight": 675,
+      "faceBbox": [
+        363,
+        336,
+        634,
+        692
+      ],
+      "faceWidth": 271,
+      "eyeCenters": [
+        [
+          394.82,
+          545.24
+        ],
+        [
+          602.1,
+          572.36
+        ]
+      ],
+      "eyeDistance": 207.29,
+      "eyeY": 558.8,
+      "leftOrnament": [
+        353.36,
+        629.85
+      ],
+      "rightOrnament": [
+        645.54,
+        646.45
+      ],
+      "faceWidthDriftRatio": 0.00733,
+      "headHeightDriftRatio": 0.28817,
+      "eyeDistanceToFaceWidth": 0.76491,
+      "eyeDistanceDriftRatio": 0.14941,
+      "eyeYWithinFace": 0.62584,
+      "leftOrnamentRelativeDrift": 0.24236,
+      "rightOrnamentRelativeDrift": 0.19226,
+      "errors": [],
+      "warnings": [
+        "head-height candidate drift 28.8%; inspect fixed crop/overlay",
+        "eye-distance/face-width candidate drift 14.9%",
+        "eye vertical/face-height candidate drift 0.26",
+        "left ornament/face-width candidate drift 0.24"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/think_2.png",
+      "alphaBbox": [
+        93,
+        16,
+        931,
+        1489
+      ],
+      "headHeight": 675,
+      "faceBbox": [
+        366,
+        319,
+        639,
+        691
+      ],
+      "faceWidth": 273,
+      "eyeCenters": [
+        [
+          397.35,
+          545.35
+        ],
+        [
+          602.08,
+          572.45
+        ]
+      ],
+      "eyeDistance": 204.73,
+      "eyeY": 558.9,
+      "leftOrnament": [
+        357.87,
+        611.95
+      ],
+      "rightOrnament": [
+        647.74,
+        638.66
+      ],
+      "faceWidthDriftRatio": 0.0,
+      "headHeightDriftRatio": 0.28817,
+      "eyeDistanceToFaceWidth": 0.74993,
+      "eyeDistanceDriftRatio": 0.13443,
+      "eyeYWithinFace": 0.64489,
+      "leftOrnamentRelativeDrift": 0.20826,
+      "rightOrnamentRelativeDrift": 0.19609,
+      "errors": [],
+      "warnings": [
+        "head-height candidate drift 28.8%; inspect fixed crop/overlay",
+        "eye-distance/face-width candidate drift 13.4%",
+        "eye vertical/face-height candidate drift 0.28"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/think_3.png",
+      "alphaBbox": [
+        95,
+        16,
+        929,
+        1489
+      ],
+      "headHeight": 669,
+      "faceBbox": [
+        369,
+        305,
+        634,
+        685
+      ],
+      "faceWidth": 265,
+      "eyeCenters": [
+        [
+          399.7,
+          535.35
+        ],
+        [
+          603.9,
+          560.74
+        ]
+      ],
+      "eyeDistance": 204.2,
+      "eyeY": 548.04,
+      "leftOrnament": [
+        358.36,
+        615.7
+      ],
+      "rightOrnament": [
+        644.15,
+        635.12
+      ],
+      "faceWidthDriftRatio": 0.0293,
+      "headHeightDriftRatio": 0.27672,
+      "eyeDistanceToFaceWidth": 0.77057,
+      "eyeDistanceDriftRatio": 0.15507,
+      "eyeYWithinFace": 0.63958,
+      "leftOrnamentRelativeDrift": 0.26944,
+      "rightOrnamentRelativeDrift": 0.23208,
+      "errors": [],
+      "warnings": [
+        "head-height candidate drift 27.7%; inspect fixed crop/overlay",
+        "eye-distance/face-width candidate drift 15.5%",
+        "eye vertical/face-height candidate drift 0.27",
+        "left ornament/face-width candidate drift 0.27",
+        "right ornament/face-width candidate drift 0.23"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/think_4.png",
+      "alphaBbox": [
+        95,
+        16,
+        929,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        365,
+        325,
+        637,
+        540
+      ],
+      "faceWidth": 272,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        349.8,
+        471.09
+      ],
+      "rightOrnament": [
+        656.67,
+        497.19
+      ],
+      "faceWidthDriftRatio": 0.00366,
+      "headHeightDriftRatio": 0.0,
+      "leftOrnamentRelativeDrift": 0.04929,
+      "rightOrnamentRelativeDrift": 0.06844,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/sleep_1.png",
+      "alphaBbox": [
+        91,
+        16,
+        933,
+        1489
+      ],
+      "headHeight": 525,
+      "faceBbox": [
+        364,
+        269,
+        639,
+        541
+      ],
+      "faceWidth": 275,
+      "eyeCenters": [
+        [
+          396.79,
+          320.89
+        ],
+        [
+          601.92,
+          319.56
+        ]
+      ],
+      "eyeDistance": 205.13,
+      "eyeY": 320.23,
+      "leftOrnament": [
+        345.6,
+        463.02
+      ],
+      "rightOrnament": [
+        662.56,
+        488.86
+      ],
+      "faceWidthDriftRatio": 0.00733,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.74593,
+      "eyeDistanceDriftRatio": 0.13043,
+      "eyeYWithinFace": 0.18835,
+      "leftOrnamentRelativeDrift": 0.02375,
+      "rightOrnamentRelativeDrift": 0.0073,
+      "errors": [],
+      "warnings": [
+        "eye-distance/face-width candidate drift 13.0%",
+        "eye vertical/face-height candidate drift 0.18"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/sleep_2.png",
+      "alphaBbox": [
+        94,
+        16,
+        930,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        364,
+        268,
+        639,
+        538
+      ],
+      "faceWidth": 275,
+      "eyeCenters": [
+        [
+          394.0,
+          332.41
+        ],
+        [
+          601.15,
+          316.91
+        ]
+      ],
+      "eyeDistance": 207.15,
+      "eyeY": 324.66,
+      "leftOrnament": [
+        345.98,
+        462.48
+      ],
+      "rightOrnament": [
+        661.9,
+        486.9
+      ],
+      "faceWidthDriftRatio": 0.00733,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.75327,
+      "eyeDistanceDriftRatio": 0.13778,
+      "eyeYWithinFace": 0.20985,
+      "leftOrnamentRelativeDrift": 0.02923,
+      "rightOrnamentRelativeDrift": 0.00967,
+      "errors": [],
+      "warnings": [
+        "eye-distance/face-width candidate drift 13.8%"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/sleep_3.png",
+      "alphaBbox": [
+        98,
+        16,
+        927,
+        1489
+      ],
+      "headHeight": 511,
+      "faceBbox": [
+        364,
+        342,
+        638,
+        527
+      ],
+      "faceWidth": 274,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        345.99,
+        444.13
+      ],
+      "rightOrnament": [
+        660.94,
+        472.15
+      ],
+      "faceWidthDriftRatio": 0.00366,
+      "headHeightDriftRatio": 0.02481,
+      "leftOrnamentRelativeDrift": 0.15309,
+      "rightOrnamentRelativeDrift": 0.16599,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/sleep_4.png",
+      "alphaBbox": [
+        93,
+        16,
+        931,
+        1489
+      ],
+      "headHeight": 525,
+      "faceBbox": [
+        367,
+        347,
+        642,
+        541
+      ],
+      "faceWidth": 275,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        350.03,
+        459.92
+      ],
+      "rightOrnament": [
+        665.83,
+        483.97
+      ],
+      "faceWidthDriftRatio": 0.00733,
+      "headHeightDriftRatio": 0.00191,
+      "leftOrnamentRelativeDrift": 0.13067,
+      "rightOrnamentRelativeDrift": 0.15792,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/curious_1.png",
+      "alphaBbox": [
+        89,
+        14,
+        935,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        377,
+        380,
+        642,
+        536
+      ],
+      "faceWidth": 265,
+      "eyeCenters": [
+        [
+          426.4,
+          431.17
+        ],
+        [
+          571.58,
+          432.15
+        ]
+      ],
+      "eyeDistance": 145.18,
+      "eyeY": 431.66,
+      "leftOrnament": [
+        366.09,
+        487.09
+      ],
+      "rightOrnament": [
+        667.84,
+        510.95
+      ],
+      "faceWidthDriftRatio": 0.0293,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.54785,
+      "eyeDistanceDriftRatio": 0.06765,
+      "eyeYWithinFace": 0.33115,
+      "leftOrnamentRelativeDrift": 0.08455,
+      "rightOrnamentRelativeDrift": 0.10345,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/curious_2.png",
+      "alphaBbox": [
+        90,
+        15,
+        934,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        376,
+        337,
+        646,
+        537
+      ],
+      "faceWidth": 270,
+      "eyeCenters": [
+        [
+          435.42,
+          437.37
+        ],
+        [
+          576.95,
+          438.29
+        ]
+      ],
+      "eyeDistance": 141.52,
+      "eyeY": 437.83,
+      "leftOrnament": [
+        370.01,
+        474.27
+      ],
+      "rightOrnament": [
+        670.71,
+        503.73
+      ],
+      "faceWidthDriftRatio": 0.01099,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.52415,
+      "eyeDistanceDriftRatio": 0.09135,
+      "eyeYWithinFace": 0.50415,
+      "leftOrnamentRelativeDrift": 0.07139,
+      "rightOrnamentRelativeDrift": 0.05602,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/curious_3.png",
+      "alphaBbox": [
+        90,
+        15,
+        933,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        386,
+        381,
+        641,
+        537
+      ],
+      "faceWidth": 255,
+      "eyeCenters": [
+        [
+          427.9,
+          432.68
+        ],
+        [
+          571.12,
+          432.88
+        ]
+      ],
+      "eyeDistance": 143.22,
+      "eyeY": 432.78,
+      "leftOrnament": [
+        376.96,
+        486.88
+      ],
+      "rightOrnament": [
+        666.43,
+        511.48
+      ],
+      "faceWidthDriftRatio": 0.06593,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.56165,
+      "eyeDistanceDriftRatio": 0.05385,
+      "eyeYWithinFace": 0.33192,
+      "leftOrnamentRelativeDrift": 0.08727,
+      "rightOrnamentRelativeDrift": 0.0976,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/curious_4.png",
+      "alphaBbox": [
+        90,
+        15,
+        933,
+        1489
+      ],
+      "headHeight": 520,
+      "faceBbox": [
+        376,
+        379,
+        642,
+        535
+      ],
+      "faceWidth": 266,
+      "eyeCenters": [
+        [
+          426.86,
+          432.09
+        ],
+        [
+          572.0,
+          433.54
+        ]
+      ],
+      "eyeDistance": 145.14,
+      "eyeY": 432.81,
+      "leftOrnament": [
+        365.25,
+        485.73
+      ],
+      "rightOrnament": [
+        667.8,
+        509.41
+      ],
+      "faceWidthDriftRatio": 0.02564,
+      "headHeightDriftRatio": 0.00763,
+      "eyeDistanceToFaceWidth": 0.54564,
+      "eyeDistanceDriftRatio": 0.06986,
+      "eyeYWithinFace": 0.34494,
+      "leftOrnamentRelativeDrift": 0.08647,
+      "rightOrnamentRelativeDrift": 0.1062,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/wave_1.png",
+      "alphaBbox": [
+        92,
+        18,
+        933,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        379,
+        342,
+        639,
+        541
+      ],
+      "faceWidth": 260,
+      "eyeCenters": [
+        [
+          434.26,
+          447.58
+        ],
+        [
+          585.69,
+          434.96
+        ]
+      ],
+      "eyeDistance": 151.44,
+      "eyeY": 441.27,
+      "leftOrnament": [
+        364.7,
+        485.83
+      ],
+      "rightOrnament": [
+        677.07,
+        557.44
+      ],
+      "faceWidthDriftRatio": 0.04762,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.58246,
+      "eyeDistanceDriftRatio": 0.03303,
+      "eyeYWithinFace": 0.49884,
+      "leftOrnamentRelativeDrift": 0.02523,
+      "rightOrnamentRelativeDrift": 0.15253,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/wave_2.png",
+      "alphaBbox": [
+        92,
+        18,
+        931,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        379,
+        325,
+        637,
+        541
+      ],
+      "faceWidth": 258,
+      "eyeCenters": [
+        [
+          434.09,
+          447.7
+        ],
+        [
+          585.51,
+          435.15
+        ]
+      ],
+      "eyeDistance": 151.42,
+      "eyeY": 441.43,
+      "leftOrnament": [
+        366.61,
+        485.74
+      ],
+      "rightOrnament": [
+        663.58,
+        542.35
+      ],
+      "faceWidthDriftRatio": 0.05495,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.5869,
+      "eyeDistanceDriftRatio": 0.0286,
+      "eyeYWithinFace": 0.53903,
+      "leftOrnamentRelativeDrift": 0.02995,
+      "rightOrnamentRelativeDrift": 0.12112,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.17"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/wave_3.png",
+      "alphaBbox": [
+        93,
+        18,
+        931,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        379,
+        325,
+        642,
+        541
+      ],
+      "faceWidth": 263,
+      "eyeCenters": [
+        [
+          434.05,
+          448.01
+        ],
+        [
+          585.22,
+          436.85
+        ]
+      ],
+      "eyeDistance": 151.17,
+      "eyeY": 442.43,
+      "leftOrnament": [
+        368.32,
+        479.42
+      ],
+      "rightOrnament": [
+        684.22,
+        556.6
+      ],
+      "faceWidthDriftRatio": 0.03663,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.57479,
+      "eyeDistanceDriftRatio": 0.0407,
+      "eyeYWithinFace": 0.54366,
+      "leftOrnamentRelativeDrift": 0.0345,
+      "rightOrnamentRelativeDrift": 0.18006,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.18"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/wave_4.png",
+      "alphaBbox": [
+        94,
+        18,
+        930,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        380,
+        391,
+        635,
+        541
+      ],
+      "faceWidth": 255,
+      "eyeCenters": [
+        [
+          433.34,
+          448.38
+        ],
+        [
+          585.06,
+          435.66
+        ]
+      ],
+      "eyeDistance": 151.72,
+      "eyeY": 442.02,
+      "leftOrnament": [
+        367.76,
+        485.75
+      ],
+      "rightOrnament": [
+        674.88,
+        558.76
+      ],
+      "faceWidthDriftRatio": 0.06593,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.59498,
+      "eyeDistanceDriftRatio": 0.02051,
+      "eyeYWithinFace": 0.34013,
+      "leftOrnamentRelativeDrift": 0.11342,
+      "rightOrnamentRelativeDrift": 0.08789,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/wave_5.png",
+      "alphaBbox": [
+        92,
+        19,
+        932,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        367,
+        327,
+        641,
+        543
+      ],
+      "faceWidth": 274,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        352.69,
+        473.49
+      ],
+      "rightOrnament": [
+        666.61,
+        536.02
+      ],
+      "faceWidthDriftRatio": 0.00366,
+      "headHeightDriftRatio": 0.0,
+      "leftOrnamentRelativeDrift": 0.05197,
+      "rightOrnamentRelativeDrift": 0.06554,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/stretch_1.png",
+      "alphaBbox": [
+        66,
+        15,
+        957,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        371,
+        338,
+        639,
+        537
+      ],
+      "faceWidth": 268,
+      "eyeCenters": [
+        [
+          426.61,
+          404.45
+        ],
+        [
+          598.67,
+          396.65
+        ]
+      ],
+      "eyeDistance": 172.07,
+      "eyeY": 400.55,
+      "leftOrnament": [
+        263.05,
+        512.15
+      ],
+      "rightOrnament": [
+        752.26,
+        512.47
+      ],
+      "faceWidthDriftRatio": 0.01832,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.64205,
+      "eyeDistanceDriftRatio": 0.02656,
+      "eyeYWithinFace": 0.31432,
+      "leftOrnamentRelativeDrift": 0.34188,
+      "rightOrnamentRelativeDrift": 0.33069,
+      "errors": [],
+      "warnings": [
+        "left ornament/face-width candidate drift 0.34",
+        "right ornament/face-width candidate drift 0.33"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/stretch_2.png",
+      "alphaBbox": [
+        68,
+        17,
+        956,
+        1489
+      ],
+      "headHeight": 491,
+      "faceBbox": [
+        380,
+        298,
+        634,
+        508
+      ],
+      "faceWidth": 254,
+      "eyeCenters": [
+        [
+          438.74,
+          414.56
+        ],
+        [
+          583.17,
+          404.0
+        ]
+      ],
+      "eyeDistance": 144.43,
+      "eyeY": 409.28,
+      "leftOrnament": [
+        269.95,
+        468.65
+      ],
+      "rightOrnament": [
+        748.56,
+        472.38
+      ],
+      "faceWidthDriftRatio": 0.0696,
+      "headHeightDriftRatio": 0.06298,
+      "eyeDistanceToFaceWidth": 0.56862,
+      "eyeDistanceDriftRatio": 0.04687,
+      "eyeYWithinFace": 0.5299,
+      "leftOrnamentRelativeDrift": 0.36697,
+      "rightOrnamentRelativeDrift": 0.35953,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.16",
+        "left ornament/face-width candidate drift 0.37",
+        "right ornament/face-width candidate drift 0.36"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/stretch_3.png",
+      "alphaBbox": [
+        100,
+        18,
+        923,
+        1489
+      ],
+      "headHeight": 520,
+      "faceBbox": [
+        381,
+        325,
+        645,
+        538
+      ],
+      "faceWidth": 264,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        289.0,
+        517.8
+      ],
+      "rightOrnament": [
+        736.56,
+        517.21
+      ],
+      "faceWidthDriftRatio": 0.03297,
+      "headHeightDriftRatio": 0.00763,
+      "leftOrnamentRelativeDrift": 0.30839,
+      "rightOrnamentRelativeDrift": 0.25498,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state",
+        "left ornament/face-width candidate drift 0.31",
+        "right ornament/face-width candidate drift 0.25"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/stretch_4.png",
+      "alphaBbox": [
+        59,
+        20,
+        965,
+        1489
+      ],
+      "headHeight": 518,
+      "faceBbox": [
+        378,
+        389,
+        634,
+        538
+      ],
+      "faceWidth": 256,
+      "eyeCenters": [
+        [
+          421.0,
+          408.86
+        ],
+        [
+          583.27,
+          429.72
+        ]
+      ],
+      "eyeDistance": 162.27,
+      "eyeY": 419.29,
+      "leftOrnament": [
+        269.73,
+        525.23
+      ],
+      "rightOrnament": [
+        749.05,
+        528.95
+      ],
+      "faceWidthDriftRatio": 0.06227,
+      "headHeightDriftRatio": 0.01145,
+      "eyeDistanceToFaceWidth": 0.63387,
+      "eyeDistanceDriftRatio": 0.01837,
+      "eyeYWithinFace": 0.20329,
+      "leftOrnamentRelativeDrift": 0.35382,
+      "rightOrnamentRelativeDrift": 0.35981,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.16",
+        "left ornament/face-width candidate drift 0.35",
+        "right ornament/face-width candidate drift 0.36"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/stretch_5.png",
+      "alphaBbox": [
+        68,
+        15,
+        955,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        380,
+        379,
+        638,
+        537
+      ],
+      "faceWidth": 258,
+      "eyeCenters": [
+        [
+          426.1,
+          402.15
+        ],
+        [
+          586.87,
+          430.72
+        ]
+      ],
+      "eyeDistance": 160.76,
+      "eyeY": 416.43,
+      "leftOrnament": [
+        272.86,
+        512.3
+      ],
+      "rightOrnament": [
+        749.37,
+        514.87
+      ],
+      "faceWidthDriftRatio": 0.05495,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.6231,
+      "eyeDistanceDriftRatio": 0.00761,
+      "eyeYWithinFace": 0.2369,
+      "leftOrnamentRelativeDrift": 0.34289,
+      "rightOrnamentRelativeDrift": 0.34887,
+      "errors": [],
+      "warnings": [
+        "left ornament/face-width candidate drift 0.34",
+        "right ornament/face-width candidate drift 0.35"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/happy_1.png",
+      "alphaBbox": [
+        90,
+        20,
+        933,
+        1489
+      ],
+      "headHeight": 522,
+      "faceBbox": [
+        377,
+        394,
+        632,
+        542
+      ],
+      "faceWidth": 255,
+      "eyeCenters": [
+        [
+          416.18,
+          416.78
+        ],
+        [
+          581.24,
+          434.85
+        ]
+      ],
+      "eyeDistance": 165.06,
+      "eyeY": 425.81,
+      "leftOrnament": [
+        364.66,
+        482.95
+      ],
+      "rightOrnament": [
+        656.54,
+        509.72
+      ],
+      "faceWidthDriftRatio": 0.06593,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.64729,
+      "eyeDistanceDriftRatio": 0.0318,
+      "eyeYWithinFace": 0.21493,
+      "leftOrnamentRelativeDrift": 0.13177,
+      "rightOrnamentRelativeDrift": 0.13959,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/happy_2.png",
+      "alphaBbox": [
+        92,
+        22,
+        933,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        366,
+        325,
+        639,
+        545
+      ],
+      "faceWidth": 273,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        349.72,
+        471.91
+      ],
+      "rightOrnament": [
+        659.12,
+        496.65
+      ],
+      "faceWidthDriftRatio": 0.0,
+      "headHeightDriftRatio": 0.00191,
+      "leftOrnamentRelativeDrift": 0.05455,
+      "rightOrnamentRelativeDrift": 0.07964,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/happy_3.png",
+      "alphaBbox": [
+        92,
+        21,
+        933,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        378,
+        328,
+        633,
+        544
+      ],
+      "faceWidth": 255,
+      "eyeCenters": [
+        [
+          418.24,
+          416.49
+        ],
+        [
+          597.09,
+          359.4
+        ]
+      ],
+      "eyeDistance": 178.85,
+      "eyeY": 387.94,
+      "leftOrnament": [
+        365.69,
+        485.25
+      ],
+      "rightOrnament": [
+        656.36,
+        511.83
+      ],
+      "faceWidthDriftRatio": 0.06593,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.70137,
+      "eyeDistanceDriftRatio": 0.08588,
+      "eyeYWithinFace": 0.2775,
+      "leftOrnamentRelativeDrift": 0.02535,
+      "rightOrnamentRelativeDrift": 0.00589,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/happy_4.png",
+      "alphaBbox": [
+        93,
+        22,
+        931,
+        1489
+      ],
+      "headHeight": 523,
+      "faceBbox": [
+        365,
+        330,
+        639,
+        545
+      ],
+      "faceWidth": 274,
+      "eyeCenters": [
+        [
+          439.31,
+          358.68
+        ],
+        [
+          593.81,
+          358.64
+        ]
+      ],
+      "eyeDistance": 154.51,
+      "eyeY": 358.66,
+      "leftOrnament": [
+        348.59,
+        471.8
+      ],
+      "rightOrnament": [
+        659.41,
+        495.91
+      ],
+      "faceWidthDriftRatio": 0.00366,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.56391,
+      "eyeDistanceDriftRatio": 0.05159,
+      "eyeYWithinFace": 0.1333,
+      "leftOrnamentRelativeDrift": 0.06425,
+      "rightOrnamentRelativeDrift": 0.09181,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.23"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/reading_1.png",
+      "alphaBbox": [
+        90,
+        20,
+        934,
+        1489
+      ],
+      "headHeight": 525,
+      "faceBbox": [
+        380,
+        276,
+        639,
+        545
+      ],
+      "faceWidth": 259,
+      "eyeCenters": [
+        [
+          422.43,
+          466.64
+        ],
+        [
+          608.74,
+          357.49
+        ]
+      ],
+      "eyeDistance": 186.31,
+      "eyeY": 412.07,
+      "leftOrnament": [
+        370.31,
+        489.69
+      ],
+      "rightOrnament": [
+        661.22,
+        518.8
+      ],
+      "faceWidthDriftRatio": 0.05128,
+      "headHeightDriftRatio": 0.00191,
+      "eyeDistanceToFaceWidth": 0.71934,
+      "eyeDistanceDriftRatio": 0.10385,
+      "eyeYWithinFace": 0.50584,
+      "leftOrnamentRelativeDrift": 0.12299,
+      "rightOrnamentRelativeDrift": 0.11521,
+      "errors": [],
+      "warnings": [
+        "eye-distance/face-width candidate drift 10.4%"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/reading_2.png",
+      "alphaBbox": [
+        92,
+        22,
+        933,
+        1489
+      ],
+      "headHeight": 524,
+      "faceBbox": [
+        383,
+        347,
+        639,
+        546
+      ],
+      "faceWidth": 256,
+      "eyeCenters": [
+        [
+          425.62,
+          449.77
+        ],
+        [
+          582.33,
+          459.15
+        ]
+      ],
+      "eyeDistance": 156.71,
+      "eyeY": 454.46,
+      "leftOrnament": [
+        374.51,
+        489.89
+      ],
+      "rightOrnament": [
+        660.44,
+        522.28
+      ],
+      "faceWidthDriftRatio": 0.06227,
+      "headHeightDriftRatio": 0.0,
+      "eyeDistanceToFaceWidth": 0.61215,
+      "eyeDistanceDriftRatio": 0.00335,
+      "eyeYWithinFace": 0.54,
+      "leftOrnamentRelativeDrift": 0.04405,
+      "rightOrnamentRelativeDrift": 0.01148,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.17"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/reading_3.png",
+      "alphaBbox": [
+        91,
+        20,
+        933,
+        1489
+      ],
+      "headHeight": 526,
+      "faceBbox": [
+        366,
+        352,
+        639,
+        546
+      ],
+      "faceWidth": 273,
+      "eyeCenters": null,
+      "eyeDistance": null,
+      "eyeY": null,
+      "leftOrnament": [
+        353.24,
+        484.89
+      ],
+      "rightOrnament": [
+        656.5,
+        511.46
+      ],
+      "faceWidthDriftRatio": 0.0,
+      "headHeightDriftRatio": 0.00382,
+      "leftOrnamentRelativeDrift": 0.06244,
+      "rightOrnamentRelativeDrift": 0.07969,
+      "errors": [],
+      "warnings": [
+        "eye anchors unavailable for closed/half-closed state"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/reading_4.png",
+      "alphaBbox": [
+        90,
+        21,
+        933,
+        1489
+      ],
+      "headHeight": 526,
+      "faceBbox": [
+        381,
+        279,
+        638,
+        547
+      ],
+      "faceWidth": 257,
+      "eyeCenters": [
+        [
+          414.6,
+          357.7
+        ],
+        [
+          601.57,
+          328.2
+        ]
+      ],
+      "eyeDistance": 186.97,
+      "eyeY": 342.95,
+      "leftOrnament": [
+        372.95,
+        491.74
+      ],
+      "rightOrnament": [
+        659.02,
+        523.31
+      ],
+      "faceWidthDriftRatio": 0.05861,
+      "headHeightDriftRatio": 0.00382,
+      "eyeDistanceToFaceWidth": 0.72751,
+      "eyeDistanceDriftRatio": 0.11202,
+      "eyeYWithinFace": 0.23862,
+      "leftOrnamentRelativeDrift": 0.12549,
+      "rightOrnamentRelativeDrift": 0.12655,
+      "errors": [],
+      "warnings": [
+        "eye-distance/face-width candidate drift 11.2%"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/doze_1.png",
+      "alphaBbox": [
+        96,
+        31,
+        929,
+        1489
+      ],
+      "headHeight": 521,
+      "faceBbox": [
+        367,
+        352,
+        634,
+        552
+      ],
+      "faceWidth": 267,
+      "eyeCenters": [
+        [
+          434.9,
+          471.87
+        ],
+        [
+          581.89,
+          450.07
+        ]
+      ],
+      "eyeDistance": 146.99,
+      "eyeY": 460.97,
+      "leftOrnament": [
+        347.38,
+        477.0
+      ],
+      "rightOrnament": [
+        654.16,
+        518.4
+      ],
+      "faceWidthDriftRatio": 0.02198,
+      "headHeightDriftRatio": 0.00573,
+      "eyeDistanceToFaceWidth": 0.55052,
+      "eyeDistanceDriftRatio": 0.06497,
+      "eyeYWithinFace": 0.54485,
+      "leftOrnamentRelativeDrift": 0.09443,
+      "rightOrnamentRelativeDrift": 0.05713,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.18"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/doze_2.png",
+      "alphaBbox": [
+        96,
+        32,
+        927,
+        1489
+      ],
+      "headHeight": 521,
+      "faceBbox": [
+        367,
+        353,
+        632,
+        553
+      ],
+      "faceWidth": 265,
+      "eyeCenters": [
+        [
+          434.89,
+          472.45
+        ],
+        [
+          580.8,
+          450.75
+        ]
+      ],
+      "eyeDistance": 145.91,
+      "eyeY": 461.6,
+      "leftOrnament": [
+        348.1,
+        478.88
+      ],
+      "rightOrnament": [
+        651.46,
+        519.3
+      ],
+      "faceWidthDriftRatio": 0.0293,
+      "headHeightDriftRatio": 0.00573,
+      "eyeDistanceToFaceWidth": 0.5506,
+      "eyeDistanceDriftRatio": 0.06489,
+      "eyeYWithinFace": 0.543,
+      "leftOrnamentRelativeDrift": 0.09042,
+      "rightOrnamentRelativeDrift": 0.05637,
+      "errors": [],
+      "warnings": [
+        "eye vertical/face-height candidate drift 0.18"
+      ]
+    },
+    {
+      "file": "src/assets/pets/remi_hanfu/masters/doze_3.png",
+      "alphaBbox": [
+        96,
+        30,
+        927,
+        1489
+      ],
+      "headHeight": 517,
+      "faceBbox": [
+        367,
+        341,
+        632,
+        547
+      ],
+      "faceWidth": 265,
+      "eyeCenters": [
+        [
+          431.74,
+          458.41
+        ],
+        [
+          580.71,
+          437.58
+        ]
+      ],
+      "eyeDistance": 148.96,
+      "eyeY": 447.99,
+      "leftOrnament": [
+        347.35,
+        468.6
+      ],
+      "rightOrnament": [
+        652.06,
+        511.21
+      ],
+      "faceWidthDriftRatio": 0.0293,
+      "headHeightDriftRatio": 0.01336,
+      "eyeDistanceToFaceWidth": 0.56211,
+      "eyeDistanceDriftRatio": 0.05338,
+      "eyeYWithinFace": 0.51937,
+      "leftOrnamentRelativeDrift": 0.09523,
+      "rightOrnamentRelativeDrift": 0.05238,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "walk_3.png: eye-distance/face-width candidate drift 11.7%",
+    "think_1.png: head-height candidate drift 28.8%; inspect fixed crop/overlay",
+    "think_1.png: eye-distance/face-width candidate drift 14.9%",
+    "think_1.png: eye vertical/face-height candidate drift 0.26",
+    "think_1.png: left ornament/face-width candidate drift 0.24",
+    "think_2.png: head-height candidate drift 28.8%; inspect fixed crop/overlay",
+    "think_2.png: eye-distance/face-width candidate drift 13.4%",
+    "think_2.png: eye vertical/face-height candidate drift 0.28",
+    "think_3.png: head-height candidate drift 27.7%; inspect fixed crop/overlay",
+    "think_3.png: eye-distance/face-width candidate drift 15.5%",
+    "think_3.png: eye vertical/face-height candidate drift 0.27",
+    "think_3.png: left ornament/face-width candidate drift 0.27",
+    "think_3.png: right ornament/face-width candidate drift 0.23",
+    "think_4.png: eye anchors unavailable for closed/half-closed state",
+    "sleep_1.png: eye-distance/face-width candidate drift 13.0%",
+    "sleep_1.png: eye vertical/face-height candidate drift 0.18",
+    "sleep_2.png: eye-distance/face-width candidate drift 13.8%",
+    "sleep_3.png: eye anchors unavailable for closed/half-closed state",
+    "sleep_4.png: eye anchors unavailable for closed/half-closed state",
+    "wave_2.png: eye vertical/face-height candidate drift 0.17",
+    "wave_3.png: eye vertical/face-height candidate drift 0.18",
+    "wave_5.png: eye anchors unavailable for closed/half-closed state",
+    "stretch_1.png: left ornament/face-width candidate drift 0.34",
+    "stretch_1.png: right ornament/face-width candidate drift 0.33",
+    "stretch_2.png: eye vertical/face-height candidate drift 0.16",
+    "stretch_2.png: left ornament/face-width candidate drift 0.37",
+    "stretch_2.png: right ornament/face-width candidate drift 0.36",
+    "stretch_3.png: eye anchors unavailable for closed/half-closed state",
+    "stretch_3.png: left ornament/face-width candidate drift 0.31",
+    "stretch_3.png: right ornament/face-width candidate drift 0.25",
+    "stretch_4.png: eye vertical/face-height candidate drift 0.16",
+    "stretch_4.png: left ornament/face-width candidate drift 0.35",
+    "stretch_4.png: right ornament/face-width candidate drift 0.36",
+    "stretch_5.png: left ornament/face-width candidate drift 0.34",
+    "stretch_5.png: right ornament/face-width candidate drift 0.35",
+    "happy_2.png: eye anchors unavailable for closed/half-closed state",
+    "happy_4.png: eye vertical/face-height candidate drift 0.23",
+    "reading_1.png: eye-distance/face-width candidate drift 10.4%",
+    "reading_2.png: eye vertical/face-height candidate drift 0.17",
+    "reading_3.png: eye anchors unavailable for closed/half-closed state",
+    "reading_4.png: eye-distance/face-width candidate drift 11.2%",
+    "doze_1.png: eye vertical/face-height candidate drift 0.18",
+    "doze_2.png: eye vertical/face-height candidate drift 0.18"
+  ]
+}

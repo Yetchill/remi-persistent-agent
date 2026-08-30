@@ -1,6 +1,6 @@
 export type BubbleMode = "hidden" | "speech" | "interactive";
 export type BubblePlacement = "above" | "below" | "left" | "right";
-export type BubbleSource = "proactive" | "user_conversation";
+export type BubbleSource = "proactive" | "user_conversation" | "reminder";
 
 export type BubbleState = {
   mode: BubbleMode;
@@ -15,6 +15,15 @@ export type SpeechBubblePayload = {
   source: BubbleSource;
   placement: BubblePlacement;
 };
+
+export function speechBubbleState(payload: SpeechBubblePayload): BubbleState {
+  return {
+    mode: "speech",
+    text: payload.text,
+    source: payload.source,
+    placement: payload.placement,
+  };
+}
 
 export function estimateSpeechBubbleDuration(text: string) {
   const characterCount = Array.from(text.trim()).length;

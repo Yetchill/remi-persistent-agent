@@ -2,16 +2,144 @@
   "id": "remi-hanfu-v1",
   "name": "Remi Hanfu",
   "displayName": "Remi Hanfu Character v1",
-  "version": "1.0",
+  "version": "2.0",
   "defaultState": "idle",
   "states": {
-    "idle": ["idle_1.png", "idle_2.png", "idle_3.png"],
-    "talk": ["talk_1.png", "talk_2.png", "talk_3.png"],
-    "think": ["think.png"],
-    "sleep": ["sleep.png"]
+    "idle": [
+      "masters/idle_1.png",
+      "masters/idle_2.png",
+      "masters/idle_3.png",
+      "masters/idle_4.png",
+      "masters/idle_5.png"
+    ],
+    "walk": [
+      "masters/walk_1.png",
+      "masters/walk_2.png",
+      "masters/walk_3.png",
+      "masters/walk_4.png",
+      "masters/walk_5.png",
+      "masters/walk_6.png"
+    ],
+    "talk": [
+      "masters/talk_1.png",
+      "masters/talk_2.png",
+      "masters/talk_3.png",
+      "masters/talk_4.png",
+      "masters/talk_5.png"
+    ],
+    "think": [
+      "masters/think_1.png",
+      "masters/think_2.png",
+      "masters/think_3.png",
+      "masters/think_4.png"
+    ],
+    "sleep": [
+      "masters/sleep_1.png",
+      "masters/sleep_2.png",
+      "masters/sleep_3.png",
+      "masters/sleep_4.png"
+    ],
+    "curious": [
+      "masters/curious_1.png",
+      "masters/curious_2.png",
+      "masters/curious_3.png",
+      "masters/curious_4.png"
+    ],
+    "wave": [
+      "masters/wave_1.png",
+      "masters/wave_2.png",
+      "masters/wave_3.png",
+      "masters/wave_4.png",
+      "masters/wave_5.png"
+    ],
+    "stretch": [
+      "masters/stretch_1.png",
+      "masters/stretch_2.png",
+      "masters/stretch_3.png",
+      "masters/stretch_4.png",
+      "masters/stretch_5.png"
+    ],
+    "happy": [
+      "masters/happy_1.png",
+      "masters/happy_2.png",
+      "masters/happy_3.png",
+      "masters/happy_4.png"
+    ],
+    "reading": [
+      "masters/reading_1.png",
+      "masters/reading_2.png",
+      "masters/reading_3.png",
+      "masters/reading_4.png"
+    ],
+    "doze": ["masters/doze_1.png", "masters/doze_2.png", "masters/doze_3.png"]
   },
   "suggestedLoops": {
-    "idle": ["idle_1.png", "idle_2.png", "idle_3.png", "idle_2.png"],
-    "talk": ["talk_1.png", "talk_2.png", "talk_3.png", "talk_2.png"]
+    "idle": [
+      "masters/idle_1.png",
+      "masters/idle_2.png",
+      "masters/idle_3.png",
+      "masters/idle_4.png",
+      "masters/idle_5.png"
+    ],
+    "walk": [
+      "masters/walk_1.png",
+      "masters/walk_2.png",
+      "masters/walk_3.png",
+      "masters/walk_4.png",
+      "masters/walk_5.png",
+      "masters/walk_6.png"
+    ],
+    "talk": [
+      "masters/talk_1.png",
+      "masters/talk_2.png",
+      "masters/talk_3.png",
+      "masters/talk_4.png",
+      "masters/talk_5.png"
+    ],
+    "think": [
+      "masters/think_1.png",
+      "masters/think_2.png",
+      "masters/think_3.png",
+      "masters/think_4.png"
+    ],
+    "sleep": [
+      "masters/sleep_1.png",
+      "masters/sleep_2.png",
+      "masters/sleep_3.png",
+      "masters/sleep_4.png"
+    ],
+    "curious": [
+      "masters/curious_1.png",
+      "masters/curious_2.png",
+      "masters/curious_3.png",
+      "masters/curious_4.png"
+    ],
+    "wave": [
+      "masters/wave_1.png",
+      "masters/wave_2.png",
+      "masters/wave_3.png",
+      "masters/wave_4.png",
+      "masters/wave_5.png"
+    ],
+    "stretch": [
+      "masters/stretch_1.png",
+      "masters/stretch_2.png",
+      "masters/stretch_3.png",
+      "masters/stretch_4.png",
+      "masters/stretch_5.png"
+    ],
+    "happy": [
+      "masters/happy_1.png",
+      "masters/happy_2.png",
+      "masters/happy_3.png",
+      "masters/happy_4.png"
+    ],
+    "reading": [
+      "masters/reading_1.png",
+      "masters/reading_2.png",
+      "masters/reading_3.png",
+      "masters/reading_4.png"
+    ],
+    "doze": ["masters/doze_1.png", "masters/doze_2.png", "masters/doze_3.png"]
   }
 }

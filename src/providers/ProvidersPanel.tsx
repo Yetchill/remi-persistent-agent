@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   createProviderFromPreset,
   deleteProvider,
+  removeProviderCredential,
+  replaceProviderCredential,
   saveProvider,
+  setProviderCredential,
   setActiveModel,
   type ModelConfig,
   type ProviderCatalog,
@@ -15,6 +18,109 @@ type ProvidersPanelProps = {
   onChange: (catalog: ProviderCatalog) => void;
   onError: (message?: string) => void;
 };
+
+type CredentialControlsProps = {
+  provider: ProviderConfig;
+  onChange: (catalog: ProviderCatalog) => void;
+  onError: (message?: string) => void;
+};
+
+function CredentialControls({
+  provider,
+  onChange,
+  onError,
+}: CredentialControlsProps) {
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => setDraft(""), [provider.id]);
+
+  async function persistCredential() {
+    if (!draft.trim()) {
+      onError("API Key cannot be empty");
+      return;
+    }
+    setSaving(true);
+    onError(undefined);
+    try {
+      const next = provider.credentialConfigured
+        ? await replaceProviderCredential(provider.id, draft)
+        : await setProviderCredential(provider.id, draft);
+      setDraft("");
+      onChange(next);
+    } catch (error) {
+      onError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeCredential() {
+    setSaving(true);
+    onError(undefined);
+    try {
+      const next = await removeProviderCredential(provider.id);
+      setDraft("");
+      onChange(next);
+    } catch (error) {
+      onError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="credential-controls">
+      <div className="credential-status" role="status">
+        <strong>API Key</strong>
+        <span>
+          Status:{" "}
+          {provider.credentialConfigured ? "Configured" : "Not configured"}
+        </span>
+      </div>
+      <label>
+        {provider.credentialConfigured ? "Replacement API Key" : "API Key"}
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={draft}
+          disabled={provider.persisted === false || saving}
+          placeholder={
+            provider.persisted === false
+              ? "Save Provider first"
+              : provider.credentialConfigured
+                ? "Enter a new key to replace the stored key"
+                : "Optional for local APIs"
+          }
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </label>
+      <div className="credential-actions">
+        <button
+          type="button"
+          disabled={provider.persisted === false || saving || !draft.trim()}
+          onClick={() => void persistCredential()}
+        >
+          {provider.credentialConfigured ? "Replace API Key" : "Set API Key"}
+        </button>
+        {provider.credentialConfigured && (
+          <button
+            type="button"
+            className="danger-text"
+            disabled={saving}
+            onClick={() => void removeCredential()}
+          >
+            Remove API Key
+          </button>
+        )}
+      </div>
+      <small>
+        Stored in Remi's app-data credential file with owner-only permissions.
+        The saved plaintext is never read back into Settings.
+      </small>
+    </div>
+  );
+}
 
 function newModel(): ModelConfig {
   return {
@@ -47,7 +153,6 @@ export function ProvidersPanel({
   const [catalog, setCatalog] = useState(externalCatalog);
   const [selectedId, setSelectedId] = useState<string>();
   const [preset, setPreset] = useState<ProviderPreset>("custom");
-  const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const dirtyRef = useRef(false);
 
@@ -104,9 +209,8 @@ export function ProvidersPanel({
     setSaving(true);
     onError(undefined);
     try {
-      const next = await saveProvider(current, apiKeys[current.id] ?? "");
+      const next = await saveProvider(current);
       acceptPersisted(next);
-      setApiKeys((keys) => ({ ...keys, [current.id]: "" }));
       return next;
     } catch (error) {
       onError(error instanceof Error ? error.message : String(error));
@@ -247,25 +351,11 @@ export function ProvidersPanel({
                 }
               />
             </label>
-            <label>
-              API Key
-              <input
-                type="password"
-                autoComplete="off"
-                value={apiKeys[provider.id] ?? ""}
-                placeholder={
-                  provider.hasApiKey
-                    ? "•••••••••••••••• (loaded for this Provider)"
-                    : "Optional for local APIs"
-                }
-                onChange={(event) =>
-                  setApiKeys((keys) => ({
-                    ...keys,
-                    [provider.id]: event.target.value,
-                  }))
-                }
-              />
-            </label>
+            <CredentialControls
+              provider={provider}
+              onChange={acceptPersisted}
+              onError={onError}
+            />
 
             <div className="models-heading">
               <strong>Models</strong>
@@ -376,7 +466,10 @@ export function ProvidersPanel({
               })}
             </div>
             <div className="provider-actions">
-              <span>Keys remain in process memory only.</span>
+              <span>
+                Keys are stored outside the Remi database in an owner-only
+                credential file and are never displayed again.
+              </span>
               <button
                 type="button"
                 disabled={saving}

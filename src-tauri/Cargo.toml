@@ -1,6 +1,6 @@
 [package]
 name = "remi"
-version = "0.1.0"
+version = "0.2.0"
 description = "Persistent AI desktop pet"
 authors = ["Remi contributors"]
 edition = "2024"
@@ -14,7 +14,6 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-keyring = { version = "3.6.3", features = ["apple-native"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

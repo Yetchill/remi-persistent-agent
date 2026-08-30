@@ -472,7 +472,7 @@ mod tests {
             provider_type: "openai-compatible".to_string(),
             base_url: "https://example.test/v1".to_string(),
             enabled: true,
-            has_api_key: true,
+            credential_configured: true,
             models: vec![ModelConfig {
                 id: "model-config-1".to_string(),
                 display_name: "Test Model".to_string(),

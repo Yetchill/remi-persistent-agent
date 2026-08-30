@@ -15,7 +15,7 @@ export type ProviderConfig = {
   type: "openai-compatible";
   baseUrl: string;
   enabled: boolean;
-  hasApiKey: boolean;
+  credentialConfigured: boolean;
   models: ModelConfig[];
   persisted?: boolean;
 };
@@ -54,7 +54,7 @@ export function createProviderFromPreset(
     type: "openai-compatible",
     baseUrl: values.baseUrl,
     enabled: true,
-    hasApiKey: false,
+    credentialConfigured: false,
     persisted: false,
     models: [],
   };
@@ -81,11 +81,32 @@ export function getProviderCatalog() {
   return invoke<ProviderCatalog>("get_provider_catalog").then(normalizeCatalog);
 }
 
-export function saveProvider(provider: ProviderConfig, apiKey = "") {
+export function saveProvider(provider: ProviderConfig) {
   return publishCatalog(
     invoke<ProviderCatalog>("save_provider", {
-      input: { provider, apiKey },
+      provider,
     }),
+  );
+}
+
+export function setProviderCredential(providerId: string, apiKey: string) {
+  return publishCatalog(
+    invoke<ProviderCatalog>("set_provider_credential", { providerId, apiKey }),
+  );
+}
+
+export function replaceProviderCredential(providerId: string, apiKey: string) {
+  return publishCatalog(
+    invoke<ProviderCatalog>("replace_provider_credential", {
+      providerId,
+      apiKey,
+    }),
+  );
+}
+
+export function removeProviderCredential(providerId: string) {
+  return publishCatalog(
+    invoke<ProviderCatalog>("remove_provider_credential", { providerId }),
   );
 }
 

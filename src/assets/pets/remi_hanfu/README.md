@@ -1,13 +1,17 @@
-# Remi Hanfu Character State Pack v1
+# Remi Hanfu Character Pack v2
 
-Files:
-- idle_1.png / idle_2.png / idle_3.png — idle animation frames
-- talk_1.png / talk_2.png / talk_3.png — speaking animation frames
-- think.png — thinking state
-- sleep.png — sleeping/rest state
+Asset layers:
 
-Suggested loops:
-- idle: idle_1 -> idle_2 -> idle_3 -> idle_2 -> repeat
-- talk: talk_1 -> talk_2 -> talk_3 -> talk_2 -> repeat
+- `masters/*.png`: 49 high-resolution 1024 × 1536 RGBA editing masters.
+- `runtime/1x/*.webp`: 256 × 384 transparent lossless runtime frames.
+- `runtime/2x/*.webp`: 512 × 768 Retina runtime frames.
+- `runtime/runtime-manifest.json`: deterministic master/runtime/state mapping and memory metadata.
+- `manifest.json`: state families and loop order. Runtime code never directly imports the master PNGs.
 
-`manifest.json` is included so Codex can map state names to assets directly.
+States:
+
+- idle 5, walk 6, talk 5, think 4, sleep 4
+- curious 4, wave 5, stretch 5, happy 4
+- reading 4 with a same-frame book, doze 3
+
+Build runtime assets with `scripts/build_runtime_assets.py`; use `--check` in validation. Identity, registration, props, generation, and QA rules live in `docs/character-animation-spec.md`.

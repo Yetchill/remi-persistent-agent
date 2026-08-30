@@ -13,6 +13,7 @@ export type AgentAction =
   | { type: "set_activity"; activity: PetActivity }
   | { type: "set_goal"; goal: string }
   | { type: "set_mood"; mood: PetMood }
+  | { type: "skill_call"; skillId: string; input: Record<string, unknown> }
   | { type: "noop" };
 
 export type AgentActionEnvelope = {
@@ -48,12 +49,23 @@ const ACTIVITIES: PetActivity[] = [
 const MALFORMED_RESPONSE_TEXT = "我刚才没有组织好回答，可以再问我一次吗？";
 
 function validateEnvelope(value: unknown): AgentActionEnvelope {
-  if (!value || typeof value !== "object" || !("actions" in value)) {
+  const normalized =
+    value &&
+    typeof value === "object" &&
+    !("actions" in value) &&
+    "type" in value
+      ? { actions: [value] }
+      : value;
+  if (
+    !normalized ||
+    typeof normalized !== "object" ||
+    !("actions" in normalized)
+  ) {
     throw new AgentResponseValidationError(
       "LLM output must contain an actions array",
     );
   }
-  const candidate = value as { intent?: unknown; actions: unknown };
+  const candidate = normalized as { intent?: unknown; actions: unknown };
   if (!Array.isArray(candidate.actions) || candidate.actions.length === 0) {
     throw new AgentResponseValidationError(
       "LLM output must contain at least one action",
@@ -68,6 +80,24 @@ function validateEnvelope(value: unknown): AgentActionEnvelope {
     if (record.type === "wander") return { type: "wander" };
     if (record.type === "sleep") return { type: "sleep" };
     if (record.type === "wake") return { type: "wake" };
+    if (
+      record.type === "skill_call" &&
+      typeof record.skillId === "string" &&
+      record.skillId.trim() &&
+      record.input &&
+      typeof record.input === "object" &&
+      !Array.isArray(record.input)
+    ) {
+      const input = record.input as Record<string, unknown>;
+      if (JSON.stringify(input).length > 20_000) {
+        throw new AgentResponseValidationError("Skill input is too large");
+      }
+      return {
+        type: "skill_call",
+        skillId: record.skillId.trim().slice(0, 120),
+        input,
+      };
+    }
     if (
       record.type === "speak" &&
       typeof record.text === "string" &&

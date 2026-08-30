@@ -1,0 +1,1710 @@
+{
+  "densities": {
+    "1x": {
+      "height": 384,
+      "width": 256
+    },
+    "2x": {
+      "height": 768,
+      "width": 512
+    }
+  },
+  "encoder": {
+    "format": "lossless-webp",
+    "pillow": "12.3.0"
+  },
+  "frames": {
+    "masters/curious_1.png": {
+      "canonicalMasterPath": "masters/curious_1.png",
+      "masterBytes": 881305,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "360e90a950e0782dba9eb83d1a2e75ad26a5e21071d4ec7cc98855dee92d0aea",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/curious_1.png",
+      "states": [
+        "curious"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66752,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/curious_1.webp",
+          "sha256": "2cdf31ed5fe1e76c93f54b3095889c0b6fba8c59dbcf91453df61dce38ce4fc0",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 212430,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/curious_1.webp",
+          "sha256": "98d9bc3d4e5d5fe55ea05f2086912e3d6e8f8164eaf7eca0d3ba81e505b4eaae",
+          "width": 512
+        }
+      }
+    },
+    "masters/curious_2.png": {
+      "canonicalMasterPath": "masters/curious_2.png",
+      "masterBytes": 865495,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "16f7bb1e702ab7f1a6582253e758fe21ba3a942ac13496db39541fdc8f73fca1",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/curious_2.png",
+      "states": [
+        "curious"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66990,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/curious_2.webp",
+          "sha256": "aaa6764d80659439394b4b23aba55e9116d4482ca4cccb65655513d0ec1a2ba2",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 213028,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/curious_2.webp",
+          "sha256": "d607a25ed8f919b921570ebb233d69d74ec9d9f941b3c9ec740c62875213349a",
+          "width": 512
+        }
+      }
+    },
+    "masters/curious_3.png": {
+      "canonicalMasterPath": "masters/curious_3.png",
+      "masterBytes": 864835,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "4316f71be2dde3dafc2d7584734c587459ebdd55e243c34f33ac2f97a7939349",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/curious_3.png",
+      "states": [
+        "curious"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66724,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/curious_3.webp",
+          "sha256": "7f2521e06d72295a664de581a2808971b34de91678467fa722bc1a30f2853a43",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 212740,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/curious_3.webp",
+          "sha256": "670a944f5cf63bcc36b3df2d46dc942de8cb12853ceb71a3a2e6f754a3c96cb7",
+          "width": 512
+        }
+      }
+    },
+    "masters/curious_4.png": {
+      "canonicalMasterPath": "masters/curious_4.png",
+      "masterBytes": 868960,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "d85a380aa4b0d9b2158130d031a1b9a8eb7148978a4649e430d9a416417962e2",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/curious_4.png",
+      "states": [
+        "curious"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67314,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/curious_4.webp",
+          "sha256": "ffc143462346e14bc3d1338d65cc54c1e1dcf1c63ef43165dd1cfb4fd379ac14",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 214250,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/curious_4.webp",
+          "sha256": "c53d361c25caa1e20ac56fb023b72d8583aa0efb89dc0c5de8d838123fc8decd",
+          "width": 512
+        }
+      }
+    },
+    "masters/doze_1.png": {
+      "canonicalMasterPath": "masters/doze_1.png",
+      "masterBytes": 835996,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "5cb1a3377f403a769805757fedb2a974f52d7dd0220425ab8fdae9384f56e3ab",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/doze_1.png",
+      "states": [
+        "doze"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64188,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/doze_1.webp",
+          "sha256": "6befd4d203459bf9e6fe10c6ef8a6748144f27d521d59283a0af241f2bb16e1e",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 202398,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/doze_1.webp",
+          "sha256": "427840425b9361796e1883de630584f1aa5a3eeb6bbde661fe1743bef582f942",
+          "width": 512
+        }
+      }
+    },
+    "masters/doze_2.png": {
+      "canonicalMasterPath": "masters/doze_2.png",
+      "masterBytes": 830338,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "43b16dff2b09c170dd6caeffe2ee4750da5301ab2e86881dc5fdb44503c6358e",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/doze_2.png",
+      "states": [
+        "doze"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64674,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/doze_2.webp",
+          "sha256": "3a57242aaa67982877c52bbc55b08b5b26ef502ab10f4afc0747f660f157b336",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 204884,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/doze_2.webp",
+          "sha256": "75a3cc34cd9c3b648c2b45db4fedfaa24a4d416d0960e855fc79731bbecc0f47",
+          "width": 512
+        }
+      }
+    },
+    "masters/doze_3.png": {
+      "canonicalMasterPath": "masters/doze_3.png",
+      "masterBytes": 831562,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "9ff2cebe62de17ee6274d159bd50bfe8aa1769d01bed1293039493815ce81311",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/doze_3.png",
+      "states": [
+        "doze"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64596,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/doze_3.webp",
+          "sha256": "db08afef193cebd248013207edcd0bcb4906bab44526d4a0dfbde89df00cce3f",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 204684,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/doze_3.webp",
+          "sha256": "c733287d8cc29b4948c7bc94398473c049abb3667bf5cdc9a1c7dd534ffb3f8e",
+          "width": 512
+        }
+      }
+    },
+    "masters/happy_1.png": {
+      "canonicalMasterPath": "masters/happy_1.png",
+      "masterBytes": 865376,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "727df9a969ce89143c8a0e3aa4d3247f3f79835d16898415e3ab2077cdea041b",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/happy_1.png",
+      "states": [
+        "happy"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65970,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/happy_1.webp",
+          "sha256": "9c5ecaf0db8ee16cb952f7e0c090f51df99fbc44cf20895c493db521a890af43",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 211404,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/happy_1.webp",
+          "sha256": "2ccdbc859d9edb5d158c455a9e1a9941a9ca241981c2b38fc724f838fc2a2406",
+          "width": 512
+        }
+      }
+    },
+    "masters/happy_2.png": {
+      "canonicalMasterPath": "masters/happy_2.png",
+      "masterBytes": 845169,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "95e46b7f2485de328ce5613c26d6c25b3c83e853d94a3eef20783f9f1220481d",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/happy_2.png",
+      "states": [
+        "happy"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65894,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/happy_2.webp",
+          "sha256": "15aa8b59702afa179a3a512315654d2e8ecb9c0b047a9ede52c8d321babd2704",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 208382,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/happy_2.webp",
+          "sha256": "790563f51d34daa086e7f4eb0572a38989346a2b3a252243e33a11661704c2ce",
+          "width": 512
+        }
+      }
+    },
+    "masters/happy_3.png": {
+      "canonicalMasterPath": "masters/happy_3.png",
+      "masterBytes": 858811,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "bc10de31c3153914c0407d13d717c2780e5a5dfd9542ba1b68a06fb5ee5593e4",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/happy_3.png",
+      "states": [
+        "happy"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66746,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/happy_3.webp",
+          "sha256": "558359f1a1716c937b9c64bb884e53898c070bed285f816f884fb6a28215f9fb",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 211878,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/happy_3.webp",
+          "sha256": "3f107c1f04ee449f748a11c47edb3821739ba01e1ce522307f496e24d7b443b0",
+          "width": 512
+        }
+      }
+    },
+    "masters/happy_4.png": {
+      "canonicalMasterPath": "masters/happy_4.png",
+      "masterBytes": 847865,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "fd60d440b856d61621986db981da811ac084d14ffcdbae4f904abdfbf440e2f8",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/happy_4.png",
+      "states": [
+        "happy"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65772,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/happy_4.webp",
+          "sha256": "36717cd2c4b701d717fc968fdb0672ee9c543b3ecf50a6c1a05be62e914030fc",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 210030,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/happy_4.webp",
+          "sha256": "fedd38f31d5f8ae822f2fb81d86e7d5dc5d47fdc03a2c6cd67c54c7c40693bda",
+          "width": 512
+        }
+      }
+    },
+    "masters/idle_1.png": {
+      "canonicalMasterPath": "masters/idle_1.png",
+      "masterBytes": 1004350,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "0da877707beb63728a3d0abc14f48b11e9fe51bceed86813153b44fb8ae6f2da",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/idle_1.png",
+      "states": [
+        "idle"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67508,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/idle_1.webp",
+          "sha256": "ce1390e79078708935b97045e684a5834edefd2d945b6eb5c658fc173c621c94",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 217868,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/idle_1.webp",
+          "sha256": "6cd09030f1f1b24b6e95c6973b7b03685a4136f77a3f1a14b9a6744c09e6de62",
+          "width": 512
+        }
+      }
+    },
+    "masters/idle_2.png": {
+      "canonicalMasterPath": "masters/idle_2.png",
+      "masterBytes": 972652,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "b25f9cbcb86ec44497b0c95b3e8d7c465015a2602bbb605ad936758b750ab6b6",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/idle_2.png",
+      "states": [
+        "idle"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 71580,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/idle_2.webp",
+          "sha256": "0564337400102908f9492e0c10f045712e9b87d3346081b3bdbf60dfff317e87",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 227820,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/idle_2.webp",
+          "sha256": "fe96bee81ad752d363fa7b0a6fc77af2d9cc4f37e3148df6ecc158411d57f80f",
+          "width": 512
+        }
+      }
+    },
+    "masters/idle_3.png": {
+      "canonicalMasterPath": "masters/idle_3.png",
+      "masterBytes": 939789,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "d6176b6faf072c2284c1b502bc0cd188d20d4b6df8b26b31ec1e8dd9b4fe2828",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/idle_3.png",
+      "states": [
+        "idle"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 68876,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/idle_3.webp",
+          "sha256": "d4074e7247387de85360e5b52442b61bd69a3d27bc72e30d3f27ebe918a5e5e9",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 218052,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/idle_3.webp",
+          "sha256": "dc9262335ff0c451212c316225ca2adb9753cc787a41215cd2bc6640a50f4071",
+          "width": 512
+        }
+      }
+    },
+    "masters/idle_4.png": {
+      "canonicalMasterPath": "masters/idle_4.png",
+      "masterBytes": 965078,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "d8a1e294576960b270e1514060117c664e2d8aa9e09addac834fc49178a96ba0",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/idle_4.png",
+      "states": [
+        "idle"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 70200,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/idle_4.webp",
+          "sha256": "91070d9917c7da740e9a14412cec34c1f59620658316aaf2fd459404c370f874",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 224136,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/idle_4.webp",
+          "sha256": "037a4eaff612abc331ca45df10e32d47a3a2e01a6faa1dfeeaa30e054d509776",
+          "width": 512
+        }
+      }
+    },
+    "masters/idle_5.png": {
+      "canonicalMasterPath": "masters/idle_5.png",
+      "masterBytes": 967145,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "2970f72613b603fada11865016f2be00efa3dc3618d9d01236d17dcb26f916cb",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/idle_5.png",
+      "states": [
+        "idle"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 69700,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/idle_5.webp",
+          "sha256": "18a08a26f179b838180b6da8649befc238915247f4262a7eaab3a0bbb9e785b6",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 222986,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/idle_5.webp",
+          "sha256": "ea4f1dc6c1ad295032b0ef0d971ec687d70414d5efec43ddc32735169070cf08",
+          "width": 512
+        }
+      }
+    },
+    "masters/reading_1.png": {
+      "canonicalMasterPath": "masters/reading_1.png",
+      "masterBytes": 863056,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "dcb413ea9f6892c6ad5f3f5a6a47dbf29fe013504353925350a1b1f49652b1ad",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/reading_1.png",
+      "states": [
+        "reading"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66814,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/reading_1.webp",
+          "sha256": "6a07e13dd49d8efface899656f4ce28816ed8898239649d265f3438c5824330e",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 211488,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/reading_1.webp",
+          "sha256": "b86f3cb75d2b9334faf80cba0e9d2a82e7bd973e04c41e71a66e70b85eb28bda",
+          "width": 512
+        }
+      }
+    },
+    "masters/reading_2.png": {
+      "canonicalMasterPath": "masters/reading_2.png",
+      "masterBytes": 856961,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "0044cbaee84d3b55e889aa8ef9a1982b62ba03fceb60bed72cce0bf8a8b5a96e",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/reading_2.png",
+      "states": [
+        "reading"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67366,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/reading_2.webp",
+          "sha256": "be5ed53a1876fced9be9d348bdec3e118156f3b7b5a6574f3a262bfa5f50b7c5",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 213042,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/reading_2.webp",
+          "sha256": "18a07ff81bde00691189c66a3979018d869db75404828a71fd8d02912a495c43",
+          "width": 512
+        }
+      }
+    },
+    "masters/reading_3.png": {
+      "canonicalMasterPath": "masters/reading_3.png",
+      "masterBytes": 842158,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "9f360960e858b4b6081a3ed6fd123fdbd002ce113de054126ef3a35bcac10768",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/reading_3.png",
+      "states": [
+        "reading"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66342,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/reading_3.webp",
+          "sha256": "bedb2fc9c068616cb901b3010b3eadcee4499507edc0bf6169105698230f8212",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 208936,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/reading_3.webp",
+          "sha256": "883208b87fbd87d9d6fbea7a5a80518f74ef1ae955295d9bb299e78617e17d2f",
+          "width": 512
+        }
+      }
+    },
+    "masters/reading_4.png": {
+      "canonicalMasterPath": "masters/reading_4.png",
+      "masterBytes": 854872,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "24bc145ff04e3b0f10d0f3b03282240924ff2f034291c5894df55687f641d041",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/reading_4.png",
+      "states": [
+        "reading"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67564,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/reading_4.webp",
+          "sha256": "2c4d8b1810f394e026121aa29592de484cd8848b3e64e9cf60345b351126cfec",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 213416,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/reading_4.webp",
+          "sha256": "9fa81ba5af8300332d72587e309154ce644b1ee3a218ae3ba5514cf4e7da226e",
+          "width": 512
+        }
+      }
+    },
+    "masters/sleep_1.png": {
+      "canonicalMasterPath": "masters/sleep_1.png",
+      "masterBytes": 928295,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "37880b4517aeea4e993b7b65b805074a0a13cec62bd2d5bb1878ee997d982ba8",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/sleep_1.png",
+      "states": [
+        "sleep"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 61630,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/sleep_1.webp",
+          "sha256": "fef9f779feaf05422d521e1004e0f1a3363369688f611a3ec33fc4ed2f90be4c",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 196756,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/sleep_1.webp",
+          "sha256": "601acc600e1a13d49d880cef52f37b17799be0c00d36e7e930e20f9a1f634bb7",
+          "width": 512
+        }
+      }
+    },
+    "masters/sleep_2.png": {
+      "canonicalMasterPath": "masters/sleep_2.png",
+      "masterBytes": 889407,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "d95398a0edc8ad5033e1144e5fe8c1b61f383887d9b8698ef829a13fbf96bcfb",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/sleep_2.png",
+      "states": [
+        "sleep"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64904,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/sleep_2.webp",
+          "sha256": "26b111c3b74042ef7341db28ef817d15827c4c0f83c31cdbf57b7e9667c67adc",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 205544,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/sleep_2.webp",
+          "sha256": "53bd565d330c417c61a18465b98f39c90a5ddd989597a826c2f3a782e3956937",
+          "width": 512
+        }
+      }
+    },
+    "masters/sleep_3.png": {
+      "canonicalMasterPath": "masters/sleep_3.png",
+      "masterBytes": 858207,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "4d2e7f12e9b35399bdb4a5cfb6b3250b166da09d0c1b9713071afe8f38145dcd",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/sleep_3.png",
+      "states": [
+        "sleep"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64104,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/sleep_3.webp",
+          "sha256": "4d5faa5027147db41f8b6c827220096405b217ffdfe21ea95f010d9f19079a22",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 202478,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/sleep_3.webp",
+          "sha256": "36a198ffaeac15670bfdefa1c26220bb54d08e527a69b8683ef89a05d6f69b0f",
+          "width": 512
+        }
+      }
+    },
+    "masters/sleep_4.png": {
+      "canonicalMasterPath": "masters/sleep_4.png",
+      "masterBytes": 888210,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "8a1fd208882dd527b11220d76f3c5fca74b629ac7ee7ae61ce82956a84647c70",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/sleep_4.png",
+      "states": [
+        "sleep"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64374,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/sleep_4.webp",
+          "sha256": "91c76cc453b24febd8e743fbd96b1c47b22dbe7458adfe397c2c63a445096666",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 202546,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/sleep_4.webp",
+          "sha256": "0d5d00b39fc1bf7ee81b2617283ca83204aa0a17f21edb0dc7419ff9e331abe9",
+          "width": 512
+        }
+      }
+    },
+    "masters/stretch_1.png": {
+      "canonicalMasterPath": "masters/stretch_1.png",
+      "masterBytes": 896162,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "0213ff9a69532b5ad43d75dd90dba7b431ff8a29a84121477d4d77060298f33b",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/stretch_1.png",
+      "states": [
+        "stretch"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 68292,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/stretch_1.webp",
+          "sha256": "10444c0c5d5c85bcb7876981ba3cedeff3b25d93e2ea3cc17cdb649186a7c5c2",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 216956,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/stretch_1.webp",
+          "sha256": "f7649855b79664276448f4bc1d3f2278a523b803396eddcf57c54d2a2b606874",
+          "width": 512
+        }
+      }
+    },
+    "masters/stretch_2.png": {
+      "canonicalMasterPath": "masters/stretch_2.png",
+      "masterBytes": 865339,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "529d6b4fd204fcbaef638f66992d018f935f0a18a756924ef88da78b3e7b7701",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/stretch_2.png",
+      "states": [
+        "stretch"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67848,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/stretch_2.webp",
+          "sha256": "b676068b3702cfcd2eadc238b44689981d84979a76702b2fa84d69145fa76235",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 215464,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/stretch_2.webp",
+          "sha256": "05c006105211d8898680fee7f1a5b393fd52114e19a544528078099ce1b29bf5",
+          "width": 512
+        }
+      }
+    },
+    "masters/stretch_3.png": {
+      "canonicalMasterPath": "masters/stretch_3.png",
+      "masterBytes": 872140,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "1991de9b4ce9b33e04bc55cbedcff65fd05bc7af1ff3243b676a421dbb232c53",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/stretch_3.png",
+      "states": [
+        "stretch"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67378,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/stretch_3.webp",
+          "sha256": "2faaba448b47a9a7c6855e5095dde230c64419c8b5229f502d0508d4cabc1cf4",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 213258,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/stretch_3.webp",
+          "sha256": "8fd4472faaca9acc24cf3ce9f9a4043413b17f41f51a678f52a61900ca495a07",
+          "width": 512
+        }
+      }
+    },
+    "masters/stretch_4.png": {
+      "canonicalMasterPath": "masters/stretch_4.png",
+      "masterBytes": 886480,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "0cbfe16dedc29c1853dc2e2baeb0e5deb264461c9c8c60c3ca34a91fe41b8cc2",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/stretch_4.png",
+      "states": [
+        "stretch"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67904,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/stretch_4.webp",
+          "sha256": "3e793fe3ed3214c436257de09b5bdbc2ed0b27c52d75131c44c8829d0a44b720",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 215984,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/stretch_4.webp",
+          "sha256": "9597d1fa28bd2405fb43e2e16ac0654c89a36e92442c7429dc7e0ac2547f2141",
+          "width": 512
+        }
+      }
+    },
+    "masters/stretch_5.png": {
+      "canonicalMasterPath": "masters/stretch_5.png",
+      "masterBytes": 871249,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "fa9f8ade1c4a80139c312346a12d50a3149118d80538a28f9cf1f872b007526a",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/stretch_5.png",
+      "states": [
+        "stretch"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66840,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/stretch_5.webp",
+          "sha256": "d1c0c9dd963adc8ee314256877e809fb2dd8ad7c680251b4e5507e0faa7ec3cb",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 213664,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/stretch_5.webp",
+          "sha256": "e4fc333d74a8752e2167e39355719d465103e58c1c92c32bb2069dfd8d28e0f1",
+          "width": 512
+        }
+      }
+    },
+    "masters/talk_1.png": {
+      "canonicalMasterPath": "masters/talk_1.png",
+      "masterBytes": 995512,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "6d4b0581fd2b17d0cc5bee31586c6ea31bbe050d0b429bb533ef37b79a5c91a7",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/talk_1.png",
+      "states": [
+        "talk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65738,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/talk_1.webp",
+          "sha256": "ce8590c0912aacb7484805b8b74738031385d623ede39d3f7fac65201924929c",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 212866,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/talk_1.webp",
+          "sha256": "2c73943c62c47d659b3f4ecc8a0b8179c6216f8bf268f0a9c43f0ab936660499",
+          "width": 512
+        }
+      }
+    },
+    "masters/talk_2.png": {
+      "canonicalMasterPath": "masters/talk_2.png",
+      "masterBytes": 938146,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "92a3d565139c46cf83c9dbc32aba8f7488202b9d27aeefa6acbb73129f560e46",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/talk_2.png",
+      "states": [
+        "talk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 68370,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/talk_2.webp",
+          "sha256": "44e8d61d37df8a6e90879d6bd936c11602dba67d2cae0e0562f5888584f8c036",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 218886,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/talk_2.webp",
+          "sha256": "6cbafc295f116437acd4f756619a408b44ff93cc1c520c2bc1b5ac0d35dd8f47",
+          "width": 512
+        }
+      }
+    },
+    "masters/talk_3.png": {
+      "canonicalMasterPath": "masters/talk_3.png",
+      "masterBytes": 951762,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "9b346354b8e2246be5156ef83afb442efa8e92b3235190ca0b86454ad06dcf60",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/talk_3.png",
+      "states": [
+        "talk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 68528,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/talk_3.webp",
+          "sha256": "7d6819e103823ab49d1080f61ea6fafdced390dcea48cab784369859347d93ba",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 218796,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/talk_3.webp",
+          "sha256": "180cdb56c8f1253c447df6d7ad6f04b6c215be432ec5e0625a94f70853553c16",
+          "width": 512
+        }
+      }
+    },
+    "masters/talk_4.png": {
+      "canonicalMasterPath": "masters/talk_4.png",
+      "masterBytes": 953753,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "998fe261aede3dca03760e7c84208e846281387d1b69fa66de8d60f6829b85ad",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/talk_4.png",
+      "states": [
+        "talk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 69334,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/talk_4.webp",
+          "sha256": "86f4a8097d7af66f46ac3a3dd12e10c88578ad502828cc093dc73915242c849d",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 220854,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/talk_4.webp",
+          "sha256": "cff0cfc1f6242da43eeb4dbd083d217ce5235dbfcfa8bac6b6b73e510a762149",
+          "width": 512
+        }
+      }
+    },
+    "masters/talk_5.png": {
+      "canonicalMasterPath": "masters/talk_5.png",
+      "masterBytes": 957496,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "1fdd3d58f8bf43b76aa6f2b5b10e058c4e6700980d69275bf376d633c3cda05a",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/talk_5.png",
+      "states": [
+        "talk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 68594,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/talk_5.webp",
+          "sha256": "de286a722baa4a08e13b73418c9a50462207ff1b2d8a0b4e7f16091fbea0fb13",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 221590,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/talk_5.webp",
+          "sha256": "8ffbef8c74d94291d105fc8acfec2ace328c17ef3abcd975e125a426710f6c0f",
+          "width": 512
+        }
+      }
+    },
+    "masters/think_1.png": {
+      "canonicalMasterPath": "masters/think_1.png",
+      "masterBytes": 947940,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "d62275cf9569b30f0dc0eb2b3955ce894e03bf9e7f298283a5552cec6618bba7",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/think_1.png",
+      "states": [
+        "think"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 63140,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/think_1.webp",
+          "sha256": "85d9f41cf2dbfa308b0f6e60fa4ea5261412db372eecac0035b28fc736ef2082",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 201510,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/think_1.webp",
+          "sha256": "90fd740ae918113ce1883ea47c611a24c05bf50fdfa772a7b982fbaa3fddcd28",
+          "width": 512
+        }
+      }
+    },
+    "masters/think_2.png": {
+      "canonicalMasterPath": "masters/think_2.png",
+      "masterBytes": 903848,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "2dd9014bb35b8bafd686089dda183e55935526dff97eae70047808190351ff51",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/think_2.png",
+      "states": [
+        "think"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65492,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/think_2.webp",
+          "sha256": "046b3c5d2e9ecdfbb9b2a8d5942df303bdc21b4feff86aa395c7f0a7da559cbd",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 208122,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/think_2.webp",
+          "sha256": "092ea1ea92c59ba5f683f7ba945b98e2dd5f0952823c1b1293c7a64b290e0a24",
+          "width": 512
+        }
+      }
+    },
+    "masters/think_3.png": {
+      "canonicalMasterPath": "masters/think_3.png",
+      "masterBytes": 890323,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "d8f79a09b8b8c61b85ad77f1afb5e01852e0585690c5ec5c358e69264926c882",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/think_3.png",
+      "states": [
+        "think"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65022,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/think_3.webp",
+          "sha256": "0468543a43e0b11877a9ef5128f09ee59853cbac0702bdc8af805abbc5b5101b",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 206432,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/think_3.webp",
+          "sha256": "712f4ef3fc91f8c0b615c6abcd74e4821d661ae9d3a55d97128e8a9a58cf017f",
+          "width": 512
+        }
+      }
+    },
+    "masters/think_4.png": {
+      "canonicalMasterPath": "masters/think_4.png",
+      "masterBytes": 847925,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "252deaeb76b813f25876ec5aa62865c99444cdf13bd5750d0d319f164e44c05f",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/think_4.png",
+      "states": [
+        "think"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 65588,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/think_4.webp",
+          "sha256": "9acc1ad632053dbe5d5eda6e99b0b5e279993bb216b9d626a781d5948dd49db3",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 209238,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/think_4.webp",
+          "sha256": "6e4d0bba7787bf25b9baec3ab5450a7835de482c35d5ba2a96b18af8e4bffb20",
+          "width": 512
+        }
+      }
+    },
+    "masters/walk_1.png": {
+      "canonicalMasterPath": "masters/walk_1.png",
+      "masterBytes": 990344,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "ec084ee8f063f6392f308807188f47181af4cf0ebd12dc5a0b1aef8c0838854c",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/walk_1.png",
+      "states": [
+        "walk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67760,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/walk_1.webp",
+          "sha256": "d6e11d5d0fc566fe2b6c3c2cb4ad391ba5ca709f2d76adb3594f2a4158217f07",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 215302,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/walk_1.webp",
+          "sha256": "84f833a1c8dd4b5f01edfaf5a508c1e2efec959d883ef9bfa3142b8b8779523c",
+          "width": 512
+        }
+      }
+    },
+    "masters/walk_2.png": {
+      "canonicalMasterPath": "masters/walk_2.png",
+      "masterBytes": 939009,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "9119e8cef6e5294e73c076f69cac409de10d12e755be16915251a30c6872c3cc",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/walk_2.png",
+      "states": [
+        "walk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64636,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/walk_2.webp",
+          "sha256": "b150f06b67d1ee3ef4e454b88b8337448b7d2a190d8d9c884db40e7584e14647",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 204984,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/walk_2.webp",
+          "sha256": "3f251ba5c2848ffb6133c06e502713b547852bdd3853d89fd83ca2e88a805cca",
+          "width": 512
+        }
+      }
+    },
+    "masters/walk_3.png": {
+      "canonicalMasterPath": "masters/walk_3.png",
+      "masterBytes": 968107,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "1cc2a1e1a34803643f04f54da5eac1fcded6eb09319dbef5e167c789bd88df40",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/walk_3.png",
+      "states": [
+        "walk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67436,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/walk_3.webp",
+          "sha256": "0434d2e3f8fd9a2c6035f7a5da41d3a6f0a1b88fcf51bda25a9d1ef5b259b981",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 213424,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/walk_3.webp",
+          "sha256": "fa41f4d135c51038d91162c1dc8105d6ec67f90056cc6ad89223938177cdfaa8",
+          "width": 512
+        }
+      }
+    },
+    "masters/walk_4.png": {
+      "canonicalMasterPath": "masters/walk_4.png",
+      "masterBytes": 1003485,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "3d11c436165c513f9ca3c9e119236a0464fdecc3880a13078b7353360f08f6d0",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/walk_4.png",
+      "states": [
+        "walk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 67720,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/walk_4.webp",
+          "sha256": "688c904871735840f8e062a7a98bfdeb5b8d61ba517b89dd2989661e1d1f9563",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 216568,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/walk_4.webp",
+          "sha256": "184d4e45cff57182e488bd34dbe889de4cbbac7c988a33a85a1881a5c6f61b46",
+          "width": 512
+        }
+      }
+    },
+    "masters/walk_5.png": {
+      "canonicalMasterPath": "masters/walk_5.png",
+      "masterBytes": 963860,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "ac18768dbf2e92b6ec9f8040ef90ef07442cbeecc5af801eed30e43bf4ada5af",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/walk_5.png",
+      "states": [
+        "walk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 66178,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/walk_5.webp",
+          "sha256": "0d12d5ba65b537c52386eb23ba5362fc34431db698bf0252c44cc5f362166e6c",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 209638,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/walk_5.webp",
+          "sha256": "bdc64c3f46e5d03f4030e4ab5c645d57e4a9d7740d4a82e1664ccf5591ab43b0",
+          "width": 512
+        }
+      }
+    },
+    "masters/walk_6.png": {
+      "canonicalMasterPath": "masters/walk_6.png",
+      "masterBytes": 966287,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "8fbbafc1a60268240c3fe4a2991d3d658ff83c86bd16338b182c42b83a2227ea",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/walk_6.png",
+      "states": [
+        "walk"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 64286,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/walk_6.webp",
+          "sha256": "23b4005c7abd206d82e15067e41f02fec0cc79c3d63e12f122940b1743840d75",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 207118,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/walk_6.webp",
+          "sha256": "24bcd061f260f34c4114fb9866d936e2eeb2ed2a49437de839288f23b74b88a3",
+          "width": 512
+        }
+      }
+    },
+    "masters/wave_1.png": {
+      "canonicalMasterPath": "masters/wave_1.png",
+      "masterBytes": 903370,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "2feb011eb66d390201c794a990d4801a3683270efe7e9aaf7f795b4521063b0f",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/wave_1.png",
+      "states": [
+        "wave"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 69390,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/wave_1.webp",
+          "sha256": "a69763de0be9a93b91e8751ff343657cf2280583d54fcd5708ac3bac08326683",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 220584,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/wave_1.webp",
+          "sha256": "86c6057ac2c75c6159487ab25a8272b3f9418ed215fe042ffe2218e6ff5b7317",
+          "width": 512
+        }
+      }
+    },
+    "masters/wave_2.png": {
+      "canonicalMasterPath": "masters/wave_2.png",
+      "masterBytes": 893746,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "e87446e237845f4cf384a08a4d85bf2fb1162958ba4c480c5b2da28993649072",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/wave_2.png",
+      "states": [
+        "wave"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 69598,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/wave_2.webp",
+          "sha256": "5ce8bb7d577089b5d0bd884907d11305ce351d45e6769dc8f76c2fcc7256fa40",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 220516,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/wave_2.webp",
+          "sha256": "1140d0fb6d7c84c702ebeaa8e7d296dd00aaf07ef534390e678da78b8e78c6f1",
+          "width": 512
+        }
+      }
+    },
+    "masters/wave_3.png": {
+      "canonicalMasterPath": "masters/wave_3.png",
+      "masterBytes": 897702,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "0eda8b982267dc0b2e8c84994d5ffb4595578b2123d678c0f28748edc4e5e077",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/wave_3.png",
+      "states": [
+        "wave"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 69776,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/wave_3.webp",
+          "sha256": "ff7a48493f707769adbbc9edbab25ae518a173063ac99db66b08169dfb7b87c9",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 220716,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/wave_3.webp",
+          "sha256": "a144fad6b5625cbb647f19b712e66ff3cbdb95347020409e8303c8e61dd86a61",
+          "width": 512
+        }
+      }
+    },
+    "masters/wave_4.png": {
+      "canonicalMasterPath": "masters/wave_4.png",
+      "masterBytes": 900678,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "9fd055bbc223b0c2adb1d79c207b4e57c6c20beace906494663fa3c9a7d154f6",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/wave_4.png",
+      "states": [
+        "wave"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 70028,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/wave_4.webp",
+          "sha256": "206d0d39b47c3c2c1ea67a5d917bba1af5c200cb22dea74674ea389e10471adf",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 223238,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/wave_4.webp",
+          "sha256": "35adfa0b498153cdfd9aea8488476f7743a28b70fab9b136c40c432d31b828b2",
+          "width": 512
+        }
+      }
+    },
+    "masters/wave_5.png": {
+      "canonicalMasterPath": "masters/wave_5.png",
+      "masterBytes": 888678,
+      "masterEstimatedDecodedBytes": 6291456,
+      "masterHeight": 1536,
+      "masterSha256": "e7f6d3a583e36bf8f1b4f3e98990eba7b601d0b764d9483c5604907580d26ef1",
+      "masterWidth": 1024,
+      "sourceMode": "manifest_master",
+      "sourcePath": "masters/wave_5.png",
+      "states": [
+        "wave"
+      ],
+      "variants": {
+        "1x": {
+          "compressedBytes": 69426,
+          "estimatedDecodedBytes": 393216,
+          "height": 384,
+          "path": "runtime/1x/wave_5.webp",
+          "sha256": "a63c192d2a2761a254ed16bcac546d6f2988cbc4d746fe56375de00830eb9947",
+          "width": 256
+        },
+        "2x": {
+          "compressedBytes": 220768,
+          "estimatedDecodedBytes": 1572864,
+          "height": 768,
+          "path": "runtime/2x/wave_5.webp",
+          "sha256": "441a0b83132d1d78b18c7eaa4950ee174d39d71ee72d388915b6e5d22f4a0d9c",
+          "width": 512
+        }
+      }
+    }
+  },
+  "generatorVersion": 1,
+  "pack": {
+    "defaultState": "idle",
+    "displayName": "Remi Hanfu Character v1",
+    "id": "remi-hanfu-v1",
+    "name": "Remi Hanfu",
+    "version": "2.0"
+  },
+  "schemaVersion": 1,
+  "sourceManifestSha256": "55d175937317aee3e222d47d56d82732658ca08510b529a6613bd2f954e21801",
+  "stateMapping": {
+    "states": {
+      "curious": [
+        "masters/curious_1.png",
+        "masters/curious_2.png",
+        "masters/curious_3.png",
+        "masters/curious_4.png"
+      ],
+      "doze": [
+        "masters/doze_1.png",
+        "masters/doze_2.png",
+        "masters/doze_3.png"
+      ],
+      "happy": [
+        "masters/happy_1.png",
+        "masters/happy_2.png",
+        "masters/happy_3.png",
+        "masters/happy_4.png"
+      ],
+      "idle": [
+        "masters/idle_1.png",
+        "masters/idle_2.png",
+        "masters/idle_3.png",
+        "masters/idle_4.png",
+        "masters/idle_5.png"
+      ],
+      "reading": [
+        "masters/reading_1.png",
+        "masters/reading_2.png",
+        "masters/reading_3.png",
+        "masters/reading_4.png"
+      ],
+      "sleep": [
+        "masters/sleep_1.png",
+        "masters/sleep_2.png",
+        "masters/sleep_3.png",
+        "masters/sleep_4.png"
+      ],
+      "stretch": [
+        "masters/stretch_1.png",
+        "masters/stretch_2.png",
+        "masters/stretch_3.png",
+        "masters/stretch_4.png",
+        "masters/stretch_5.png"
+      ],
+      "talk": [
+        "masters/talk_1.png",
+        "masters/talk_2.png",
+        "masters/talk_3.png",
+        "masters/talk_4.png",
+        "masters/talk_5.png"
+      ],
+      "think": [
+        "masters/think_1.png",
+        "masters/think_2.png",
+        "masters/think_3.png",
+        "masters/think_4.png"
+      ],
+      "walk": [
+        "masters/walk_1.png",
+        "masters/walk_2.png",
+        "masters/walk_3.png",
+        "masters/walk_4.png",
+        "masters/walk_5.png",
+        "masters/walk_6.png"
+      ],
+      "wave": [
+        "masters/wave_1.png",
+        "masters/wave_2.png",
+        "masters/wave_3.png",
+        "masters/wave_4.png",
+        "masters/wave_5.png"
+      ]
+    },
+    "suggestedLoops": {
+      "curious": [
+        "masters/curious_1.png",
+        "masters/curious_2.png",
+        "masters/curious_3.png",
+        "masters/curious_4.png"
+      ],
+      "doze": [
+        "masters/doze_1.png",
+        "masters/doze_2.png",
+        "masters/doze_3.png"
+      ],
+      "happy": [
+        "masters/happy_1.png",
+        "masters/happy_2.png",
+        "masters/happy_3.png",
+        "masters/happy_4.png"
+      ],
+      "idle": [
+        "masters/idle_1.png",
+        "masters/idle_2.png",
+        "masters/idle_3.png",
+        "masters/idle_4.png",
+        "masters/idle_5.png"
+      ],
+      "reading": [
+        "masters/reading_1.png",
+        "masters/reading_2.png",
+        "masters/reading_3.png",
+        "masters/reading_4.png"
+      ],
+      "sleep": [
+        "masters/sleep_1.png",
+        "masters/sleep_2.png",
+        "masters/sleep_3.png",
+        "masters/sleep_4.png"
+      ],
+      "stretch": [
+        "masters/stretch_1.png",
+        "masters/stretch_2.png",
+        "masters/stretch_3.png",
+        "masters/stretch_4.png",
+        "masters/stretch_5.png"
+      ],
+      "talk": [
+        "masters/talk_1.png",
+        "masters/talk_2.png",
+        "masters/talk_3.png",
+        "masters/talk_4.png",
+        "masters/talk_5.png"
+      ],
+      "think": [
+        "masters/think_1.png",
+        "masters/think_2.png",
+        "masters/think_3.png",
+        "masters/think_4.png"
+      ],
+      "walk": [
+        "masters/walk_1.png",
+        "masters/walk_2.png",
+        "masters/walk_3.png",
+        "masters/walk_4.png",
+        "masters/walk_5.png",
+        "masters/walk_6.png"
+      ],
+      "wave": [
+        "masters/wave_1.png",
+        "masters/wave_2.png",
+        "masters/wave_3.png",
+        "masters/wave_4.png",
+        "masters/wave_5.png"
+      ]
+    }
+  },
+  "totals": {
+    "frameCount": 49,
+    "masterCompressedBytes": 44319233,
+    "masterEstimatedDecodedBytes": 308281344,
+    "runtime": {
+      "1x": {
+        "compressedBytes": 3280884,
+        "estimatedDecodedBytes": 19267584
+      },
+      "2x": {
+        "compressedBytes": 10437652,
+        "estimatedDecodedBytes": 77070336
+      }
+    }
+  }
+}

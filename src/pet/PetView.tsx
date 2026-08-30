@@ -2,12 +2,14 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef } from "react";
 import { PetArtwork } from "./PetArtwork";
 import type { PetVisualState } from "./animation";
+import type { MotionDirection } from "./motion";
 import type { ResolvedPetPack } from "./packs";
 
 type PetViewProps = {
   name: string;
   opacity: number;
   visualState: PetVisualState;
+  movementDirection?: MotionDirection;
   pack?: ResolvedPetPack;
   onClick: () => void;
   onContextMenu: () => void;
@@ -29,6 +31,7 @@ export function PetView({
   name,
   opacity,
   visualState,
+  movementDirection = "none",
   pack,
   onClick,
   onContextMenu,
@@ -123,6 +126,7 @@ export function PetView({
         name={name}
         opacity={opacity}
         visualState={visualState}
+        movementDirection={movementDirection}
         pack={pack}
       />
     </button>

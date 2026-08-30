@@ -1,8 +1,14 @@
-use std::{path::Path, sync::Mutex};
+use std::{
+    path::Path,
+    sync::Mutex,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use rusqlite::{Connection, OptionalExtension, params};
+use uuid::Uuid;
 
 use crate::{
+    items::{Note, TaskItem},
     memory::{Memory, MemoryOperation, MemoryRelation, NewMemory},
     pet_state::{PetState, PetStatePatch},
     profile::CompanionProfile,
@@ -158,7 +164,8 @@ impl Database {
                  movement_speed TEXT NOT NULL,
                  proactive_interaction INTEGER NOT NULL,
                  agent_heartbeat INTEGER NOT NULL,
-                 agent_heartbeat_interval_seconds INTEGER NOT NULL DEFAULT 60,
+                 agent_heartbeat_interval_seconds INTEGER NOT NULL DEFAULT 600,
+                 heartbeat_dev_mode INTEGER NOT NULL DEFAULT 0,
                  proactive_cooldown_minutes INTEGER NOT NULL DEFAULT 30,
                  max_proactive_messages_per_hour INTEGER NOT NULL DEFAULT 2,
                  do_not_disturb INTEGER NOT NULL DEFAULT 0,
@@ -189,7 +196,27 @@ impl Database {
                  id INTEGER PRIMARY KEY CHECK (id = 1),
                  active_provider_id TEXT,
                  active_model_id TEXT
-             );",
+             );
+             CREATE TABLE IF NOT EXISTS notes (
+                 id TEXT PRIMARY KEY,
+                 content TEXT NOT NULL,
+                 created_at INTEGER NOT NULL,
+                 updated_at INTEGER NOT NULL
+             );
+             CREATE INDEX IF NOT EXISTS idx_notes_updated_at ON notes(updated_at DESC);
+             CREATE TABLE IF NOT EXISTS task_items (
+                 id TEXT PRIMARY KEY,
+                 kind TEXT NOT NULL,
+                 title TEXT NOT NULL,
+                 due_at INTEGER,
+                 status TEXT NOT NULL,
+                 delivered_at INTEGER,
+                 delivery_claimed_at INTEGER,
+                 created_at INTEGER NOT NULL,
+                 updated_at INTEGER NOT NULL
+             );
+             CREATE INDEX IF NOT EXISTS idx_task_items_kind_status_due
+                 ON task_items(kind, status, due_at);",
             )?;
         {
             let connection = self.connection.lock().expect("database lock poisoned");
@@ -211,7 +238,13 @@ impl Database {
                 &connection,
                 "app_settings",
                 "agent_heartbeat_interval_seconds",
-                "INTEGER NOT NULL DEFAULT 60",
+                "INTEGER NOT NULL DEFAULT 600",
+            )?;
+            ensure_column(
+                &connection,
+                "app_settings",
+                "heartbeat_dev_mode",
+                "INTEGER NOT NULL DEFAULT 0",
             )?;
             ensure_column(
                 &connection,
@@ -255,6 +288,15 @@ impl Database {
                 "quiet_hours_end",
                 "TEXT NOT NULL DEFAULT '08:00'",
             )?;
+            ensure_column(&connection, "task_items", "delivered_at", "INTEGER")?;
+            ensure_column(&connection, "task_items", "delivery_claimed_at", "INTEGER")?;
+            connection.execute(
+                "UPDATE app_settings
+                 SET agent_heartbeat_interval_seconds = 600
+                 WHERE agent_heartbeat_interval_seconds < 600
+                   AND heartbeat_dev_mode = 0",
+                [],
+            )?;
             connection.execute(
                 "INSERT OR IGNORE INTO agent_metadata (key, value) VALUES ('soul_version', '1')",
                 [],
@@ -274,6 +316,30 @@ impl Database {
              VALUES (1, 100.0, 0.0, 'neutral', 'idle', 0, 0, 1.0)",
                 [],
             )?;
+        {
+            let connection = self.connection.lock().expect("database lock poisoned");
+            let migrated: Option<String> = connection
+                .query_row(
+                    "SELECT value FROM agent_metadata
+                     WHERE key = 'heartbeat_proactive_migration_v2'",
+                    [],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if migrated.is_none() {
+                connection.execute(
+                    "UPDATE app_settings
+                     SET proactive_interaction = 1
+                     WHERE agent_heartbeat = 1 AND proactive_interaction = 0",
+                    [],
+                )?;
+                connection.execute(
+                    "INSERT INTO agent_metadata (key, value)
+                     VALUES ('heartbeat_proactive_migration_v2', 'applied')",
+                    [],
+                )?;
+            }
+        }
         self.connection
             .lock()
             .expect("database lock poisoned")
@@ -289,13 +355,38 @@ impl Database {
                 "INSERT OR IGNORE INTO app_settings
              (id, pet_name, pet_size, auto_wander, wander_interval_seconds,
               movement_speed, proactive_interaction, agent_heartbeat,
-              agent_heartbeat_interval_seconds, proactive_cooldown_minutes,
+              agent_heartbeat_interval_seconds, heartbeat_dev_mode, proactive_cooldown_minutes,
               max_proactive_messages_per_hour, do_not_disturb, proactive_frequency,
               quiet_hours_enabled, quiet_hours_start, quiet_hours_end)
-             VALUES (1, 'Remi', 'large', 1, 30, 'normal', 0, 0, 60, 30, 2, 0,
+             VALUES (1, 'Remi', 'large', 1, 30, 'normal', 1, 1, 600, 0, 30, 2, 0,
                      'normal', 0, '23:00', '08:00')",
                 [],
             )?;
+        {
+            let connection = self.connection.lock().expect("database lock poisoned");
+            let migrated: Option<String> = connection
+                .query_row(
+                    "SELECT value FROM agent_metadata
+                     WHERE key = 'heartbeat_interval_migration_v3'",
+                    [],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if migrated.is_none() {
+                connection.execute(
+                    "UPDATE app_settings
+                     SET agent_heartbeat_interval_seconds = 600
+                     WHERE agent_heartbeat_interval_seconds = 1800
+                       AND heartbeat_dev_mode = 0",
+                    [],
+                )?;
+                connection.execute(
+                    "INSERT INTO agent_metadata (key, value)
+                     VALUES ('heartbeat_interval_migration_v3', 'applied')",
+                    [],
+                )?;
+            }
+        }
         self.connection
             .lock()
             .expect("database lock poisoned")
@@ -354,6 +445,7 @@ impl Database {
                  FROM agent_actions a
                  JOIN agent_events e ON e.id = a.event_id
                  WHERE e.event_type = 'AGENT_HEARTBEAT'
+                   AND a.action_type NOT LIKE 'heartbeat_%'
                  ORDER BY a.timestamp DESC, a.rowid DESC LIMIT 1",
                 [],
                 |row| {
@@ -367,6 +459,60 @@ impl Database {
                 },
             )
             .optional()
+    }
+
+    pub fn get_recent_proactive_speech_timestamps(&self, since: i64) -> rusqlite::Result<Vec<i64>> {
+        let connection = self.connection.lock().expect("database lock poisoned");
+        let mut statement = connection.prepare(
+            "SELECT a.timestamp
+             FROM agent_actions a
+             JOIN agent_events e ON e.id = a.event_id
+             WHERE e.event_type = 'AGENT_HEARTBEAT'
+               AND a.action_type = 'speak'
+               AND a.success = 1
+               AND a.timestamp >= ?1
+             ORDER BY a.timestamp ASC",
+        )?;
+        statement
+            .query_map([since], |row| row.get(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()
+    }
+
+    pub fn get_recent_skill_calls(
+        &self,
+        limit: usize,
+    ) -> rusqlite::Result<Vec<ActionTraceSummary>> {
+        self.get_recent_action_summaries("a.action_type LIKE 'skill:%'", limit)
+    }
+
+    pub fn get_recent_failures(&self, limit: usize) -> rusqlite::Result<Vec<ActionTraceSummary>> {
+        self.get_recent_action_summaries("a.success = 0", limit)
+    }
+
+    fn get_recent_action_summaries(
+        &self,
+        condition: &str,
+        limit: usize,
+    ) -> rusqlite::Result<Vec<ActionTraceSummary>> {
+        let connection = self.connection.lock().expect("database lock poisoned");
+        let sql = format!(
+            "SELECT a.action_type, a.timestamp, a.payload_json, a.success, a.error
+             FROM agent_actions a
+             WHERE {condition}
+             ORDER BY a.timestamp DESC, a.rowid DESC LIMIT ?1"
+        );
+        let mut statement = connection.prepare(&sql)?;
+        statement
+            .query_map([limit.clamp(1, 50) as i64], |row| {
+                Ok(ActionTraceSummary {
+                    action_type: row.get(0)?,
+                    timestamp: row.get(1)?,
+                    payload_json: row.get(2)?,
+                    success: row.get(3)?,
+                    reason: row.get(4)?,
+                })
+            })?
+            .collect()
     }
 
     pub fn insert_llm_call(&self, trace: &LlmCallTrace) -> rusqlite::Result<()> {
@@ -1054,6 +1200,312 @@ impl Database {
         Ok(())
     }
 
+    pub fn create_note(&self, content: &str) -> rusqlite::Result<Note> {
+        let content = content.trim();
+        if content.is_empty() {
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        let note = Note {
+            id: Uuid::new_v4().to_string(),
+            content: content.chars().take(10_000).collect(),
+            created_at: database_timestamp_ms(),
+            updated_at: database_timestamp_ms(),
+        };
+        self.connection
+            .lock()
+            .expect("database lock poisoned")
+            .execute(
+                "INSERT INTO notes (id, content, created_at, updated_at) VALUES (?1, ?2, ?3, ?4)",
+                params![note.id, note.content, note.created_at, note.updated_at],
+            )?;
+        Ok(note)
+    }
+
+    pub fn search_notes(&self, query: &str, limit: usize) -> rusqlite::Result<Vec<Note>> {
+        let connection = self.connection.lock().expect("database lock poisoned");
+        let pattern = format!("%{}%", query.trim());
+        let mut statement = connection.prepare(
+            "SELECT id, content, created_at, updated_at FROM notes
+             WHERE ?1 = '%%' OR content LIKE ?1 COLLATE NOCASE
+             ORDER BY updated_at DESC LIMIT ?2",
+        )?;
+        statement
+            .query_map(params![pattern, limit as i64], |row| {
+                Ok(Note {
+                    id: row.get(0)?,
+                    content: row.get(1)?,
+                    created_at: row.get(2)?,
+                    updated_at: row.get(3)?,
+                })
+            })?
+            .collect()
+    }
+
+    pub fn update_note(&self, id: &str, content: &str) -> rusqlite::Result<Note> {
+        let content = content.trim();
+        if content.is_empty() {
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        let updated_at = database_timestamp_ms();
+        let connection = self.connection.lock().expect("database lock poisoned");
+        let changed = connection.execute(
+            "UPDATE notes SET content = ?1, updated_at = ?2 WHERE id = ?3",
+            params![
+                content.chars().take(10_000).collect::<String>(),
+                updated_at,
+                id
+            ],
+        )?;
+        if changed == 0 {
+            return Err(rusqlite::Error::QueryReturnedNoRows);
+        }
+        connection.query_row(
+            "SELECT id, content, created_at, updated_at FROM notes WHERE id = ?1",
+            [id],
+            |row| {
+                Ok(Note {
+                    id: row.get(0)?,
+                    content: row.get(1)?,
+                    created_at: row.get(2)?,
+                    updated_at: row.get(3)?,
+                })
+            },
+        )
+    }
+
+    pub fn delete_note(&self, id: &str) -> rusqlite::Result<bool> {
+        self.connection
+            .lock()
+            .expect("database lock poisoned")
+            .execute("DELETE FROM notes WHERE id = ?1", [id])
+            .map(|changed| changed > 0)
+    }
+
+    pub fn create_task_item(
+        &self,
+        kind: &str,
+        title: &str,
+        due_at: Option<i64>,
+    ) -> rusqlite::Result<TaskItem> {
+        if !matches!(kind, "reminder" | "todo") || title.trim().is_empty() {
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        let now = database_timestamp_ms();
+        let item = TaskItem {
+            id: Uuid::new_v4().to_string(),
+            kind: kind.to_string(),
+            title: title.trim().chars().take(2_000).collect(),
+            due_at,
+            status: "pending".to_string(),
+            delivered_at: None,
+            delivery_claimed_at: None,
+            created_at: now,
+            updated_at: now,
+        };
+        self.connection
+            .lock()
+            .expect("database lock poisoned")
+            .execute(
+                "INSERT INTO task_items
+                 (id, kind, title, due_at, status, delivered_at, delivery_claimed_at,
+                  created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    item.id,
+                    item.kind,
+                    item.title,
+                    item.due_at,
+                    item.status,
+                    item.delivered_at,
+                    item.delivery_claimed_at,
+                    item.created_at,
+                    item.updated_at
+                ],
+            )?;
+        Ok(item)
+    }
+
+    pub fn list_task_items(
+        &self,
+        kind: Option<&str>,
+        include_completed: bool,
+    ) -> rusqlite::Result<Vec<TaskItem>> {
+        if kind.is_some_and(|value| !matches!(value, "reminder" | "todo")) {
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        let connection = self.connection.lock().expect("database lock poisoned");
+        let mut statement = connection.prepare(
+            "SELECT id, kind, title, due_at, status, delivered_at, delivery_claimed_at,
+                    created_at, updated_at
+             FROM task_items
+             WHERE (?1 IS NULL OR kind = ?1)
+               AND (?2 = 1 OR status = 'pending')
+             ORDER BY CASE WHEN due_at IS NULL THEN 1 ELSE 0 END, due_at ASC, updated_at DESC
+             LIMIT 100",
+        )?;
+        statement
+            .query_map(params![kind, include_completed], |row| {
+                Ok(TaskItem {
+                    id: row.get(0)?,
+                    kind: row.get(1)?,
+                    title: row.get(2)?,
+                    due_at: row.get(3)?,
+                    status: row.get(4)?,
+                    delivered_at: row.get(5)?,
+                    delivery_claimed_at: row.get(6)?,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
+                })
+            })?
+            .collect()
+    }
+
+    pub fn set_task_item_status(&self, id: &str, status: &str) -> rusqlite::Result<TaskItem> {
+        if !matches!(status, "pending" | "done" | "cancelled") {
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        let connection = self.connection.lock().expect("database lock poisoned");
+        let changed = connection.execute(
+            "UPDATE task_items
+             SET status = ?1,
+                 delivered_at = CASE WHEN ?1 = 'pending' THEN NULL ELSE delivered_at END,
+                 delivery_claimed_at = NULL,
+                 updated_at = ?2
+             WHERE id = ?3",
+            params![status, database_timestamp_ms(), id],
+        )?;
+        if changed == 0 {
+            return Err(rusqlite::Error::QueryReturnedNoRows);
+        }
+        connection.query_row(
+            "SELECT id, kind, title, due_at, status, delivered_at, delivery_claimed_at,
+                    created_at, updated_at
+             FROM task_items WHERE id = ?1",
+            [id],
+            |row| {
+                Ok(TaskItem {
+                    id: row.get(0)?,
+                    kind: row.get(1)?,
+                    title: row.get(2)?,
+                    due_at: row.get(3)?,
+                    status: row.get(4)?,
+                    delivered_at: row.get(5)?,
+                    delivery_claimed_at: row.get(6)?,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
+                })
+            },
+        )
+    }
+
+    /// Atomically leases the oldest due reminder before UI delivery.
+    pub fn claim_next_due_reminder(
+        &self,
+        now: i64,
+        stale_before: i64,
+    ) -> rusqlite::Result<Option<TaskItem>> {
+        let mut connection = self.connection.lock().expect("database lock poisoned");
+        let transaction = connection.transaction()?;
+        let id = transaction
+            .query_row(
+                "SELECT id
+                 FROM task_items
+                 WHERE kind = 'reminder'
+                   AND status = 'pending'
+                   AND due_at IS NOT NULL
+                   AND due_at <= ?1
+                   AND (delivery_claimed_at IS NULL OR delivery_claimed_at <= ?2)
+                 ORDER BY due_at ASC, created_at ASC
+                 LIMIT 1",
+                params![now, stale_before],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?;
+        let Some(id) = id else {
+            transaction.commit()?;
+            return Ok(None);
+        };
+        let changed = transaction.execute(
+            "UPDATE task_items
+             SET delivery_claimed_at = ?1, updated_at = ?1
+             WHERE id = ?2
+               AND status = 'pending'
+               AND due_at <= ?1
+               AND (delivery_claimed_at IS NULL OR delivery_claimed_at <= ?3)",
+            params![now, id, stale_before],
+        )?;
+        if changed == 0 {
+            transaction.commit()?;
+            return Ok(None);
+        }
+        let item = transaction.query_row(
+            "SELECT id, kind, title, due_at, status, delivered_at, delivery_claimed_at,
+                    created_at, updated_at
+             FROM task_items WHERE id = ?1",
+            [&id],
+            |row| {
+                Ok(TaskItem {
+                    id: row.get(0)?,
+                    kind: row.get(1)?,
+                    title: row.get(2)?,
+                    due_at: row.get(3)?,
+                    status: row.get(4)?,
+                    delivered_at: row.get(5)?,
+                    delivery_claimed_at: row.get(6)?,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
+                })
+            },
+        )?;
+        transaction.commit()?;
+        Ok(Some(item))
+    }
+
+    pub fn finish_reminder_delivery(
+        &self,
+        id: &str,
+        delivery_token: i64,
+        delivered_at: i64,
+    ) -> rusqlite::Result<bool> {
+        self.connection
+            .lock()
+            .expect("database lock poisoned")
+            .execute(
+                "UPDATE task_items
+                 SET status = 'done', delivered_at = ?1, delivery_claimed_at = NULL,
+                     updated_at = ?1
+                 WHERE id = ?2 AND status = 'pending' AND delivery_claimed_at = ?3",
+                params![delivered_at, id, delivery_token],
+            )
+            .map(|changed| changed > 0)
+    }
+
+    /// Releases a lease only when this exact delivery attempt still owns it.
+    pub fn release_reminder_delivery(
+        &self,
+        id: &str,
+        delivery_token: i64,
+    ) -> rusqlite::Result<bool> {
+        self.connection
+            .lock()
+            .expect("database lock poisoned")
+            .execute(
+                "UPDATE task_items
+                 SET delivery_claimed_at = NULL, updated_at = ?1
+                 WHERE id = ?2 AND status = 'pending' AND delivery_claimed_at = ?3",
+                params![database_timestamp_ms(), id, delivery_token],
+            )
+            .map(|changed| changed > 0)
+    }
+
+    pub fn delete_task_item(&self, id: &str) -> rusqlite::Result<bool> {
+        self.connection
+            .lock()
+            .expect("database lock poisoned")
+            .execute("DELETE FROM task_items WHERE id = ?1", [id])
+            .map(|changed| changed > 0)
+    }
+
     pub fn get_app_settings(&self) -> rusqlite::Result<AppSettings> {
         self.connection
             .lock()
@@ -1061,7 +1513,7 @@ impl Database {
             .query_row(
                 "SELECT pet_name, pet_size, auto_wander, wander_interval_seconds,
                     movement_speed, proactive_interaction, agent_heartbeat,
-                    agent_heartbeat_interval_seconds, proactive_cooldown_minutes,
+                    agent_heartbeat_interval_seconds, heartbeat_dev_mode, proactive_cooldown_minutes,
                     max_proactive_messages_per_hour, do_not_disturb, proactive_frequency,
                     quiet_hours_enabled, quiet_hours_start, quiet_hours_end
              FROM app_settings WHERE id = 1",
@@ -1076,13 +1528,14 @@ impl Database {
                         proactive_interaction: row.get(5)?,
                         agent_heartbeat: row.get(6)?,
                         agent_heartbeat_interval_seconds: row.get(7)?,
-                        proactive_cooldown_minutes: row.get(8)?,
-                        max_proactive_messages_per_hour: row.get(9)?,
-                        do_not_disturb: row.get(10)?,
-                        proactive_frequency: row.get(11)?,
-                        quiet_hours_enabled: row.get(12)?,
-                        quiet_hours_start: row.get(13)?,
-                        quiet_hours_end: row.get(14)?,
+                        heartbeat_dev_mode: row.get(8)?,
+                        proactive_cooldown_minutes: row.get(9)?,
+                        max_proactive_messages_per_hour: row.get(10)?,
+                        do_not_disturb: row.get(11)?,
+                        proactive_frequency: row.get(12)?,
+                        quiet_hours_enabled: row.get(13)?,
+                        quiet_hours_start: row.get(14)?,
+                        quiet_hours_end: row.get(15)?,
                     })
                 },
             )
@@ -1096,10 +1549,10 @@ impl Database {
                 "UPDATE app_settings SET pet_name = ?1, pet_size = ?2, auto_wander = ?3,
                     wander_interval_seconds = ?4, movement_speed = ?5,
                     proactive_interaction = ?6, agent_heartbeat = ?7,
-                    agent_heartbeat_interval_seconds = ?8, proactive_cooldown_minutes = ?9,
-                    max_proactive_messages_per_hour = ?10, do_not_disturb = ?11,
-                    proactive_frequency = ?12, quiet_hours_enabled = ?13,
-                    quiet_hours_start = ?14, quiet_hours_end = ?15 WHERE id = 1",
+                    agent_heartbeat_interval_seconds = ?8, heartbeat_dev_mode = ?9,
+                    proactive_cooldown_minutes = ?10, max_proactive_messages_per_hour = ?11,
+                    do_not_disturb = ?12, proactive_frequency = ?13, quiet_hours_enabled = ?14,
+                    quiet_hours_start = ?15, quiet_hours_end = ?16 WHERE id = 1",
                 params![
                     settings.pet_name,
                     settings.pet_size,
@@ -1109,6 +1562,7 @@ impl Database {
                     settings.proactive_interaction,
                     settings.agent_heartbeat,
                     settings.agent_heartbeat_interval_seconds,
+                    settings.heartbeat_dev_mode,
                     settings.proactive_cooldown_minutes,
                     settings.max_proactive_messages_per_hour,
                     settings.do_not_disturb,
@@ -1158,7 +1612,7 @@ impl Database {
                 provider_type: row.get(2)?,
                 base_url: row.get(3)?,
                 enabled: row.get(4)?,
-                has_api_key: false,
+                credential_configured: false,
                 models: Vec::new(),
             })
         })?;
@@ -1263,6 +1717,13 @@ impl Database {
             )?;
         Ok(())
     }
+}
+
+fn database_timestamp_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
 }
 
 fn chrono_timestamp_ms() -> i64 {
@@ -1426,7 +1887,7 @@ mod tests {
                     provider_type: "openai-compatible".to_string(),
                     base_url: format!("https://{provider_id}.example/v1"),
                     enabled: true,
-                    has_api_key: false,
+                    credential_configured: false,
                     models: vec![
                         ModelConfig {
                             id: format!("{provider_id}-chat"),
@@ -1461,5 +1922,176 @@ mod tests {
             catalog.active_model_id.as_deref(),
             Some("deepseek-reasoner")
         );
+    }
+
+    #[test]
+    fn notes_reminders_and_todos_survive_database_reopen() {
+        let path = std::env::temp_dir().join(format!("remi-items-{}.sqlite3", Uuid::new_v4()));
+        let note_id;
+        let reminder_id;
+        {
+            let database = Database::open(&path).unwrap();
+            note_id = database.create_note("继续看 Agentic RL survey").unwrap().id;
+            reminder_id = database
+                .create_task_item("reminder", "晚上十点看论文", Some(2_000_000))
+                .unwrap()
+                .id;
+            database
+                .create_task_item("todo", "整理阅读笔记", None)
+                .unwrap();
+        }
+        {
+            let database = Database::open(&path).unwrap();
+            let notes = database.search_notes("Agentic RL", 10).unwrap();
+            assert_eq!(notes[0].id, note_id);
+            let reminders = database.list_task_items(Some("reminder"), false).unwrap();
+            assert_eq!(reminders[0].id, reminder_id);
+            assert_eq!(reminders[0].due_at, Some(2_000_000));
+            assert_eq!(
+                database.list_task_items(Some("todo"), false).unwrap().len(),
+                1
+            );
+            assert_eq!(
+                database
+                    .set_task_item_status(&reminder_id, "done")
+                    .unwrap()
+                    .status,
+                "done"
+            );
+        }
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn pending_and_overdue_reminders_recover_across_reopen_without_repeating() {
+        let path = std::env::temp_dir().join(format!("remi-scheduler-{}.sqlite3", Uuid::new_v4()));
+        let reminder_id;
+        {
+            let database = Database::open(&path).unwrap();
+            reminder_id = database
+                .create_task_item("reminder", "二十分钟后喝水", Some(1_200_000))
+                .unwrap()
+                .id;
+            assert!(
+                database
+                    .claim_next_due_reminder(1_199_999, 0)
+                    .unwrap()
+                    .is_none()
+            );
+        }
+        {
+            let database = Database::open(&path).unwrap();
+            let claimed = database
+                .claim_next_due_reminder(1_300_000, 0)
+                .unwrap()
+                .unwrap();
+            assert_eq!(claimed.id, reminder_id);
+            assert_eq!(claimed.status, "pending");
+            let token = claimed.delivery_claimed_at.unwrap();
+            assert!(
+                database
+                    .finish_reminder_delivery(&reminder_id, token, 1_300_001)
+                    .unwrap()
+            );
+        }
+        {
+            let database = Database::open(&path).unwrap();
+            assert!(
+                database
+                    .claim_next_due_reminder(2_000_000, 0)
+                    .unwrap()
+                    .is_none()
+            );
+            let delivered = database
+                .list_task_items(Some("reminder"), true)
+                .unwrap()
+                .into_iter()
+                .find(|item| item.id == reminder_id)
+                .unwrap();
+            assert_eq!(delivered.status, "done");
+            assert_eq!(delivered.delivered_at, Some(1_300_001));
+        }
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn cancellation_invalidates_an_in_flight_delivery_lease() {
+        let database = Database::in_memory().unwrap();
+        let reminder = database
+            .create_task_item("reminder", "刚才创建的提醒", Some(1_000))
+            .unwrap();
+        let claimed = database.claim_next_due_reminder(2_000, 0).unwrap().unwrap();
+        let token = claimed.delivery_claimed_at.unwrap();
+
+        assert_eq!(
+            database
+                .set_task_item_status(&reminder.id, "cancelled")
+                .unwrap()
+                .status,
+            "cancelled"
+        );
+        assert!(
+            !database
+                .finish_reminder_delivery(&reminder.id, token, 2_001)
+                .unwrap()
+        );
+        assert!(
+            database
+                .claim_next_due_reminder(3_000, 0)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn abandoned_claim_only_recovers_after_its_lease_expires() {
+        let database = Database::in_memory().unwrap();
+        let reminder = database
+            .create_task_item("reminder", "重启后补发", Some(1_000))
+            .unwrap();
+        let first = database.claim_next_due_reminder(2_000, 0).unwrap().unwrap();
+        assert_eq!(first.id, reminder.id);
+        assert!(
+            database
+                .claim_next_due_reminder(31_999, 1_999)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            database
+                .claim_next_due_reminder(32_000, 2_000)
+                .unwrap()
+                .unwrap()
+                .id,
+            reminder.id
+        );
+    }
+
+    #[test]
+    fn migrates_the_legacy_enabled_heartbeat_but_blocked_speech_state_once() {
+        let database = Database::in_memory().unwrap();
+        {
+            let connection = database.connection.lock().unwrap();
+            connection
+                .execute(
+                    "UPDATE app_settings SET agent_heartbeat = 1, proactive_interaction = 0",
+                    [],
+                )
+                .unwrap();
+            connection
+                .execute(
+                    "DELETE FROM agent_metadata WHERE key = 'heartbeat_proactive_migration_v2'",
+                    [],
+                )
+                .unwrap();
+        }
+        database.initialize().unwrap();
+        assert!(database.get_app_settings().unwrap().proactive_interaction);
+
+        let mut settings = database.get_app_settings().unwrap();
+        settings.proactive_interaction = false;
+        database.save_app_settings(&settings).unwrap();
+        database.initialize().unwrap();
+        assert!(!database.get_app_settings().unwrap().proactive_interaction);
     }
 }

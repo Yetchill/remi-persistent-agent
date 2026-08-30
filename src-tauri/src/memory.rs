@@ -296,6 +296,14 @@ fn memory_slot(content: &str) -> Option<&'static str> {
     if contains_any(&lower, &["food", "dish", "吃", "食物", "菜"]) {
         return Some("preference:food");
     }
+    if contains_any(&lower, &["fruit", "mango", "peach", "水果", "芒果", "桃"])
+        && contains_any(
+            &lower,
+            &["prefer", "like", "favorite", "喜欢", "偏好", "最爱"],
+        )
+    {
+        return Some("preference:fruit");
+    }
     // Unknown preferences deliberately have no shared slot. Treating every
     // preference as one field would make unrelated facts supersede each other.
     None
@@ -745,6 +753,14 @@ pub fn retrieve(
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter_map(|memory| {
+            // Heartbeat output is model-generated. Keep it inspectable in the
+            // ledger, but never inject it later as evidence about the user.
+            if memory.source_type.as_deref() == Some("heartbeat") {
+                return None;
+            }
+            if ambient && source_reliability(memory.source_type.as_deref()) < 0.8 {
+                return None;
+            }
             let text_relevance = relevance(query, &memory.content);
             if !ambient && text_relevance < 0.05 {
                 return None;
@@ -783,9 +799,9 @@ pub fn retrieve(
             now,
             None,
             if ambient {
-                "ambient_active_context"
+                "trusted_ambient_context"
             } else {
-                "relevant_active_only"
+                "relevant_provenance_aware"
             },
             &ids,
             json!({"query": query, "memoryIds": ids, "policyVersion": MEMORY_POLICY_VERSION}),
@@ -1243,6 +1259,73 @@ mod tests {
     }
 
     #[test]
+    fn explicit_residence_correction_replaces_the_previous_city() {
+        let database = Database::in_memory().unwrap();
+        let beijing = write_candidate(&database, candidate("我住在北京。", "city-1"))
+            .unwrap()
+            .memory
+            .unwrap();
+        let corrected = write_candidate(
+            &database,
+            candidate("刚才说错了，我现在住在上海。", "city-2"),
+        )
+        .unwrap();
+        assert_eq!(corrected.decision, "SUPERSEDE");
+        assert_eq!(database.get_memory(&beijing.id).unwrap().status, "outdated");
+        let current = retrieve(&database, "我现在住在哪里？", 3, 1_000_001).unwrap();
+        assert_eq!(current.len(), 1);
+        assert!(current[0].content.contains("上海"));
+    }
+
+    #[test]
+    fn chinese_cjk_retrieval_finds_an_explicit_preference() {
+        let database = Database::in_memory().unwrap();
+        write_candidate(&database, candidate("我最喜欢喝茉莉花茶。", "cjk-1")).unwrap();
+        let selected = retrieve(&database, "我喜欢什么饮料？", 3, 1_000_001).unwrap();
+        assert_eq!(selected.len(), 1);
+        assert!(selected[0].content.contains("茉莉花茶"));
+    }
+
+    #[test]
+    fn fruit_preference_update_supersedes_stale_memory() {
+        let database = Database::in_memory().unwrap();
+        let mango = write_candidate(
+            &database,
+            candidate("My favorite fruit is mango", "fruit-1"),
+        )
+        .unwrap()
+        .memory
+        .unwrap();
+        let peach = write_candidate(
+            &database,
+            candidate(
+                "I don't really like mango anymore. My favorite fruit is peach",
+                "fruit-2",
+            ),
+        )
+        .unwrap();
+        assert_eq!(peach.decision, "SUPERSEDE");
+        assert_eq!(database.get_memory(&mango.id).unwrap().status, "outdated");
+        let current = retrieve(&database, "What is my favorite fruit?", 3, 1_000_001).unwrap();
+        assert_eq!(current.len(), 1);
+        assert!(current[0].content.contains("peach"));
+    }
+
+    #[test]
+    fn stable_fact_survives_long_range_retrieval() {
+        let database = Database::in_memory().unwrap();
+        write_candidate(
+            &database,
+            candidate("My favorite drink is iced latte", "stable-1"),
+        )
+        .unwrap();
+        let much_later = 1_000_000 + 10 * 365 * DAY_MS;
+        let selected = retrieve(&database, "What is my favorite drink?", 3, much_later).unwrap();
+        assert_eq!(selected.len(), 1);
+        assert!(selected[0].content.contains("iced latte"));
+    }
+
+    #[test]
     fn unrelated_preferences_do_not_supersede_each_other() {
         let database = Database::in_memory().unwrap();
         write_candidate(
@@ -1279,6 +1362,33 @@ mod tests {
         assert_eq!(result.lifecycle.reason_label, "lower_reliability_conflict");
         assert_eq!(database.get_memory(&original.id).unwrap().status, "active");
         assert_eq!(database.list_active_memories().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn ambient_heartbeat_excludes_agent_generated_claims() {
+        let database = Database::in_memory().unwrap();
+        let mut fabricated = candidate("User attended an event yesterday", "fabricated-heartbeat");
+        fabricated.source_type = Some("heartbeat".to_string());
+        let stored = write_candidate(&database, fabricated)
+            .unwrap()
+            .memory
+            .unwrap();
+        assert_eq!(stored.source_type.as_deref(), Some("heartbeat"));
+        assert!(
+            retrieve(&database, "AGENT_HEARTBEAT", 6, 1_000_001)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            retrieve(
+                &database,
+                "What happened at the event yesterday?",
+                6,
+                1_000_001,
+            )
+            .unwrap()
+            .is_empty()
+        );
     }
 
     #[test]
@@ -1517,21 +1627,15 @@ mod tests {
             let database = Database::open(&path).unwrap();
             let result = write_candidate(
                 &database,
-                candidate("User's cat is named Nainiu", "message-1"),
+                candidate("My favorite drink is iced latte", "message-1"),
             )
             .unwrap();
             assert_eq!(result.decision, "ADD");
         }
         {
             let database = Database::open(&path).unwrap();
-            let memories = retrieve(
-                &database,
-                "What is the user's cat named?",
-                3,
-                timestamp_ms(),
-            )
-            .unwrap();
-            assert_eq!(memories[0].content, "User's cat is named Nainiu");
+            let memories = retrieve(&database, "What drink do I like?", 3, timestamp_ms()).unwrap();
+            assert_eq!(memories[0].content, "My favorite drink is iced latte");
         }
         let _ = std::fs::remove_file(path);
     }

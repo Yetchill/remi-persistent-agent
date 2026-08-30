@@ -8,7 +8,9 @@ This document is a short map of the current implementation for contributors.
 2. `src/agent/context.ts` and `src/agent/actions.ts` — context contract and validated high-level actions.
 3. `src-tauri/src/memory.rs` — selective long-term memory lifecycle and retrieval.
 4. `src-tauri/src/database.rs` — SQLite schema and persistence operations.
-5. `src/windows/PetWindow.tsx` — desktop-body composition, heartbeat timers, and the Runtime instance.
+5. `src-tauri/src/heartbeat.rs` — application-lifetime Agent Heartbeat scheduler and diagnostics.
+6. `src/skills/` — capability registry, permissions, built-in Skills, and observations.
+7. `src/windows/PetWindow.tsx` — desktop-body composition, Runtime instance, and native event bridge.
 
 ## System Overview
 
@@ -18,6 +20,8 @@ Pet / Chat / Timers
         ▼
 AgentRuntime
   Event → Policy → Context → Provider → Parser → Validator → Executor
+                              ▲                         │
+                              └──── Skill Observation ─┤
                     │                                │
                     │                                ├─ high-level action trace
                     │                                ├─ Pet State
@@ -45,6 +49,8 @@ The source-of-truth pipeline is `AgentRuntime.handleEvent`:
 
 The LLM may choose `speak`, `remember`, `wander`, `sleep`, `wake`, state/goal changes, or `noop`. Window coordinates and movement interpolation always remain in the local Motion Engine.
 
+Reliable capabilities use the bounded Agent loop (`MAX_AGENT_STEPS = 5`): Provider → validated `skill_call` → Registry → Observation → Provider → final action. Identical consecutive calls are blocked and every call records permission, caller, step, duration, result, or error. Heartbeat can discover and execute only `SAFE_READ` Skills; user turns may also use `LOCAL_WRITE` Skills. The initial registry includes local time, memory search/inspection/save/correction, persistent notes, reminders, todos, and runtime diagnostics.
+
 ## Memory Lifecycle
 
 Working Memory is the bounded recent conversation stored in `messages`. Durable candidates follow one path in `src-tauri/src/memory.rs`:
@@ -67,11 +73,15 @@ Provenance is explicit: `user_explicit`, `user_correction`, `agent_inferred`, `c
 
 `BODY_HEARTBEAT` is local and trace-only. Body wandering, legal screen coordinates, and animation are local mechanisms and consume no LLM calls.
 
-`AGENT_HEARTBEAT` is optional and may ask the Provider for one high-level choice: prefer `noop`, or choose `wander`, `sleep`, or a brief `speak`. Proactive speech is rejected locally when Proactive Interaction is off, Do Not Disturb is on, quiet hours are active, the user interacted recently, the agent is busy, cooldown is active, or the hourly limit is reached. Recursive one-shot scheduling adds bounded jitter around the configured interval and schedules the next run only after completion. Manual and automatic triggers share one in-flight gate. Frequency is a policy multiplier, not a random speaking timer. Behavior settings have one source of truth: SQLite `app_settings`.
+`AGENT_HEARTBEAT` is dispatched by one Tauri-owned scheduler started during application setup, so it does not depend on a mounted React component or renderer timers. It dynamically reads SQLite settings, schedules one bounded-jitter deadline, maintains an in-flight gate, recovers timed-out runs, and emits the same real Runtime event used by the manual trigger. Production defaults center around 10 minutes; debug builds can explicitly enable a 10–30 second accelerated mode.
+
+The Runtime evaluates gates before memory retrieval or Provider work. Heartbeat is blocked when disabled, Proactive Interaction is off, Do Not Disturb is on, quiet hours are active, the user interacted recently, the Agent is busy, persistent cooldown is active, the hourly limit is reached, or no Provider is available. If allowed, the Provider may use safe read Skills and must finish with one `noop`, `wander`, `sleep`, `wake`, or brief `speak`. Malformed output degrades to `noop`; provider failures are contained without retry loops. User and Heartbeat turns share one serialized Runtime queue, and manual/automatic Heartbeats share one in-flight gate.
+
+Diagnostics record scheduler start, next estimate, tick, gate reason, Agent decision, proactive text, Provider/runtime failures, and bubble emitted/received timestamps. Proactive cooldown is reconstructed from persisted successful Heartbeat `speak` traces after restart.
 
 ## Bubble Delivery
 
-Native window commands own the order of bubble delivery: size, position, show, then emit the renderer event. This prevents a hidden-window event race and ensures speech payloads carry their final `above`/`below` placement. If the user leaves the interactive bubble while a response is pending, the validated `speak` action reopens a compact, timed reply bubble without stealing focus. Heartbeat speech uses the same delivery path. An already-open interactive bubble is updated in place, and clicking any speech bubble expands it back into the input-capable view.
+Native window commands own the order of bubble delivery: size, position, show, then emit the renderer event. This prevents a hidden-window event race and ensures speech payloads carry their final placement. If the user leaves the interactive bubble while a response is pending, the validated `speak` action reopens a compact, timed reply bubble without stealing focus. Heartbeat speech uses the same delivery path. A visible interactive bubble has priority over proactive speech, and that suppression reason is diagnostic rather than silent. Clicking any speech bubble expands it back into the input-capable view.
 
 ## Pet Packs and Companion Profiles
 
@@ -100,6 +110,8 @@ Companion Profile format v1 is readable JSON managed by `src-tauri/src/profile.r
 ```text
 src/
   agent/       Runtime, event policy, context, action validation, heartbeat gates
+  skills/      Skill registry, permission model, built-in capabilities
+  items/       Notes, reminder, and todo Tauri clients
   memory/      Tauri memory client and user-controlled Memory Inspector
   pet/         local desktop body, motion, context menu, and Pet Pack renderer
   profile/     portable Companion Profile client and UI
@@ -108,6 +120,8 @@ src/
   soul/        SOUL seed/editor
   windows/     pet, chat-bubble, and settings composition roots
 src-tauri/src/
+  heartbeat.rs application-lifetime scheduler and Heartbeat diagnostics
+  items.rs     persistent Notes/Reminder/Todo commands
   database.rs  SQLite schema/migrations/repositories
   memory.rs    evolving-memory lifecycle/retrieval/consolidation
   pet_pack.rs  Pet Pack validation/import/catalog

@@ -10,7 +10,7 @@ const saved: ProviderCatalog = {
       type: "openai-compatible",
       baseUrl: "https://api.openai.com/v1",
       enabled: true,
-      hasApiKey: false,
+      credentialConfigured: false,
       models: [],
       persisted: true,
     },

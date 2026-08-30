@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AgentAction } from "../agent/actions";
 import type { ConversationMessage } from "../agent/context";
 import type { AgentEvent } from "../agent/events";
-import { nextAgentHeartbeatDelayMs } from "../agent/heartbeat";
 import { AgentRuntime } from "../agent/runtime";
 import {
   estimateSpeechBubbleDuration,
@@ -17,7 +16,18 @@ import {
   type PetVisualState,
   visualStateForActivity,
 } from "../pet/animation";
-import { runWanderLoop } from "../pet/motion";
+import { runWanderLoop, type MotionDirection } from "../pet/motion";
+import {
+  advanceIdleBehavior,
+  applyPoseIntent,
+  createPoseDirectorState,
+  expirePoseDirectorState,
+  nextPoseWakeAt,
+  resolveDirectedPose,
+  resumePendingInteractionEmote,
+  wakePoseDirector,
+  type PoseDirectorState,
+} from "../pet/poseDirector";
 import { showPetContextMenu } from "../pet/contextMenu";
 import {
   listPetPacks,
@@ -40,6 +50,7 @@ import {
   getAppSettings,
   movementDuration,
   type AppSettings,
+  reportHeartbeatStage,
   updateAppSettings,
 } from "../settings/settings";
 import {
@@ -54,6 +65,7 @@ import {
   RUN_AGENT_HEARTBEAT,
   SETTINGS_CHANGED,
   type BubbleRequestResult,
+  type HeartbeatTriggerEvent,
 } from "./events";
 
 const DRAG_WANDER_COOLDOWN_MS = 15_000;
@@ -75,6 +87,8 @@ export function PetWindow() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [petState, setPetState] = useState<PetState>(DEFAULT_PET_STATE);
   const [visualState, setVisualState] = useState<PetVisualState>("idle");
+  const [movementDirection, setMovementDirection] =
+    useState<MotionDirection>("none");
   const [petPack, setPetPack] = useState<ResolvedPetPack>();
   const runtimeRef = useRef<AgentRuntime | null>(null);
   const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
@@ -87,6 +101,12 @@ export function PetWindow() {
   const petPackRequestRef = useRef(0);
   const petPackMountedRef = useRef(true);
   const heartbeatInFlightRef = useRef<Promise<void> | null>(null);
+  const wanderGenerationRef = useRef(0);
+  const latestMotionPositionRef = useRef<PetPosition | null>(null);
+  const poseDirectorRef = useRef<PoseDirectorState | null>(null);
+  const interactionPoseRef = useRef<"talk" | "think" | null>(null);
+  const [poseDirectorRevision, setPoseDirectorRevision] = useState(0);
+  poseDirectorRef.current ??= createPoseDirectorState();
 
   const applyPetPack = useCallback(async (pack: PetPack) => {
     const request = ++petPackRequestRef.current;
@@ -106,11 +126,11 @@ export function PetWindow() {
     setPetState(next);
   }, []);
 
-  const runAgentHeartbeat = useCallback(() => {
+  const runAgentHeartbeat = useCallback((trigger: HeartbeatTriggerEvent) => {
     if (heartbeatInFlightRef.current) return heartbeatInFlightRef.current;
     const run = (async () => {
       try {
-        await runtimeRef.current?.recordAgentHeartbeat();
+        await runtimeRef.current?.recordAgentHeartbeat(trigger);
       } finally {
         heartbeatInFlightRef.current = null;
       }
@@ -124,6 +144,44 @@ export function PetWindow() {
     setVisualState(next);
   }, []);
 
+  const refreshDirectedPose = useCallback(
+    (interactionPose = interactionPoseRef.current) => {
+      const now = Date.now();
+      const director = expirePoseDirectorState(poseDirectorRef.current!, now);
+      poseDirectorRef.current = director;
+      const activity = petStateRef.current.activity;
+      applyVisualState(
+        resolveDirectedPose(
+          director,
+          {
+            sleeping: activity === "sleeping",
+            talking: interactionPose === "talk",
+            thinking: interactionPose === "think",
+            walking: activity === "wandering",
+            interactionOverrideScene: interactionPose !== null,
+          },
+          now,
+        ),
+      );
+    },
+    [applyVisualState],
+  );
+
+  const directUserPose = useCallback((text: string) => {
+    const applied = applyPoseIntent(poseDirectorRef.current!, text);
+    poseDirectorRef.current = applied.state;
+    setPoseDirectorRevision((revision) => revision + 1);
+    return applied;
+  }, []);
+
+  const resumeUserEmote = useCallback(() => {
+    const current = poseDirectorRef.current!;
+    const next = resumePendingInteractionEmote(current);
+    if (next === current) return;
+    poseDirectorRef.current = next;
+    setPoseDirectorRevision((revision) => revision + 1);
+  }, []);
+
   const stopTimedVisual = useCallback(() => {
     if (visualTimerRef.current !== undefined) {
       window.clearTimeout(visualTimerRef.current);
@@ -131,26 +189,30 @@ export function PetWindow() {
     }
     resolveTalkRef.current?.();
     resolveTalkRef.current = undefined;
+    interactionPoseRef.current = null;
   }, []);
 
   const startTalkVisual = useCallback(
     (text: string) => {
       stopTimedVisual();
-      applyVisualState("talk");
+      interactionPoseRef.current = "talk";
+      refreshDirectedPose("talk");
       talkFinishedRef.current = new Promise<void>((resolve) => {
         resolveTalkRef.current = resolve;
       });
       visualTimerRef.current = window.setTimeout(() => {
         visualTimerRef.current = undefined;
         if (visualStateRef.current === "talk") {
-          applyVisualState("idle");
+          interactionPoseRef.current = null;
+          resumeUserEmote();
+          refreshDirectedPose(null);
           void updatePetState({ activity: "idle" }).then(applyPetState);
         }
         resolveTalkRef.current?.();
         resolveTalkRef.current = undefined;
       }, estimateTalkDuration(text));
     },
-    [applyPetState, applyVisualState, stopTimedVisual],
+    [applyPetState, refreshDirectedPose, resumeUserEmote, stopTimedVisual],
   );
 
   const receiveMessage = useCallback((message: ConversationMessage) => {
@@ -162,35 +224,56 @@ export function PetWindow() {
       if (action.type === "speak") {
         if (visualStateRef.current !== "sleep") startTalkVisual(action.text);
         if (event.type === "AGENT_HEARTBEAT" || event.type === "USER_MESSAGE") {
-          await invoke<BubblePlacement | null>("open_speech_bubble", {
-            text: action.text,
-            durationMs: estimateSpeechBubbleDuration(action.text),
-            source:
-              event.type === "AGENT_HEARTBEAT"
-                ? "proactive"
-                : "user_conversation",
-          });
+          const placement = await invoke<BubblePlacement | null>(
+            "open_speech_bubble",
+            {
+              text: action.text,
+              durationMs: estimateSpeechBubbleDuration(action.text),
+              source:
+                event.type === "AGENT_HEARTBEAT"
+                  ? "proactive"
+                  : "user_conversation",
+            },
+          );
+          if (event.type === "AGENT_HEARTBEAT") {
+            if (placement !== null) {
+              await reportHeartbeatStage({ stage: "bubble_emitted" });
+            } else {
+              await reportHeartbeatStage({
+                stage: "bubble_suppressed",
+                reason: "visible_bubble_has_priority",
+              });
+            }
+            console.debug(
+              `[heartbeat] frontend_event=proactive_speak displayed=${placement !== null} placement=${placement ?? "visible_bubble_priority"}`,
+            );
+          }
         }
         return;
       }
       if (action.type === "sleep") {
         stopTimedVisual();
-        applyVisualState("sleep");
+        poseDirectorRef.current = {
+          ...poseDirectorRef.current!,
+          sleepRequested: true,
+        };
         applyPetState({
           ...petStateRef.current,
           activity: "sleeping",
           mood: "sleepy",
         });
+        refreshDirectedPose(null);
         return;
       }
       if (action.type === "wake") {
         stopTimedVisual();
-        applyVisualState("idle");
+        poseDirectorRef.current = wakePoseDirector(poseDirectorRef.current!);
         applyPetState({
           ...petStateRef.current,
           activity: "idle",
           mood: "neutral",
         });
+        refreshDirectedPose(null);
         return;
       }
       if (action.type === "set_activity") {
@@ -204,7 +287,13 @@ export function PetWindow() {
         applyPetState({ ...petStateRef.current, activity: action.activity });
       }
     },
-    [applyPetState, applyVisualState, startTalkVisual, stopTimedVisual],
+    [
+      applyPetState,
+      applyVisualState,
+      refreshDirectedPose,
+      startTalkVisual,
+      stopTimedVisual,
+    ],
   );
 
   if (!runtimeRef.current) {
@@ -246,14 +335,21 @@ export function PetWindow() {
     track(
       listen<string>(BUBBLE_USER_MESSAGE, async (event) => {
         let result: BubbleRequestResult = { ok: true };
+        const appliedIntent = directUserPose(event.payload);
+        const requestedSleep = appliedIntent.intent === "sleep";
         stopTimedVisual();
         talkFinishedRef.current = undefined;
-        applyVisualState("think");
+        interactionPoseRef.current = requestedSleep ? null : "think";
+        refreshDirectedPose(interactionPoseRef.current);
         try {
-          if (petStateRef.current.activity === "sleeping") {
+          if (petStateRef.current.activity === "sleeping" && !requestedSleep) {
+            poseDirectorRef.current = wakePoseDirector(
+              poseDirectorRef.current!,
+            );
             applyPetState(
               await updatePetState({ activity: "idle", mood: "neutral" }),
             );
+            refreshDirectedPose(interactionPoseRef.current);
           }
           await runtimeRef.current?.handleUserMessage(event.payload);
           await talkFinishedRef.current;
@@ -264,7 +360,14 @@ export function PetWindow() {
           };
           console.error("Agent response failed", error);
         }
-        if (visualStateRef.current !== "sleep") applyVisualState("idle");
+        interactionPoseRef.current = null;
+        if (!requestedSleep) resumeUserEmote();
+        if (requestedSleep) {
+          applyPetState(
+            await updatePetState({ activity: "sleeping", mood: "sleepy" }),
+          );
+        }
+        refreshDirectedPose(null);
         await emitTo("chat-bubble-window", BUBBLE_REQUEST_FINISHED, result);
       }),
     );
@@ -276,15 +379,14 @@ export function PetWindow() {
     );
     track(
       listen<PetState>(PET_STATE_CHANGED, (event) => {
-        stopTimedVisual();
         applyPetState(event.payload);
-        applyVisualState(visualStateForActivity(event.payload.activity));
+        refreshDirectedPose(interactionPoseRef.current);
       }),
     );
     track(
-      listen(RUN_AGENT_HEARTBEAT, async () => {
+      listen<HeartbeatTriggerEvent>(RUN_AGENT_HEARTBEAT, async (event) => {
         try {
-          await runAgentHeartbeat();
+          await runAgentHeartbeat(event.payload);
         } catch (error) {
           console.error("Manual Agent heartbeat failed", error);
         } finally {
@@ -331,6 +433,9 @@ export function PetWindow() {
     applyPetPack,
     applyPetState,
     applyVisualState,
+    directUserPose,
+    refreshDirectedPose,
+    resumeUserEmote,
     runAgentHeartbeat,
     stopTimedVisual,
   ]);
@@ -382,85 +487,157 @@ export function PetWindow() {
   }, [initialized]);
 
   useEffect(() => {
-    if (!initialized || !settings.agentHeartbeat) return;
-    let cancelled = false;
-    let agentTimer: number | undefined;
-    const scheduleNext = () => {
-      agentTimer = window.setTimeout(() => {
-        void runAgentHeartbeat()
-          .catch((error: unknown) =>
-            console.error("Agent heartbeat failed", error),
-          )
-          .finally(() => {
-            if (!cancelled) scheduleNext();
-          });
-      }, nextAgentHeartbeatDelayMs(settings.agentHeartbeatIntervalSeconds));
-    };
-    scheduleNext();
-    return () => {
-      cancelled = true;
-      if (agentTimer !== undefined) window.clearTimeout(agentTimer);
-    };
+    if (!initialized || !ready) return;
+    const now = Date.now();
+    const wakeAt = nextPoseWakeAt(poseDirectorRef.current!);
+    const delay = Math.max(0, Math.min(120_000, wakeAt - now));
+    const timer = window.setTimeout(() => {
+      const activity = petStateRef.current.activity;
+      poseDirectorRef.current = advanceIdleBehavior(
+        poseDirectorRef.current!,
+        {
+          sleeping: activity === "sleeping",
+          talking: interactionPoseRef.current === "talk",
+          thinking: interactionPoseRef.current === "think",
+          walking: activity === "wandering",
+          dragging,
+        },
+        Date.now(),
+      );
+      setPoseDirectorRevision((revision) => revision + 1);
+      refreshDirectedPose();
+    }, delay);
+    return () => window.clearTimeout(timer);
   }, [
+    dragging,
     initialized,
-    runAgentHeartbeat,
-    settings.agentHeartbeat,
-    settings.agentHeartbeatIntervalSeconds,
+    poseDirectorRevision,
+    ready,
+    refreshDirectedPose,
+    visualState,
   ]);
 
   useEffect(() => {
-    const sleeping = visualState === "sleep";
+    if (!initialized || ready) return;
+    let cancelled = false;
+    async function prepareVisiblePet() {
+      await invoke("set_pet_window_size", { petSizeName: settings.petSize });
+      const current = petStateRef.current;
+      const position = await invoke<PetPosition>("set_pet_position", {
+        x: latestMotionPositionRef.current?.x ?? current.x,
+        y: latestMotionPositionRef.current?.y ?? current.y,
+      });
+      const restored = await updatePetState({
+        ...position,
+        activity: recoverActivity(current.activity),
+      });
+      if (cancelled) return;
+      latestMotionPositionRef.current = null;
+      applyPetState(restored);
+      applyVisualState(visualStateForActivity(restored.activity));
+      setReady(true);
+    }
+    void prepareVisiblePet().catch((error: unknown) => {
+      console.error("Failed to prepare the visible pet window", error);
+      if (!cancelled) setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyPetState, applyVisualState, initialized, ready, settings.petSize]);
+
+  useEffect(() => {
+    const motionPaused = !["idle", "walk"].includes(visualState);
     if (
       !initialized ||
+      !ready ||
       dragging ||
-      sleeping ||
+      motionPaused ||
       wanderCooldownUntil > Date.now()
     ) {
       return;
     }
     const abortController = new AbortController();
+    const generation = ++wanderGenerationRef.current;
+    const isCurrent = () =>
+      !abortController.signal.aborted &&
+      wanderGenerationRef.current === generation;
     async function startMotion() {
       await invoke("set_pet_window_size", { petSizeName: settings.petSize });
+      if (!isCurrent()) return;
       const workArea = await invoke<WorkArea>("get_work_area");
+      if (!isCurrent()) return;
       const position = await invoke<PetPosition>("set_pet_position", {
-        x: petState.x,
-        y: petState.y,
+        x: latestMotionPositionRef.current?.x ?? petState.x,
+        y: latestMotionPositionRef.current?.y ?? petState.y,
       });
+      if (!isCurrent()) return;
       const activity = recoverActivity(petState.activity);
       const restored = await updatePetState({ ...position, activity });
+      if (!isCurrent()) return;
       applyPetState(restored);
       setReady(true);
       if (!settings.autoWander || activity === "sleeping") return;
       await runWanderLoop({
         workArea,
         initialPosition: position,
-        move: (target) => invoke("set_pet_position", target),
-        onMoveStart: async () =>
-          applyPetState(await updatePetState({ activity: "wandering" })),
+        move: (target) => {
+          if (!isCurrent()) return Promise.resolve(undefined);
+          latestMotionPositionRef.current = target;
+          return invoke("set_pet_position", target);
+        },
+        onMoveStart: async (move) => {
+          if (!isCurrent()) return;
+          setMovementDirection(move.direction);
+          applyVisualState("walk");
+          applyPetState(await updatePetState({ activity: "wandering" }));
+        },
         onMoveFinished: async (target) => {
+          if (!isCurrent()) return;
           applyPetState(await updatePetState({ ...target, activity: "idle" }));
+          latestMotionPositionRef.current = null;
+          applyVisualState("idle");
+          setMovementDirection("none");
           await syncBubblePlacement();
+        },
+        onMoveCancelled: async (target) => {
+          if (wanderGenerationRef.current !== generation) return;
+          const next = await updatePetState(target);
+          if (wanderGenerationRef.current !== generation) return;
+          latestMotionPositionRef.current = null;
+          applyPetState(next);
+          setMovementDirection("none");
         },
         wanderDelayMs: settings.wanderIntervalSeconds * 1_000,
         moveDurationMs: movementDuration(settings.movementSpeed),
-        canMove: async () => (await getAppSettings()).autoWander,
+        canMove: async () =>
+          isCurrent() &&
+          (await getAppSettings()).autoWander &&
+          visualStateRef.current === "idle",
         signal: abortController.signal,
       });
     }
     void startMotion().catch((error: unknown) => {
       console.error("Failed to start local motion engine", error);
     });
-    return () => abortController.abort();
+    return () => {
+      abortController.abort();
+      if (wanderGenerationRef.current === generation) {
+        setMovementDirection("none");
+      }
+    };
   }, [
     initialized,
+    ready,
     dragging,
     wanderCooldownUntil,
     settings.autoWander,
     settings.wanderIntervalSeconds,
     settings.movementSpeed,
     settings.petSize,
-    visualState === "sleep",
+    !["idle", "walk"].includes(visualState),
     applyPetState,
+    applyVisualState,
   ]);
 
   async function emitBubblePlacement(placement: BubblePlacement) {
@@ -477,10 +654,11 @@ export function PetWindow() {
   async function wakeIfNeeded() {
     if (visualStateRef.current === "sleep") {
       stopTimedVisual();
-      applyVisualState("idle");
+      poseDirectorRef.current = wakePoseDirector(poseDirectorRef.current!);
       applyPetState(
         await updatePetState({ activity: "idle", mood: "neutral" }),
       );
+      refreshDirectedPose(null);
     }
   }
 
@@ -491,7 +669,6 @@ export function PetWindow() {
   }
 
   async function openBubble() {
-    if (await invoke<boolean>("is_chat_bubble_visible")) return;
     await forceOpenInteractiveBubble();
   }
 
@@ -516,8 +693,11 @@ export function PetWindow() {
         ? { activity: "idle", mood: "neutral" }
         : { activity: "sleeping", mood: "sleepy" },
     );
+    poseDirectorRef.current = sleeping
+      ? wakePoseDirector(poseDirectorRef.current!)
+      : { ...poseDirectorRef.current!, sleepRequested: true };
     applyPetState(next);
-    applyVisualState(sleeping ? "idle" : "sleep");
+    refreshDirectedPose(null);
   }
 
   function openContextMenu() {
@@ -570,6 +750,16 @@ export function PetWindow() {
     }
   }
 
+  function beginPetDrag() {
+    // Invalidate the current wander generation synchronously. Native dragging can finish before
+    // React runs the motion effect cleanup, so stale in-flight position invokes must already be
+    // unable to persist or seed the next loop.
+    wanderGenerationRef.current += 1;
+    latestMotionPositionRef.current = null;
+    setMovementDirection("none");
+    setDragging(true);
+  }
+
   return (
     <main
       className="pet-window-shell"
@@ -580,10 +770,11 @@ export function PetWindow() {
         name={settings.petName}
         opacity={petState.opacity}
         visualState={visualState}
+        movementDirection={movementDirection}
         pack={petPack}
         onClick={() => void openBubble()}
         onContextMenu={openContextMenu}
-        onDragStart={() => setDragging(true)}
+        onDragStart={beginPetDrag}
         onDragEnd={(position) => void finishDrag(position)}
         onDragCancel={() => setDragging(false)}
       />

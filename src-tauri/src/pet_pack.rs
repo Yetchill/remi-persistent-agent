@@ -14,7 +14,7 @@ pub const BUILTIN_PET_PACK_ID: &str = "remi-hanfu-v1";
 pub const PET_PACK_CHANGED_EVENT: &str = "pet-pack-changed";
 const PET_PACK_DIRECTORY: &str = "pet-packs";
 const MANIFEST_FILENAME: &str = "manifest.json";
-const STANDARD_STATES: [&str; 4] = ["idle", "talk", "think", "sleep"];
+const STANDARD_STATES: [&str; 5] = ["idle", "walk", "talk", "think", "sleep"];
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]

@@ -62,4 +62,37 @@ describe("structured Agent response parsing", () => {
     expect(parsed.envelope.actions).toHaveLength(1);
     expect(parsed.envelope.actions[0].type).toBe("speak");
   });
+
+  it("parses a bounded Skill invocation", () => {
+    const parsed = parseAgentResponse(
+      JSON.stringify({
+        actions: [
+          {
+            type: "skill_call",
+            skillId: "memory.search",
+            input: { query: "喜欢什么饮料" },
+          },
+        ],
+      }),
+    );
+    expect(parsed.envelope.actions[0]).toEqual({
+      type: "skill_call",
+      skillId: "memory.search",
+      input: { query: "喜欢什么饮料" },
+    });
+  });
+
+  it("normalizes a provider's direct single Skill action", () => {
+    const parsed = parseAgentResponse(
+      JSON.stringify({
+        type: "skill_call",
+        skillId: "time.local",
+        input: {},
+      }),
+    );
+    expect(parsed.fallbackUsed).toBe(false);
+    expect(parsed.envelope.actions).toEqual([
+      { type: "skill_call", skillId: "time.local", input: {} },
+    ]);
+  });
 });

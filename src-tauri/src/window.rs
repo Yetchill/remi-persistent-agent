@@ -1,4 +1,5 @@
 use serde::Serialize;
+use std::sync::Mutex;
 use tauri::{
     AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, Position, Size, WebviewWindow,
 };
@@ -14,6 +15,23 @@ const SPEECH_BUBBLE_SIZE: (f64, f64) = (300.0, 96.0);
 const BUBBLE_OPEN_INTERACTIVE_EVENT: &str = "bubble-open-interactive";
 const BUBBLE_PLACEMENT_CHANGED_EVENT: &str = "bubble-placement-changed";
 const BUBBLE_SHOW_SPEECH_EVENT: &str = "bubble-show-speech";
+static BUBBLE_MUTATION_LOCK: Mutex<()> = Mutex::new(());
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum BubbleInputMode {
+    Speech,
+    Interactive,
+}
+
+fn ignores_cursor_events(mode: BubbleInputMode) -> bool {
+    mode == BubbleInputMode::Speech
+}
+
+fn set_bubble_input_mode(bubble: &WebviewWindow, mode: BubbleInputMode) -> Result<(), String> {
+    bubble
+        .set_ignore_cursor_events(ignores_cursor_events(mode))
+        .map_err(|error| error.to_string())
+}
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -249,11 +267,19 @@ fn physical_bubble_size(
     ))
 }
 
+fn preserve_visible_bubble(source: &str, visible: bool, focused: bool) -> bool {
+    visible && (matches!(source, "proactive" | "reminder") || focused)
+}
+
 #[tauri::command]
 pub fn open_chat_bubble(app: AppHandle) -> Result<String, String> {
+    let _mutation = BUBBLE_MUTATION_LOCK
+        .lock()
+        .map_err(|_| "Bubble mutation lock poisoned".to_string())?;
     let bubble = app
         .get_webview_window(CHAT_BUBBLE_WINDOW)
         .ok_or_else(|| "Chat bubble window is unavailable".to_string())?;
+    set_bubble_input_mode(&bubble, BubbleInputMode::Interactive)?;
     bubble
         .set_size(Size::Logical(LogicalSize::new(
             INTERACTIVE_BUBBLE_SIZE.0,
@@ -291,14 +317,35 @@ pub fn open_speech_bubble(
     if !matches!(source.as_str(), "proactive" | "user_conversation") {
         return Err("Unknown speech bubble source".to_string());
     }
+    show_speech_bubble(app, text, duration_ms, source)
+}
+
+pub(crate) fn open_reminder_bubble(
+    app: AppHandle,
+    text: String,
+    duration_ms: u64,
+) -> Result<Option<String>, String> {
+    show_speech_bubble(app, text, duration_ms, "reminder".to_string())
+}
+
+fn show_speech_bubble(
+    app: AppHandle,
+    text: String,
+    duration_ms: u64,
+    source: String,
+) -> Result<Option<String>, String> {
+    let _mutation = BUBBLE_MUTATION_LOCK
+        .lock()
+        .map_err(|_| "Bubble mutation lock poisoned".to_string())?;
     let bubble = app
         .get_webview_window(CHAT_BUBBLE_WINDOW)
         .ok_or_else(|| "Chat bubble window is unavailable".to_string())?;
-    if bubble.is_visible().map_err(|error| error.to_string())?
-        && bubble.is_focused().map_err(|error| error.to_string())?
-    {
+    let visible = bubble.is_visible().map_err(|error| error.to_string())?;
+    let focused = visible && bubble.is_focused().map_err(|error| error.to_string())?;
+    if preserve_visible_bubble(&source, visible, focused) {
         return Ok(None);
     }
+    set_bubble_input_mode(&bubble, BubbleInputMode::Speech)?;
     bubble
         .set_size(Size::Logical(LogicalSize::new(
             SPEECH_BUBBLE_SIZE.0,
@@ -401,5 +448,21 @@ mod tests {
             ),
             (PetPosition { x: 938, y: 110 }, "left")
         );
+    }
+
+    #[test]
+    fn proactive_speech_never_replaces_a_visible_interactive_bubble() {
+        assert!(preserve_visible_bubble("proactive", true, false));
+        assert!(preserve_visible_bubble("reminder", true, false));
+        assert!(preserve_visible_bubble("proactive", true, true));
+        assert!(preserve_visible_bubble("user_conversation", true, true));
+        assert!(!preserve_visible_bubble("user_conversation", true, false));
+        assert!(!preserve_visible_bubble("proactive", false, false));
+    }
+
+    #[test]
+    fn speech_is_click_through_but_interactive_chat_accepts_input() {
+        assert!(ignores_cursor_events(BubbleInputMode::Speech));
+        assert!(!ignores_cursor_events(BubbleInputMode::Interactive));
     }
 }

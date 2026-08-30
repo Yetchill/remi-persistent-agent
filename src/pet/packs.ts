@@ -62,17 +62,9 @@ export function frameFilesForState(
 ): string[] {
   const idle = pack.states.idle ?? [];
   const stateFrames = pack.states[state]?.length ? pack.states[state] : idle;
-  if (state === "idle") {
-    return pack.suggestedLoops.idle?.length
-      ? pack.suggestedLoops.idle
-      : stateFrames;
-  }
-  if (state === "talk") {
-    return pack.suggestedLoops.talk?.length
-      ? pack.suggestedLoops.talk
-      : stateFrames;
-  }
-  return stateFrames;
+  return pack.suggestedLoops[state]?.length
+    ? pack.suggestedLoops[state]
+    : stateFrames;
 }
 
 async function resolveFrame(pack: PetPack, filename: string) {

@@ -3,3 +3,6 @@ node_modules/
 src-tauri/target/
 src-tauri/gen/
 src/assets/pets/remi_hanfu/README.md
+reports/animation-assets.json
+reports/phase2-*.json
+src/assets/pets/remi_hanfu/runtime/runtime-manifest.json

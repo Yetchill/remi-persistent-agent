@@ -19,6 +19,12 @@ export type BubbleRequestResult = {
 export type SpeechBubbleEvent = {
   text: string;
   durationMs: number;
-  source: "proactive" | "user_conversation";
-  placement: "above" | "below";
+  source: "proactive" | "user_conversation" | "reminder";
+  placement: "above" | "below" | "left" | "right";
+};
+
+export type HeartbeatTriggerEvent = {
+  source: "scheduler" | "manual";
+  gateMode: "production" | "force_speak";
+  scheduledAt?: number;
 };

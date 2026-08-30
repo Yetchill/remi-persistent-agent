@@ -12,6 +12,9 @@ export type AgentLlmRequest = {
     model?: string;
     soulVersion: number;
     memoryPolicyVersion: string;
+    retrievedMemoryIds?: string[];
+    injectedMemoryCount?: number;
+    agentStep?: number;
   };
 };
 

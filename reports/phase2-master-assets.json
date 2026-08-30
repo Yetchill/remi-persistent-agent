@@ -1,0 +1,2060 @@
+{
+  "ok": true,
+  "canonical": "idle_1.png",
+  "canvasSize": [
+    1024,
+    1536
+  ],
+  "targets": {
+    "width": 1024,
+    "canvasHeight": 1536,
+    "height": 1473,
+    "baseline": 1489,
+    "centerX": 512.0
+  },
+  "thresholds": {
+    "heightDriftRatio": 0.045,
+    "baselineDriftPx": 10,
+    "centerDriftPx": 18,
+    "matteMinComponentPx": 80,
+    "mattePureNeutralFraction": 0.9,
+    "matteBrightFraction": 0.85
+  },
+  "stateCounts": {
+    "idle": {
+      "unique": 5,
+      "references": 5
+    },
+    "walk": {
+      "unique": 6,
+      "references": 6
+    },
+    "talk": {
+      "unique": 5,
+      "references": 5
+    },
+    "think": {
+      "unique": 4,
+      "references": 4
+    },
+    "sleep": {
+      "unique": 4,
+      "references": 4
+    },
+    "curious": {
+      "unique": 4,
+      "references": 4
+    },
+    "wave": {
+      "unique": 5,
+      "references": 5
+    },
+    "stretch": {
+      "unique": 5,
+      "references": 5
+    },
+    "happy": {
+      "unique": 4,
+      "references": 4
+    },
+    "reading": {
+      "unique": 4,
+      "references": 4
+    },
+    "doze": {
+      "unique": 3,
+      "references": 3
+    }
+  },
+  "provenance": [
+    {
+      "source": "/private/tmp/remi-phase2-sources/curious_1.chroma.png",
+      "sourceSha256": "6699dda5899da1456563c95b6dace070b6376c4db416df0d0ae253863eac29d6",
+      "destination": "src/assets/pets/remi_hanfu/masters/curious_1.png",
+      "destinationSha256": "360e90a950e0782dba9eb83d1a2e75ad26a5e21071d4ec7cc98855dee92d0aea",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1032834,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        86,
+        18,
+        932,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/curious_2.chroma.png",
+      "sourceSha256": "9a421232740a7e6b9fb6083d3a01d2f5a3498fbeb385d97395cfc6c116d27fa2",
+      "destination": "src/assets/pets/remi_hanfu/masters/curious_2.png",
+      "destinationSha256": "16f7bb1e702ab7f1a6582253e758fe21ba3a942ac13496db39541fdc8f73fca1",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1035403,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        87,
+        19,
+        931,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/curious_3.chroma.png",
+      "sourceSha256": "4c34b80c5d135ad4052e2328db8868de3bdf6f1f713c7a17c8f0c65eae9fd0d9",
+      "destination": "src/assets/pets/remi_hanfu/masters/curious_3.png",
+      "destinationSha256": "4316f71be2dde3dafc2d7584734c587459ebdd55e243c34f33ac2f97a7939349",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1036078,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        87,
+        19,
+        930,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/curious_4.chroma.png",
+      "sourceSha256": "64a3c06331ec715da4f1e85de2520ab37a33596dd7ac9caf1f4e1d21a77f366f",
+      "destination": "src/assets/pets/remi_hanfu/masters/curious_4.png",
+      "destinationSha256": "d85a380aa4b0d9b2158130d031a1b9a8eb7148978a4649e430d9a416417962e2",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1035656,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        87,
+        19,
+        930,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/wave_1.chroma.png",
+      "sourceSha256": "9cdf8e55a307c7107f37b1aa4096cfc42bc5efa3feeba79ec8d2eb9bbc050022",
+      "destination": "src/assets/pets/remi_hanfu/masters/wave_1.png",
+      "destinationSha256": "2feb011eb66d390201c794a990d4801a3683270efe7e9aaf7f795b4521063b0f",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1019734,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        90,
+        18,
+        931,
+        1489
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/wave_2.chroma.png",
+      "sourceSha256": "4b2a5a30f364efdd2793e9cda730e4623c6f63326ab54941005d078a2308583c",
+      "destination": "src/assets/pets/remi_hanfu/masters/wave_2.png",
+      "destinationSha256": "e87446e237845f4cf384a08a4d85bf2fb1162958ba4c480c5b2da28993649072",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1026056,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        90,
+        19,
+        929,
+        1490
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/wave_3.chroma.png",
+      "sourceSha256": "65b27d5aba290d90af3146881dbcffd0f5ed6dcedbef02350e7e4cdb3fa5de8b",
+      "destination": "src/assets/pets/remi_hanfu/masters/wave_3.png",
+      "destinationSha256": "0eda8b982267dc0b2e8c84994d5ffb4595578b2123d678c0f28748edc4e5e077",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1019850,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        91,
+        19,
+        929,
+        1490
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/wave_4.chroma.png",
+      "sourceSha256": "eb2ebab182c8682c1044ae46f15ed1f26c42fd33ea0e09e78f97b2560f109bf1",
+      "destination": "src/assets/pets/remi_hanfu/masters/wave_4.png",
+      "destinationSha256": "9fd055bbc223b0c2adb1d79c207b4e57c6c20beace906494663fa3c9a7d154f6",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1022502,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        92,
+        18,
+        928,
+        1489
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/wave_5.chroma.png",
+      "sourceSha256": "b167c2847bef86dfabe7ff75576356041a49565e60b03bc167bd54d02c63acc9",
+      "destination": "src/assets/pets/remi_hanfu/masters/wave_5.png",
+      "destinationSha256": "e7f6d3a583e36bf8f1b4f3e98990eba7b601d0b764d9483c5604907580d26ef1",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1024390,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        90,
+        19,
+        930,
+        1489
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/stretch_1.chroma.png",
+      "sourceSha256": "2fe58c962c08f67707eed4ff0699fd5b94b3b275f10fb3bba1531f35772b009d",
+      "destination": "src/assets/pets/remi_hanfu/masters/stretch_1.png",
+      "destinationSha256": "0213ff9a69532b5ad43d75dd90dba7b431ff8a29a84121477d4d77060298f33b",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1021796,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        61,
+        19,
+        952,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/stretch_2.chroma.png",
+      "sourceSha256": "f153ad6898ba5a6ad62ce9714b614f12f2385bea43138062da5082c4943723d2",
+      "destination": "src/assets/pets/remi_hanfu/masters/stretch_2.png",
+      "destinationSha256": "529d6b4fd204fcbaef638f66992d018f935f0a18a756924ef88da78b3e7b7701",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1030864,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        68,
+        23,
+        956,
+        1495
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/stretch_3.chroma.png",
+      "sourceSha256": "6d7b2c0fb4e0b6772e81ff5dcc296f3e48e2b57986abb4b075525aca77a75c13",
+      "destination": "src/assets/pets/remi_hanfu/masters/stretch_3.png",
+      "destinationSha256": "1991de9b4ce9b33e04bc55cbedcff65fd05bc7af1ff3243b676a421dbb232c53",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1034072,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        95,
+        22,
+        918,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/stretch_4.chroma.png",
+      "sourceSha256": "c5d58630e9eea418e64eee1712126af8155f3920210f1c2996ca544e7896606f",
+      "destination": "src/assets/pets/remi_hanfu/masters/stretch_4.png",
+      "destinationSha256": "0cbfe16dedc29c1853dc2e2baeb0e5deb264461c9c8c60c3ca34a91fe41b8cc2",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1027807,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        58,
+        23,
+        964,
+        1492
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/stretch_5.chroma.png",
+      "sourceSha256": "b1f478f52e6477cb1b3f33b35c5fa9b3d84bf9d898fec979450045ddf6105779",
+      "destination": "src/assets/pets/remi_hanfu/masters/stretch_5.png",
+      "destinationSha256": "fa9f8ade1c4a80139c312346a12d50a3149118d80538a28f9cf1f872b007526a",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1029224,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        63,
+        19,
+        950,
+        1493
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/happy_1.chroma.png",
+      "sourceSha256": "ad58805ff10cc4822a27bdc40526ca91f0c5db129c46a1a30b1ed28508b430e2",
+      "destination": "src/assets/pets/remi_hanfu/masters/happy_1.png",
+      "destinationSha256": "727df9a969ce89143c8a0e3aa4d3247f3f79835d16898415e3ab2077cdea041b",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1057994,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        90,
+        18,
+        933,
+        1487
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/happy_2.chroma.png",
+      "sourceSha256": "43607a21984f821d32087d3d773e3f1ec2a762899b014a85a062e177c050f154",
+      "destination": "src/assets/pets/remi_hanfu/masters/happy_2.png",
+      "destinationSha256": "95e46b7f2485de328ce5613c26d6c25b3c83e853d94a3eef20783f9f1220481d",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1059512,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        91,
+        20,
+        932,
+        1487
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/happy_3.chroma.png",
+      "sourceSha256": "3d1e028efbda4b95dcb9e55a3ca44d0b6cf28cf6b5a084a8b831cd827a2b28ec",
+      "destination": "src/assets/pets/remi_hanfu/masters/happy_3.png",
+      "destinationSha256": "bc10de31c3153914c0407d13d717c2780e5a5dfd9542ba1b68a06fb5ee5593e4",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1059350,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        91,
+        19,
+        932,
+        1487
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/happy_4.chroma.png",
+      "sourceSha256": "7e691705c83cd1a4985feef0ad49e4c54357aa3bee3fddb604fde03e40b4fc8e",
+      "destination": "src/assets/pets/remi_hanfu/masters/happy_4.png",
+      "destinationSha256": "fd60d440b856d61621986db981da811ac084d14ffcdbae4f904abdfbf440e2f8",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1060557,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        92,
+        19,
+        930,
+        1486
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/reading_1.chroma.png",
+      "sourceSha256": "ba49643baf43ab03a4c441a4d7aa7c76fe7461da4240a0cf8491657b427b113c",
+      "destination": "src/assets/pets/remi_hanfu/masters/reading_1.png",
+      "destinationSha256": "dcb413ea9f6892c6ad5f3f5a6a47dbf29fe013504353925350a1b1f49652b1ad",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1043523,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        90,
+        19,
+        934,
+        1488
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/reading_2.chroma.png",
+      "sourceSha256": "245b2675edf8fd49adf4ddf554fd73b51d14b21116c77984cd481b24d3281882",
+      "destination": "src/assets/pets/remi_hanfu/masters/reading_2.png",
+      "destinationSha256": "0044cbaee84d3b55e889aa8ef9a1982b62ba03fceb60bed72cce0bf8a8b5a96e",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1046307,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        91,
+        20,
+        932,
+        1487
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/reading_3.chroma.png",
+      "sourceSha256": "7288245f72d881fb0639e1303d6f53c2e3af383963e0145ec429b08f9c42865b",
+      "destination": "src/assets/pets/remi_hanfu/masters/reading_3.png",
+      "destinationSha256": "9f360960e858b4b6081a3ed6fd123fdbd002ce113de054126ef3a35bcac10768",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1045534,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        91,
+        19,
+        933,
+        1488
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/reading_4.chroma.png",
+      "sourceSha256": "cd90a0413b1c91fa0ec27cc33b0eecd4717def6388e5201d769877b3b4b1e07b",
+      "destination": "src/assets/pets/remi_hanfu/masters/reading_4.png",
+      "destinationSha256": "24bc145ff04e3b0f10d0f3b03282240924ff2f034291c5894df55687f641d041",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1045100,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        91,
+        20,
+        934,
+        1488
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/doze_1.chroma.png",
+      "sourceSha256": "cbebd319116fc8d9dc19fd7626719550bd76ae2202885817846ea15496956702",
+      "destination": "src/assets/pets/remi_hanfu/masters/doze_1.png",
+      "destinationSha256": "5cb1a3377f403a769805757fedb2a974f52d7dd0220425ab8fdae9384f56e3ab",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1058177,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        95,
+        31,
+        928,
+        1489
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/doze_2.chroma.png",
+      "sourceSha256": "fd2bb49d228ee4bfc608b35ae7dd809875fc42ff6c0c7b13638351ffe55e0bc5",
+      "destination": "src/assets/pets/remi_hanfu/masters/doze_2.png",
+      "destinationSha256": "43b16dff2b09c170dd6caeffe2ee4750da5301ab2e86881dc5fdb44503c6358e",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1061256,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        96,
+        32,
+        927,
+        1489
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    },
+    {
+      "source": "/private/tmp/remi-phase2-sources/doze_3.chroma.png",
+      "sourceSha256": "c60311270384f87f04726a32d622751c89eaf1002dd3cd4dd6e66190b38e01d9",
+      "destination": "src/assets/pets/remi_hanfu/masters/doze_3.png",
+      "destinationSha256": "9ff2cebe62de17ee6274d159bd50bfe8aa1769d01bed1293039493815ce81311",
+      "backgroundRemoved": true,
+      "backgroundStrategy": "green-chroma",
+      "edgeMattePixelsRemoved": 1061970,
+      "internalMatteComponentsRemoved": [],
+      "sourceBbox": [
+        96,
+        30,
+        927,
+        1489
+      ],
+      "scale": 1.0,
+      "preserveScale": true
+    }
+  ],
+  "frames": [
+    {
+      "file": "curious_1.png",
+      "sha256": "360e90a950e0782dba9eb83d1a2e75ad26a5e21071d4ec7cc98855dee92d0aea",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        89,
+        14,
+        935,
+        1489
+      ],
+      "contentWidth": 846,
+      "contentHeight": 1475,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00136,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "curious_2.png",
+      "sha256": "16f7bb1e702ab7f1a6582253e758fe21ba3a942ac13496db39541fdc8f73fca1",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        15,
+        934,
+        1489
+      ],
+      "contentWidth": 844,
+      "contentHeight": 1474,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "curious_3.png",
+      "sha256": "4316f71be2dde3dafc2d7584734c587459ebdd55e243c34f33ac2f97a7939349",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        15,
+        933,
+        1489
+      ],
+      "contentWidth": 843,
+      "contentHeight": 1474,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "curious_4.png",
+      "sha256": "d85a380aa4b0d9b2158130d031a1b9a8eb7148978a4649e430d9a416417962e2",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        15,
+        933,
+        1489
+      ],
+      "contentWidth": 843,
+      "contentHeight": 1474,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "doze_1.png",
+      "sha256": "5cb1a3377f403a769805757fedb2a974f52d7dd0220425ab8fdae9384f56e3ab",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        96,
+        31,
+        929,
+        1489
+      ],
+      "contentWidth": 833,
+      "contentHeight": 1458,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.01018,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "doze_2.png",
+      "sha256": "43b16dff2b09c170dd6caeffe2ee4750da5301ab2e86881dc5fdb44503c6358e",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        96,
+        32,
+        927,
+        1489
+      ],
+      "contentWidth": 831,
+      "contentHeight": 1457,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.01086,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "doze_3.png",
+      "sha256": "9ff2cebe62de17ee6274d159bd50bfe8aa1769d01bed1293039493815ce81311",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        96,
+        30,
+        927,
+        1489
+      ],
+      "contentWidth": 831,
+      "contentHeight": 1459,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0095,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "happy_1.png",
+      "sha256": "727df9a969ce89143c8a0e3aa4d3247f3f79835d16898415e3ab2077cdea041b",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        20,
+        933,
+        1489
+      ],
+      "contentWidth": 843,
+      "contentHeight": 1469,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00272,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "happy_2.png",
+      "sha256": "95e46b7f2485de328ce5613c26d6c25b3c83e853d94a3eef20783f9f1220481d",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        22,
+        933,
+        1489
+      ],
+      "contentWidth": 841,
+      "contentHeight": 1467,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.00407,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "happy_3.png",
+      "sha256": "bc10de31c3153914c0407d13d717c2780e5a5dfd9542ba1b68a06fb5ee5593e4",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        21,
+        933,
+        1489
+      ],
+      "contentWidth": 841,
+      "contentHeight": 1468,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.00339,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "happy_4.png",
+      "sha256": "fd60d440b856d61621986db981da811ac084d14ffcdbae4f904abdfbf440e2f8",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        93,
+        22,
+        931,
+        1489
+      ],
+      "contentWidth": 838,
+      "contentHeight": 1467,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00407,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "idle_1.png",
+      "sha256": "0da877707beb63728a3d0abc14f48b11e9fe51bceed86813153b44fb8ae6f2da",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        86,
+        16,
+        939,
+        1489
+      ],
+      "contentWidth": 853,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "idle_2.png",
+      "sha256": "b25f9cbcb86ec44497b0c95b3e8d7c465015a2602bbb605ad936758b750ab6b6",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        94,
+        16,
+        929,
+        1489
+      ],
+      "contentWidth": 835,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "idle_3.png",
+      "sha256": "d6176b6faf072c2284c1b502bc0cd188d20d4b6df8b26b31ec1e8dd9b4fe2828",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        16,
+        932,
+        1489
+      ],
+      "contentWidth": 840,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "idle_4.png",
+      "sha256": "d8a1e294576960b270e1514060117c664e2d8aa9e09addac834fc49178a96ba0",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        16,
+        933,
+        1489
+      ],
+      "contentWidth": 843,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "idle_5.png",
+      "sha256": "2970f72613b603fada11865016f2be00efa3dc3618d9d01236d17dcb26f916cb",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        96,
+        16,
+        929,
+        1489
+      ],
+      "contentWidth": 833,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "reading_1.png",
+      "sha256": "dcb413ea9f6892c6ad5f3f5a6a47dbf29fe013504353925350a1b1f49652b1ad",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        20,
+        934,
+        1489
+      ],
+      "contentWidth": 844,
+      "contentHeight": 1469,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00272,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "reading_2.png",
+      "sha256": "0044cbaee84d3b55e889aa8ef9a1982b62ba03fceb60bed72cce0bf8a8b5a96e",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        22,
+        933,
+        1489
+      ],
+      "contentWidth": 841,
+      "contentHeight": 1467,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.00407,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "reading_3.png",
+      "sha256": "9f360960e858b4b6081a3ed6fd123fdbd002ce113de054126ef3a35bcac10768",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        91,
+        20,
+        933,
+        1489
+      ],
+      "contentWidth": 842,
+      "contentHeight": 1469,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00272,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "reading_4.png",
+      "sha256": "24bc145ff04e3b0f10d0f3b03282240924ff2f034291c5894df55687f641d041",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        21,
+        933,
+        1489
+      ],
+      "contentWidth": 843,
+      "contentHeight": 1468,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00339,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "sleep_1.png",
+      "sha256": "37880b4517aeea4e993b7b65b805074a0a13cec62bd2d5bb1878ee997d982ba8",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        91,
+        16,
+        933,
+        1489
+      ],
+      "contentWidth": 842,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "sleep_2.png",
+      "sha256": "d95398a0edc8ad5033e1144e5fe8c1b61f383887d9b8698ef829a13fbf96bcfb",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        94,
+        16,
+        930,
+        1489
+      ],
+      "contentWidth": 836,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "sleep_3.png",
+      "sha256": "4d2e7f12e9b35399bdb4a5cfb6b3250b166da09d0c1b9713071afe8f38145dcd",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        98,
+        16,
+        927,
+        1489
+      ],
+      "contentWidth": 829,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "sleep_4.png",
+      "sha256": "8a1fd208882dd527b11220d76f3c5fca74b629ac7ee7ae61ce82956a84647c70",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        93,
+        16,
+        931,
+        1489
+      ],
+      "contentWidth": 838,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "stretch_1.png",
+      "sha256": "0213ff9a69532b5ad43d75dd90dba7b431ff8a29a84121477d4d77060298f33b",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        66,
+        15,
+        957,
+        1489
+      ],
+      "contentWidth": 891,
+      "contentHeight": 1474,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "stretch_2.png",
+      "sha256": "529d6b4fd204fcbaef638f66992d018f935f0a18a756924ef88da78b3e7b7701",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        68,
+        17,
+        956,
+        1489
+      ],
+      "contentWidth": 888,
+      "contentHeight": 1472,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "stretch_3.png",
+      "sha256": "1991de9b4ce9b33e04bc55cbedcff65fd05bc7af1ff3243b676a421dbb232c53",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        100,
+        18,
+        923,
+        1489
+      ],
+      "contentWidth": 823,
+      "contentHeight": 1471,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00136,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "stretch_4.png",
+      "sha256": "0cbfe16dedc29c1853dc2e2baeb0e5deb264461c9c8c60c3ca34a91fe41b8cc2",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        59,
+        20,
+        965,
+        1489
+      ],
+      "contentWidth": 906,
+      "contentHeight": 1469,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00272,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "stretch_5.png",
+      "sha256": "fa9f8ade1c4a80139c312346a12d50a3149118d80538a28f9cf1f872b007526a",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        68,
+        15,
+        955,
+        1489
+      ],
+      "contentWidth": 887,
+      "contentHeight": 1474,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "talk_1.png",
+      "sha256": "6d4b0581fd2b17d0cc5bee31586c6ea31bbe050d0b429bb533ef37b79a5c91a7",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        89,
+        16,
+        935,
+        1489
+      ],
+      "contentWidth": 846,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "talk_2.png",
+      "sha256": "92a3d565139c46cf83c9dbc32aba8f7488202b9d27aeefa6acbb73129f560e46",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        97,
+        16,
+        927,
+        1489
+      ],
+      "contentWidth": 830,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "talk_3.png",
+      "sha256": "9b346354b8e2246be5156ef83afb442efa8e92b3235190ca0b86454ad06dcf60",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        97,
+        16,
+        927,
+        1489
+      ],
+      "contentWidth": 830,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "talk_4.png",
+      "sha256": "998fe261aede3dca03760e7c84208e846281387d1b69fa66de8d60f6829b85ad",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        16,
+        932,
+        1489
+      ],
+      "contentWidth": 840,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "talk_5.png",
+      "sha256": "1fdd3d58f8bf43b76aa6f2b5b10e058c4e6700980d69275bf376d633c3cda05a",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        94,
+        16,
+        929,
+        1489
+      ],
+      "contentWidth": 835,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "think_1.png",
+      "sha256": "d62275cf9569b30f0dc0eb2b3955ce894e03bf9e7f298283a5552cec6618bba7",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        90,
+        17,
+        933,
+        1489
+      ],
+      "contentWidth": 843,
+      "contentHeight": 1472,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "think_2.png",
+      "sha256": "2dd9014bb35b8bafd686089dda183e55935526dff97eae70047808190351ff51",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        93,
+        16,
+        931,
+        1489
+      ],
+      "contentWidth": 838,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "think_3.png",
+      "sha256": "d8f79a09b8b8c61b85ad77f1afb5e01852e0585690c5ec5c358e69264926c882",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        95,
+        16,
+        929,
+        1489
+      ],
+      "contentWidth": 834,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "think_4.png",
+      "sha256": "252deaeb76b813f25876ec5aa62865c99444cdf13bd5750d0d319f164e44c05f",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        95,
+        16,
+        929,
+        1489
+      ],
+      "contentWidth": 834,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "walk_1.png",
+      "sha256": "ec084ee8f063f6392f308807188f47181af4cf0ebd12dc5a0b1aef8c0838854c",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        85,
+        16,
+        940,
+        1488
+      ],
+      "contentWidth": 855,
+      "contentHeight": 1472,
+      "baseline": 1488,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.00068,
+      "baselineDriftPx": 1,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "walk_2.png",
+      "sha256": "9119e8cef6e5294e73c076f69cac409de10d12e755be16915251a30c6872c3cc",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        64,
+        16,
+        959,
+        1489
+      ],
+      "contentWidth": 895,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "walk_3.png",
+      "sha256": "1cc2a1e1a34803643f04f54da5eac1fcded6eb09319dbef5e167c789bd88df40",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        78,
+        16,
+        945,
+        1489
+      ],
+      "contentWidth": 867,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "walk_4.png",
+      "sha256": "3d11c436165c513f9ca3c9e119236a0464fdecc3880a13078b7353360f08f6d0",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        76,
+        16,
+        949,
+        1489
+      ],
+      "contentWidth": 873,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "walk_5.png",
+      "sha256": "ac18768dbf2e92b6ec9f8040ef90ef07442cbeecc5af801eed30e43bf4ada5af",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        16,
+        931,
+        1489
+      ],
+      "contentWidth": 839,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "walk_6.png",
+      "sha256": "8fbbafc1a60268240c3fe4a2991d3d658ff83c86bd16338b182c42b83a2227ea",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        94,
+        16,
+        931,
+        1489
+      ],
+      "contentWidth": 837,
+      "contentHeight": 1473,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.0,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [
+        {
+          "pixels": 1411,
+          "bbox": [
+            512,
+            1160,
+            527,
+            1314
+          ],
+          "pureNeutralFraction": 0.92488,
+          "brightFraction": 0.90645
+        }
+      ],
+      "errors": [],
+      "warnings": [
+        "1 enclosed bright-neutral components require visual review"
+      ]
+    },
+    {
+      "file": "wave_1.png",
+      "sha256": "2feb011eb66d390201c794a990d4801a3683270efe7e9aaf7f795b4521063b0f",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        18,
+        933,
+        1489
+      ],
+      "contentWidth": 841,
+      "contentHeight": 1471,
+      "baseline": 1489,
+      "centerX": 512.5,
+      "heightDriftRatio": 0.00136,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "wave_2.png",
+      "sha256": "e87446e237845f4cf384a08a4d85bf2fb1162958ba4c480c5b2da28993649072",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        18,
+        931,
+        1489
+      ],
+      "contentWidth": 839,
+      "contentHeight": 1471,
+      "baseline": 1489,
+      "centerX": 511.5,
+      "heightDriftRatio": 0.00136,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.5,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "wave_3.png",
+      "sha256": "0eda8b982267dc0b2e8c84994d5ffb4595578b2123d678c0f28748edc4e5e077",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        93,
+        18,
+        931,
+        1489
+      ],
+      "contentWidth": 838,
+      "contentHeight": 1471,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00136,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "wave_4.png",
+      "sha256": "9fd055bbc223b0c2adb1d79c207b4e57c6c20beace906494663fa3c9a7d154f6",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        94,
+        18,
+        930,
+        1489
+      ],
+      "contentWidth": 836,
+      "contentHeight": 1471,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00136,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "wave_5.png",
+      "sha256": "e7f6d3a583e36bf8f1b4f3e98990eba7b601d0b764d9483c5604907580d26ef1",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "bbox": [
+        92,
+        19,
+        932,
+        1489
+      ],
+      "contentWidth": 840,
+      "contentHeight": 1470,
+      "baseline": 1489,
+      "centerX": 512.0,
+      "heightDriftRatio": 0.00204,
+      "baselineDriftPx": 0,
+      "centerDriftPx": 0.0,
+      "visibleCanvasEdgePixels": 0,
+      "neutralMatteEdgePixels": 0,
+      "internalMatteComponents": [],
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "warnings": [
+    "walk_6.png: 1 enclosed bright-neutral components require visual review"
+  ],
+  "errors": []
+}

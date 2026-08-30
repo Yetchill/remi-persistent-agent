@@ -1,10 +1,14 @@
+mod credential;
 pub mod database;
+mod heartbeat;
+mod items;
 pub mod memory;
 mod pet_pack;
 mod pet_state;
 mod platform;
 mod profile;
 mod provider;
+mod reminder;
 mod settings;
 mod soul;
 mod state;
@@ -23,7 +27,12 @@ pub fn run() {
             let database = database::Database::open(app_data_dir.join("remi.sqlite3"))?;
             let soul_path = app_data_dir.join("SOUL.md");
             soul::ensure_soul_exists(&soul_path)?;
-            app.manage(state::AppState::new(database, soul_path));
+            let credentials =
+                credential::CredentialStore::persistent(app_data_dir.join("credentials"))?;
+            app.manage(reminder::ReminderState::new());
+            app.manage(state::AppState::new(database, soul_path, credentials));
+            heartbeat::start_scheduler(app.handle().clone());
+            reminder::start_scheduler(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -48,10 +57,25 @@ pub fn run() {
             settings::get_app_settings,
             settings::update_app_settings,
             settings::get_runtime_overview,
+            heartbeat::get_heartbeat_diagnostics,
+            heartbeat::get_recent_proactive_speech_timestamps,
+            heartbeat::report_heartbeat_stage,
+            reminder::set_reminder_ui_ready,
+            items::create_note,
+            items::search_notes,
+            items::update_note,
+            items::delete_note,
+            items::create_task_item,
+            items::list_task_items,
+            items::set_task_item_status,
+            items::delete_task_item,
             soul::get_soul,
             soul::update_soul,
             provider::get_provider_catalog,
             provider::save_provider,
+            provider::set_provider_credential,
+            provider::replace_provider_credential,
+            provider::remove_provider_credential,
             provider::delete_provider,
             provider::set_active_model,
             provider::complete_llm,

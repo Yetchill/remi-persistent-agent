@@ -4,6 +4,8 @@
 
 Remi is a macOS-first persistent personal LLM agent embodied as a desktop companion. It is built with Tauri 2, React, TypeScript, Rust, and SQLite.
 
+Agent Heartbeat is owned by the Tauri application lifecycle with bounded jitter, persistent cooldown reconstruction, in-flight protection, accelerated development mode, and end-to-end diagnostics. A bounded Skill loop provides local time, evolving memory, persistent notes, reminders, todos, and runtime diagnostics through an explicit permission model.
+
 ## Screenshots
 
 | Desktop companion                                                                        | Settings interface                                                       |
@@ -32,7 +34,7 @@ Remi is a macOS-first persistent personal LLM agent embodied as a desktop compan
 3. Add an OpenAI-compatible base URL, API key, and one or more model IDs.
 4. Enable the Provider and choose **Set Active** for the model you want to use.
 
-API keys are stored in the current macOS user's Keychain, so they survive application restarts. They are never written to SQLite and are excluded from Companion Profile exports.
+API keys are stored in Remi's application-data credential file with owner-only filesystem permissions, so they survive application restarts and application replacement. They are never written to SQLite and are excluded from Companion Profile exports.
 
 ### With environment variables
 

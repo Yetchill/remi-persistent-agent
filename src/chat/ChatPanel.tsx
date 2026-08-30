@@ -3,7 +3,9 @@ import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { ConversationMessage } from "../agent/context";
+import { registerReminderUi } from "../items/reminderUi";
 import {
+  speechBubbleState,
   truncateSpeechText,
   type BubblePlacement,
   type BubbleState,
@@ -14,18 +16,20 @@ import {
   PROVIDER_CATALOG_CHANGED,
   type ProviderCatalog,
 } from "../providers/config";
-import { getAppSettings, type AppSettings } from "../settings/settings";
+import {
+  getAppSettings,
+  reportHeartbeatStage,
+  type AppSettings,
+} from "../settings/settings";
 import {
   BUBBLE_AGENT_MESSAGE,
   BUBBLE_CONVERSATION_CLEARED,
   BUBBLE_OPEN_INTERACTIVE,
   BUBBLE_PLACEMENT_CHANGED,
   BUBBLE_REQUEST_FINISHED,
-  BUBBLE_SHOW_SPEECH,
   BUBBLE_USER_MESSAGE,
   SETTINGS_CHANGED,
   type BubbleRequestResult,
-  type SpeechBubbleEvent,
 } from "../windows/events";
 
 const INITIAL_BUBBLE_STATE: BubbleState = {
@@ -54,6 +58,7 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
   const [bubble, setBubble] = useState<BubbleState>(initialBubble);
   const [input, setInput] = useState("");
   const [requestPending, setRequestPending] = useState(false);
+  const [proactiveRenderSequence, setProactiveRenderSequence] = useState(0);
   const [petName, setPetName] = useState("Remi");
   const [catalog, setCatalog] = useState<ProviderCatalog>({ providers: [] });
   const inputRef = useRef<HTMLInputElement>(null);
@@ -84,18 +89,6 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
     cancelProactiveTimer();
     updateBubble({ mode: "hidden" });
     void invoke("hide_current_window");
-  }
-
-  async function openInteractive() {
-    cancelProactiveTimer();
-    updateBubble({ mode: "interactive" });
-    try {
-      const placement = await invoke<BubblePlacement>("open_chat_bubble");
-      updateBubble({ placement });
-      requestAnimationFrame(() => inputRef.current?.focus());
-    } catch (caught) {
-      console.error("Failed to expand chat bubble", caught);
-    }
   }
 
   useEffect(() => {
@@ -148,18 +141,23 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
       }),
     );
     track(
-      listen<SpeechBubbleEvent>(BUBBLE_SHOW_SPEECH, (event) => {
+      registerReminderUi((payload) => {
         cancelProactiveTimer();
-        updateBubble({
-          mode: "speech",
-          text: event.payload.text,
-          source: event.payload.source,
-          placement: event.payload.placement,
-        });
+        updateBubble(speechBubbleState(payload));
         proactiveTimerRef.current = window.setTimeout(() => {
           proactiveTimerRef.current = undefined;
           hideBubble();
-        }, event.payload.durationMs);
+        }, payload.durationMs);
+        if (payload.source === "proactive") {
+          setProactiveRenderSequence((sequence) => sequence + 1);
+          void reportHeartbeatStage({ stage: "bubble_received" }).catch(
+            (caught: unknown) =>
+              console.error(
+                "Failed to report proactive bubble delivery",
+                caught,
+              ),
+          );
+        }
       }),
     );
     track(
@@ -212,6 +210,30 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
     };
   }, [preview]);
 
+  useEffect(() => {
+    if (
+      preview ||
+      proactiveRenderSequence === 0 ||
+      bubble.mode !== "speech" ||
+      bubble.source !== "proactive"
+    ) {
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      void invoke<boolean>("is_chat_bubble_visible")
+        .then((visible) =>
+          reportHeartbeatStage({
+            stage: "bubble_rendered",
+            visible,
+          }),
+        )
+        .catch((caught: unknown) =>
+          console.error("Failed to verify proactive bubble render", caught),
+        );
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [bubble.mode, bubble.source, preview, proactiveRenderSequence]);
+
   const hasActiveModel = Boolean(
     catalog.activeProviderId && catalog.activeModelId,
   );
@@ -238,15 +260,14 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
 
   if (bubble.mode === "speech") {
     return (
-      <button
-        type="button"
+      <div
         className="speech-bubble"
         data-placement={bubble.placement}
-        aria-label={`和 ${petName} 聊天`}
-        onClick={() => void openInteractive()}
+        role="status"
+        aria-live="polite"
       >
         <span>{truncateSpeechText(bubble.text)}</span>
-      </button>
+      </div>
     );
   }
 

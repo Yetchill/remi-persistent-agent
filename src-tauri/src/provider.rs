@@ -1,5 +1,4 @@
 use std::{
-    collections::HashMap,
     env,
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
@@ -9,39 +8,9 @@ use serde_json::{Value, json};
 use tauri::State;
 use uuid::Uuid;
 
-use crate::{database::Database, state::AppState, trace::LlmCallTrace};
-
-const KEYCHAIN_SERVICE: &str = "dev.remi.personal-agent.llm-provider";
-
-fn keychain_entry(provider_id: &str) -> Result<keyring::Entry, String> {
-    keyring::Entry::new(KEYCHAIN_SERVICE, provider_id)
-        .map_err(|error| format!("Could not access the macOS Keychain: {error}"))
-}
-
-fn load_keychain_api_key(provider_id: &str) -> Result<Option<String>, String> {
-    match keychain_entry(provider_id)?.get_password() {
-        Ok(api_key) => Ok(Some(api_key)),
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(error) => Err(format!(
-            "Could not read the API key from macOS Keychain: {error}"
-        )),
-    }
-}
-
-fn save_keychain_api_key(provider_id: &str, api_key: &str) -> Result<(), String> {
-    keychain_entry(provider_id)?
-        .set_password(api_key)
-        .map_err(|error| format!("Could not save the API key to macOS Keychain: {error}"))
-}
-
-fn delete_keychain_api_key(provider_id: &str) -> Result<(), String> {
-    match keychain_entry(provider_id)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(error) => Err(format!(
-            "Could not delete the API key from macOS Keychain: {error}"
-        )),
-    }
-}
+use crate::{
+    credential::CredentialStore, database::Database, state::AppState, trace::LlmCallTrace,
+};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -62,7 +31,7 @@ pub struct ProviderConfig {
     pub base_url: String,
     pub enabled: bool,
     #[serde(default)]
-    pub has_api_key: bool,
+    pub credential_configured: bool,
     pub models: Vec<ModelConfig>,
 }
 
@@ -74,23 +43,13 @@ pub struct ProviderCatalog {
     pub active_model_id: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SaveProviderInput {
-    pub provider: ProviderConfig,
-    #[serde(default)]
-    pub api_key: String,
-}
-
 pub struct ProviderStore {
     pub catalog: ProviderCatalog,
-    api_keys: HashMap<String, String>,
 }
 
 impl ProviderStore {
-    pub fn load(database: &Database) -> Self {
+    pub fn load(database: &Database, credentials: &CredentialStore) -> Self {
         let mut catalog = database.load_provider_catalog().unwrap_or_default();
-        let mut api_keys = HashMap::new();
         if catalog.providers.is_empty() {
             let model_id = env::var("REMI_LLM_MODEL").unwrap_or_default();
             if !model_id.is_empty() {
@@ -103,7 +62,7 @@ impl ProviderStore {
                     base_url: env::var("REMI_LLM_BASE_URL")
                         .unwrap_or_else(|_| "https://api.openai.com/v1".to_string()),
                     enabled: true,
-                    has_api_key: false,
+                    credential_configured: false,
                     models: vec![ModelConfig {
                         id: model_config_id.clone(),
                         display_name: model_id.clone(),
@@ -116,38 +75,19 @@ impl ProviderStore {
                 catalog = database.load_provider_catalog().unwrap_or_default();
             }
         }
-        if let Ok(key) = env::var("REMI_LLM_API_KEY")
-            && let Some(provider) = catalog
-                .providers
-                .iter()
-                .find(|provider| provider.id == "environment")
-        {
-            api_keys.insert(provider.id.clone(), key);
-        }
-        for provider in &catalog.providers {
-            if api_keys.contains_key(&provider.id) {
-                continue;
-            }
-            match load_keychain_api_key(&provider.id) {
-                Ok(Some(api_key)) => {
-                    api_keys.insert(provider.id.clone(), api_key);
-                }
-                Ok(None) => {}
-                Err(error) => eprintln!("{error}"),
-            }
-        }
-        let mut store = Self { catalog, api_keys };
-        store.refresh_key_flags();
+        let mut store = Self { catalog };
+        let _ = store.refresh_credential_status(credentials);
         store
     }
 
-    fn refresh_key_flags(&mut self) {
+    fn refresh_credential_status(&mut self, credentials: &CredentialStore) -> Result<(), String> {
         for provider in &mut self.catalog.providers {
-            provider.has_api_key = self.api_keys.contains_key(&provider.id);
+            provider.credential_configured = credentials.has(&provider.id)?;
         }
+        Ok(())
     }
 
-    fn active(&self) -> Result<(&ProviderConfig, &ModelConfig, Option<&str>), String> {
+    fn active(&self) -> Result<(&ProviderConfig, &ModelConfig), String> {
         let provider_id = self
             .catalog
             .active_provider_id
@@ -169,12 +109,20 @@ impl ProviderStore {
             .iter()
             .find(|model| model.id == model_id && model.enabled)
             .ok_or_else(|| "The active Model is missing or disabled".to_string())?;
-        Ok((
-            provider,
-            model,
-            self.api_keys.get(provider_id).map(String::as_str),
-        ))
+        Ok((provider, model))
     }
+}
+
+fn active_provider_request(
+    store: &ProviderStore,
+    credentials: &CredentialStore,
+) -> Result<(ProviderConfig, ModelConfig, Option<String>), String> {
+    let (provider, model) = store.active()?;
+    Ok((
+        provider.clone(),
+        model.clone(),
+        credentials.get_for_provider(&provider.id)?,
+    ))
 }
 
 fn validate_provider(provider: &ProviderConfig) -> Result<(), String> {
@@ -246,42 +194,150 @@ pub struct LlmResponse {
 
 #[tauri::command]
 pub fn get_provider_catalog(state: State<'_, AppState>) -> Result<ProviderCatalog, String> {
-    let store = state
+    let mut store = state
         .provider
-        .read()
+        .write()
         .map_err(|_| "Provider lock poisoned")?;
+    store.refresh_credential_status(&state.credentials)?;
     Ok(store.catalog.clone())
 }
 
 #[tauri::command]
 pub fn save_provider(
     state: State<'_, AppState>,
-    input: SaveProviderInput,
+    provider: ProviderConfig,
 ) -> Result<ProviderCatalog, String> {
-    validate_provider(&input.provider)?;
-    let api_key = input.api_key.trim();
-    if !api_key.is_empty() {
-        save_keychain_api_key(&input.provider.id, api_key)?;
-    }
+    validate_provider(&provider)?;
     state
         .database
-        .save_provider(&input.provider)
+        .save_provider(&provider)
         .map_err(|error| error.to_string())?;
     let mut store = state
         .provider
         .write()
         .map_err(|_| "Provider lock poisoned")?;
-    if !api_key.is_empty() {
-        store
-            .api_keys
-            .insert(input.provider.id.clone(), api_key.to_string());
-    }
     store.catalog = state
         .database
         .load_provider_catalog()
         .map_err(|error| error.to_string())?;
-    store.refresh_key_flags();
+    store.refresh_credential_status(&state.credentials)?;
     Ok(store.catalog.clone())
+}
+
+fn ensure_provider_exists(database: &Database, provider_id: &str) -> Result<(), String> {
+    if database
+        .load_provider_catalog()
+        .map_err(|error| error.to_string())?
+        .providers
+        .iter()
+        .any(|provider| provider.id == provider_id)
+    {
+        Ok(())
+    } else {
+        Err("Save the Provider before configuring its API Key".to_string())
+    }
+}
+
+fn refresh_catalog(
+    database: &Database,
+    credentials: &CredentialStore,
+    store: &mut ProviderStore,
+) -> Result<ProviderCatalog, String> {
+    store.catalog = database
+        .load_provider_catalog()
+        .map_err(|error| error.to_string())?;
+    store.refresh_credential_status(credentials)?;
+    Ok(store.catalog.clone())
+}
+
+fn set_credential(
+    database: &Database,
+    credentials: &CredentialStore,
+    store: &mut ProviderStore,
+    provider_id: &str,
+    api_key: &str,
+) -> Result<ProviderCatalog, String> {
+    ensure_provider_exists(database, provider_id)?;
+    credentials.set(provider_id, api_key)?;
+    refresh_catalog(database, credentials, store)
+}
+
+fn replace_credential(
+    database: &Database,
+    credentials: &CredentialStore,
+    store: &mut ProviderStore,
+    provider_id: &str,
+    api_key: &str,
+) -> Result<ProviderCatalog, String> {
+    ensure_provider_exists(database, provider_id)?;
+    credentials.replace(provider_id, api_key)?;
+    refresh_catalog(database, credentials, store)
+}
+
+fn remove_credential(
+    database: &Database,
+    credentials: &CredentialStore,
+    store: &mut ProviderStore,
+    provider_id: &str,
+) -> Result<ProviderCatalog, String> {
+    ensure_provider_exists(database, provider_id)?;
+    credentials.delete(provider_id)?;
+    refresh_catalog(database, credentials, store)
+}
+
+#[tauri::command]
+pub fn set_provider_credential(
+    state: State<'_, AppState>,
+    provider_id: String,
+    api_key: String,
+) -> Result<ProviderCatalog, String> {
+    let mut store = state
+        .provider
+        .write()
+        .map_err(|_| "Provider lock poisoned")?;
+    set_credential(
+        &state.database,
+        &state.credentials,
+        &mut store,
+        &provider_id,
+        &api_key,
+    )
+}
+
+#[tauri::command]
+pub fn replace_provider_credential(
+    state: State<'_, AppState>,
+    provider_id: String,
+    api_key: String,
+) -> Result<ProviderCatalog, String> {
+    let mut store = state
+        .provider
+        .write()
+        .map_err(|_| "Provider lock poisoned")?;
+    replace_credential(
+        &state.database,
+        &state.credentials,
+        &mut store,
+        &provider_id,
+        &api_key,
+    )
+}
+
+#[tauri::command]
+pub fn remove_provider_credential(
+    state: State<'_, AppState>,
+    provider_id: String,
+) -> Result<ProviderCatalog, String> {
+    let mut store = state
+        .provider
+        .write()
+        .map_err(|_| "Provider lock poisoned")?;
+    remove_credential(
+        &state.database,
+        &state.credentials,
+        &mut store,
+        &provider_id,
+    )
 }
 
 #[tauri::command]
@@ -289,7 +345,9 @@ pub fn delete_provider(
     state: State<'_, AppState>,
     provider_id: String,
 ) -> Result<ProviderCatalog, String> {
-    delete_keychain_api_key(&provider_id)?;
+    if state.credentials.has(&provider_id)? {
+        return Err("Remove the API Key explicitly before deleting this Provider".to_string());
+    }
     state
         .database
         .delete_provider(&provider_id)
@@ -298,13 +356,7 @@ pub fn delete_provider(
         .provider
         .write()
         .map_err(|_| "Provider lock poisoned")?;
-    store.api_keys.remove(&provider_id);
-    store.catalog = state
-        .database
-        .load_provider_catalog()
-        .map_err(|error| error.to_string())?;
-    store.refresh_key_flags();
-    Ok(store.catalog.clone())
+    refresh_catalog(&state.database, &state.credentials, &mut store)
 }
 
 #[tauri::command]
@@ -344,17 +396,13 @@ pub async fn complete_llm(
     state: State<'_, AppState>,
     request: LlmRequest,
 ) -> Result<LlmResponse, String> {
+    let heartbeat_request = request.event_type == "AGENT_HEARTBEAT";
     let (provider, model, api_key) = {
         let store = state
             .provider
             .read()
             .map_err(|_| "Provider lock poisoned")?;
-        let (provider, model, api_key) = store.active()?;
-        (
-            provider.clone(),
-            model.clone(),
-            api_key.map(ToString::to_string),
-        )
+        active_provider_request(&store, &state.credentials)?
     };
 
     let body = json!({
@@ -369,6 +417,9 @@ pub async fn complete_llm(
     .to_string();
     let started = Instant::now();
     let timestamp = timestamp_ms();
+    if heartbeat_request {
+        state.heartbeat.record_provider_request(timestamp);
+    }
     let mut http_request = state
         .http
         .post(completion_endpoint(&provider.base_url))
@@ -377,15 +428,17 @@ pub async fn complete_llm(
         http_request = http_request.bearer_auth(api_key);
     }
 
+    let mut response_status = None;
     let result = async {
         let response = http_request
             .send()
             .await
             .map_err(|error| error.to_string())?;
         let status = response.status();
+        response_status = Some(status.as_u16());
         let response_text = response.text().await.map_err(|error| error.to_string())?;
         if !status.is_success() {
-            return Err(format!("Provider returned {status}: {response_text}"));
+            return Err(format!("Provider returned {status}"));
         }
         let value: Value =
             serde_json::from_str(&response_text).map_err(|error| error.to_string())?;
@@ -401,6 +454,14 @@ pub async fn complete_llm(
         ))
     }
     .await;
+
+    if heartbeat_request {
+        state.heartbeat.record_provider_response(
+            timestamp_ms(),
+            response_status,
+            result.as_ref().err().cloned(),
+        );
+    }
 
     let latency_ms = started.elapsed().as_millis() as i64;
     let (response_json, input_tokens, output_tokens, success, error) = match &result {
@@ -435,7 +496,48 @@ pub async fn complete_llm(
 
 #[cfg(test)]
 mod tests {
+    use std::{
+        collections::HashMap,
+        sync::{
+            Arc, Mutex,
+            atomic::{AtomicUsize, Ordering},
+        },
+    };
+
     use super::*;
+    use crate::credential::CredentialBackend;
+
+    #[derive(Default)]
+    struct MemoryCredentialBackend {
+        values: Mutex<HashMap<String, String>>,
+        writes: AtomicUsize,
+        deletes: AtomicUsize,
+    }
+
+    impl CredentialBackend for MemoryCredentialBackend {
+        fn read(&self, provider_id: &str) -> Result<Option<String>, String> {
+            Ok(self.values.lock().unwrap().get(provider_id).cloned())
+        }
+
+        fn write(&self, provider_id: &str, credential: &str) -> Result<(), String> {
+            self.writes.fetch_add(1, Ordering::SeqCst);
+            self.values
+                .lock()
+                .unwrap()
+                .insert(provider_id.to_string(), credential.to_string());
+            Ok(())
+        }
+
+        fn delete(&self, provider_id: &str) -> Result<(), String> {
+            self.deletes.fetch_add(1, Ordering::SeqCst);
+            self.values.lock().unwrap().remove(provider_id);
+            Ok(())
+        }
+    }
+
+    fn credential_store(backend: &Arc<MemoryCredentialBackend>) -> CredentialStore {
+        CredentialStore::with_backend(backend.clone())
+    }
 
     fn provider(id: &str, model_id: &str) -> ProviderConfig {
         ProviderConfig {
@@ -444,7 +546,7 @@ mod tests {
             provider_type: "openai-compatible".to_string(),
             base_url: format!("https://{id}.example/v1"),
             enabled: true,
-            has_api_key: false,
+            credential_configured: false,
             models: vec![ModelConfig {
                 id: format!("{id}-model"),
                 display_name: model_id.to_string(),
@@ -467,8 +569,10 @@ mod tests {
     }
 
     #[test]
-    fn active_backend_uses_the_selected_provider_model_and_its_own_key() {
+    fn active_backend_uses_the_selected_provider_model_and_credential() {
         let database = Database::in_memory().unwrap();
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        let credentials = credential_store(&backend);
         database
             .save_provider(&provider("openai", "gpt-test"))
             .unwrap();
@@ -478,18 +582,169 @@ mod tests {
         database
             .set_active_model("deepseek", "deepseek-model")
             .unwrap();
-        let mut store = ProviderStore::load(&database);
-        store
-            .api_keys
-            .insert("openai".to_string(), "key-a".to_string());
-        store
-            .api_keys
-            .insert("deepseek".to_string(), "key-b".to_string());
+        credentials.set("openai", "credential-a").unwrap();
+        credentials.set("deepseek", "credential-b").unwrap();
+        let store = ProviderStore::load(&database, &credentials);
 
-        let (active_provider, active_model, key) = store.active().unwrap();
+        let (active_provider, active_model, key) =
+            active_provider_request(&store, &credentials).unwrap();
 
         assert_eq!(active_provider.id, "deepseek");
         assert_eq!(active_model.model_id, "deepseek-test");
-        assert_eq!(key, Some("key-b"));
+        assert_eq!(key.as_deref(), Some("credential-b"));
+    }
+
+    #[test]
+    fn test_a_credential_survives_runtime_recreation_and_reaches_backend_provider() {
+        let provider_id = format!("runtime-restart-{}", Uuid::new_v4());
+        let database_path = env::temp_dir().join(format!("{provider_id}.sqlite3"));
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        {
+            let database = Database::open(&database_path).unwrap();
+            database
+                .save_provider(&provider(&provider_id, "restart-model"))
+                .unwrap();
+            database
+                .set_active_model(&provider_id, &format!("{provider_id}-model"))
+                .unwrap();
+            let credentials = credential_store(&backend);
+            let mut runtime = ProviderStore::load(&database, &credentials);
+            set_credential(
+                &database,
+                &credentials,
+                &mut runtime,
+                &provider_id,
+                "runtime-credential",
+            )
+            .unwrap();
+        }
+
+        let reopened = Database::open(&database_path).unwrap();
+        let recreated_credentials = credential_store(&backend);
+        let recreated_runtime = ProviderStore::load(&reopened, &recreated_credentials);
+        let (_, _, available) =
+            active_provider_request(&recreated_runtime, &recreated_credentials).unwrap();
+
+        assert_eq!(available.as_deref(), Some("runtime-credential"));
+        assert!(recreated_runtime.catalog.providers[0].credential_configured);
+        let _ = std::fs::remove_file(&database_path);
+    }
+
+    #[test]
+    fn test_b_pet_window_recreation_does_not_touch_credential() {
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        let credentials = credential_store(&backend);
+        credentials.set("provider", "window-credential").unwrap();
+
+        struct PetWindowRuntime;
+        drop(PetWindowRuntime);
+        let _recreated_window = PetWindowRuntime;
+
+        assert!(credentials.has("provider").unwrap());
+        assert_eq!(backend.deletes.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn test_c_saving_model_metadata_does_not_touch_credential() {
+        let database = Database::in_memory().unwrap();
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        let credentials = credential_store(&backend);
+        let mut config = provider("provider", "old-model");
+        database.save_provider(&config).unwrap();
+        credentials.set("provider", "metadata-credential").unwrap();
+
+        config.models[0].model_id = "new-model".to_string();
+        database.save_provider(&config).unwrap();
+        let mut store = ProviderStore::load(&database, &credentials);
+        refresh_catalog(&database, &credentials, &mut store).unwrap();
+
+        assert_eq!(
+            credentials.get_for_provider("provider").unwrap().as_deref(),
+            Some("metadata-credential")
+        );
+        assert_eq!(backend.writes.load(Ordering::SeqCst), 1);
+        assert_eq!(backend.deletes.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn test_d_settings_mount_and_unmount_only_reads_credential_status() {
+        let database = Database::in_memory().unwrap();
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        let credentials = credential_store(&backend);
+        database
+            .save_provider(&provider("provider", "model"))
+            .unwrap();
+        credentials.set("provider", "settings-credential").unwrap();
+
+        for _ in 0..2 {
+            let settings_catalog = ProviderStore::load(&database, &credentials);
+            assert!(settings_catalog.catalog.providers[0].credential_configured);
+            drop(settings_catalog);
+        }
+
+        assert!(credentials.has("provider").unwrap());
+        assert_eq!(backend.writes.load(Ordering::SeqCst), 1);
+        assert_eq!(backend.deletes.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn test_e_replaced_credential_is_used_after_runtime_restart() {
+        let database = Database::in_memory().unwrap();
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        let credentials = credential_store(&backend);
+        database
+            .save_provider(&provider("provider", "model"))
+            .unwrap();
+        database
+            .set_active_model("provider", "provider-model")
+            .unwrap();
+        let mut runtime = ProviderStore::load(&database, &credentials);
+        set_credential(
+            &database,
+            &credentials,
+            &mut runtime,
+            "provider",
+            "first-credential",
+        )
+        .unwrap();
+        replace_credential(
+            &database,
+            &credentials,
+            &mut runtime,
+            "provider",
+            "replacement-credential",
+        )
+        .unwrap();
+        drop(runtime);
+
+        let recreated = ProviderStore::load(&database, &credentials);
+        let (_, _, used) = active_provider_request(&recreated, &credentials).unwrap();
+        assert_eq!(used.as_deref(), Some("replacement-credential"));
+    }
+
+    #[test]
+    fn test_f_only_explicit_remove_deletes_the_credential() {
+        let database = Database::in_memory().unwrap();
+        let backend = Arc::new(MemoryCredentialBackend::default());
+        let credentials = credential_store(&backend);
+        let config = provider("provider", "model");
+        database.save_provider(&config).unwrap();
+        let mut store = ProviderStore::load(&database, &credentials);
+        set_credential(
+            &database,
+            &credentials,
+            &mut store,
+            "provider",
+            "removable-credential",
+        )
+        .unwrap();
+
+        database.save_provider(&config).unwrap();
+        assert_eq!(backend.deletes.load(Ordering::SeqCst), 0);
+        remove_credential(&database, &credentials, &mut store, "provider").unwrap();
+
+        assert!(!credentials.has("provider").unwrap());
+        assert!(!store.catalog.providers[0].credential_configured);
+        assert_eq!(backend.deletes.load(Ordering::SeqCst), 1);
     }
 }

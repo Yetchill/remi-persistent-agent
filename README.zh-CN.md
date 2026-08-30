@@ -15,6 +15,8 @@ Remi 是一个以桌面伙伴为交互载体、优先支持 macOS 的持久化�
 - 透明、置顶的 macOS 桌面角色，支持本地移动和切换 Pet Pack。
 - 统一 Agent Runtime：用户聊天与自主 Heartbeat 都经过同一运行时。
 - 用户回复和 Heartbeat 主动发言都会在角色附近显示气泡：不遮挡角色、不超出当前屏幕，并按文字长度决定停留时间。
+- Tauri 后台 Heartbeat 调度：带有界随机间隔、冷却、安静时段、并发保护、开发加速模式和逐层诊断，不依赖 React 定时器。
+- 统一 Skill Registry：支持 Time、Memory、Notes、Reminder、Todo 与 Diagnostics，并通过有界 `Skill → Observation → Agent` 循环自主调用。
 - 可配置 OpenAI-compatible Provider、API 地址和模型。
 - 通过可编辑的 `SOUL.md`、Pet State 和 Context Builder 保存身份与状态。
 - 支持重启后仍然保留的 Working、Semantic、Episodic 和 Relationship Memory。
