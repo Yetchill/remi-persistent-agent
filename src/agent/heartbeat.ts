@@ -1,10 +1,9 @@
 import type { PetState } from "../pet/petState";
+import type { AgentEvent } from "./events";
 import type { AppSettings } from "../settings/settings";
 
 const RECENT_USER_WINDOW_MS = 5 * 60_000;
 const HOUR_MS = 60 * 60_000;
-const HEARTBEAT_JITTER_MIN = 0.75;
-const HEARTBEAT_JITTER_RANGE = 0.5;
 const MAX_PROACTIVE_MESSAGE_LENGTH = 80;
 
 export type HeartbeatPolicyDecision = {
@@ -20,6 +19,19 @@ export type AgentHeartbeatTrigger = {
   scheduledAt?: number;
 };
 
+/** The prompt and execution policy must agree on the development-only override. */
+export function heartbeatGateMode(event: AgentEvent): HeartbeatGateMode {
+  const payload = event.payload;
+  return import.meta.env.DEV &&
+    event.type === "AGENT_HEARTBEAT" &&
+    payload &&
+    typeof payload === "object" &&
+    "gateMode" in payload &&
+    payload.gateMode === "force_speak"
+    ? "force_speak"
+    : "production";
+}
+
 export type PendingReminderSignal = {
   dueAt?: number;
 };
@@ -34,8 +46,6 @@ export type HeartbeatContextSignals = {
   };
   companion: {
     mood: PetState["mood"];
-    energy: number;
-    boredom: number;
     activity: PetState["activity"];
     currentGoal?: string;
   };
@@ -59,10 +69,6 @@ export type ProactiveMessageAssessment = {
   reason:
     "content_ok" | "empty_message" | "message_too_long" | "near_duplicate";
 };
-
-export function canRunAgentHeartbeat(settings: AppSettings) {
-  return settings.agentHeartbeat;
-}
 
 function timeOfDay(
   hour: number,
@@ -100,8 +106,6 @@ export function buildHeartbeatContextSignals(
     },
     companion: {
       mood: state.mood,
-      energy: state.energy,
-      boredom: state.boredom,
       activity: state.activity,
       currentGoal: state.currentGoal,
     },
@@ -189,21 +193,6 @@ export function assessProactiveMessage(
     : { allowed: true, reason: "content_ok" };
 }
 
-/**
- * Avoids a mechanical fixed cadence while keeping the user's configured
- * interval as the center of the scheduling window.
- */
-export function nextAgentHeartbeatDelayMs(
-  intervalSeconds: number,
-  random = Math.random,
-) {
-  const baseMs = Math.max(30, intervalSeconds) * 1_000;
-  const boundedRandom = Math.min(1, Math.max(0, random()));
-  return Math.round(
-    baseMs * (HEARTBEAT_JITTER_MIN + boundedRandom * HEARTBEAT_JITTER_RANGE),
-  );
-}
-
 function minutesOfDay(value: string) {
   const [hours, minutes] = value.split(":").map(Number);
   if (
@@ -264,7 +253,7 @@ export function canSpeakProactively(
     return { allowed: false, reason: "agent_busy" };
   }
   const recent = proactiveSpeechTimestamps.filter(
-    (timestamp) => now - timestamp < HOUR_MS,
+    (timestamp) => timestamp <= now && now - timestamp < HOUR_MS,
   );
   if (
     gateMode === "production" &&
@@ -272,7 +261,10 @@ export function canSpeakProactively(
   ) {
     return { allowed: false, reason: "hourly_limit" };
   }
-  const last = recent.length ? Math.max(...recent) : undefined;
+  const last = Math.max(
+    0,
+    ...proactiveSpeechTimestamps.filter((t) => t <= now),
+  );
   const frequencyMultiplier = {
     low: 1.5,
     normal: 1,

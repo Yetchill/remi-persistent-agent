@@ -24,6 +24,14 @@ export type AppSettings = {
   quietHoursEnd: string;
 };
 
+type ActionSummary = {
+  actionType: string;
+  timestamp: number;
+  payloadJson?: string;
+  success: boolean;
+  reason?: string;
+};
+
 export type RuntimeOverview = {
   petState: PetState;
   memoryCount: number;
@@ -31,27 +39,9 @@ export type RuntimeOverview = {
   episodicCount: number;
   relationshipCount: number;
   traceCount: number;
-  lastProactiveAction?: {
-    actionType: string;
-    timestamp: number;
-    payloadJson?: string;
-    success: boolean;
-    reason?: string;
-  };
-  recentSkillCalls: Array<{
-    actionType: string;
-    timestamp: number;
-    payloadJson?: string;
-    success: boolean;
-    reason?: string;
-  }>;
-  recentFailures: Array<{
-    actionType: string;
-    timestamp: number;
-    payloadJson?: string;
-    success: boolean;
-    reason?: string;
-  }>;
+  lastProactiveAction?: ActionSummary;
+  recentSkillCalls: ActionSummary[];
+  recentFailures: ActionSummary[];
 };
 
 export type HeartbeatDiagnostics = {
@@ -97,7 +87,7 @@ export type HeartbeatDiagnostics = {
 export const DEFAULT_SETTINGS: AppSettings = {
   petName: "Remi",
   petSize: "large",
-  autoWander: true,
+  autoWander: false,
   wanderIntervalSeconds: 30,
   movementSpeed: "normal",
   proactiveInteraction: true,
@@ -144,8 +134,4 @@ export function reportHeartbeatStage(update: {
   visible?: boolean;
 }) {
   return invoke<void>("report_heartbeat_stage", { update });
-}
-
-export function movementDuration(speed: MovementSpeed) {
-  return { slow: 4_000, normal: 2_400, fast: 1_400 }[speed];
 }

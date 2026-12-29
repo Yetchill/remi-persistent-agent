@@ -282,7 +282,6 @@ describe("Skill Registry", () => {
       id: "local.write",
       name: "write",
       description: "write",
-      inputSchema: {},
       permission: "LOCAL_WRITE",
       enabled: true,
       execute,
@@ -301,5 +300,40 @@ describe("Skill Registry", () => {
       error: "Heartbeat cannot invoke LOCAL_WRITE Skill: local.write",
     });
     expect(execute).toHaveBeenCalledOnce();
+  });
+});
+
+describe("compact tool descriptions", () => {
+  it("keeps every allowed tool and its parameters within the prompt budget", () => {
+    const registry = new SkillRegistry(createBuiltinSkills());
+    const user = registry.describe("user");
+    const heartbeat = registry.describe("heartbeat");
+    expect(user).toHaveLength(25);
+    expect(heartbeat).toHaveLength(12);
+    expect(user.join("\n").length).toBeLessThan(2100);
+    expect(heartbeat.join("\n").length).toBeLessThan(1200);
+    expect(heartbeat.every((line) => line.startsWith("read "))).toBe(true);
+    for (const { id, parameters, permission } of registry.list()) {
+      const contract = id + "(" + parameters + ")";
+      expect(user.some((line) => line.includes(contract))).toBe(true);
+      expect(heartbeat.some((line) => line.includes(contract))).toBe(
+        permission === "SAFE_READ",
+      );
+    }
+    registry.setEnabled("time.local", false);
+    expect(registry.describe("user").join("")).not.toContain("time.local(");
+  });
+
+  it("rejects a reminder with no time instead of silently creating an undeliverable task", async () => {
+    const registry = new SkillRegistry(createBuiltinSkills());
+    const result = await registry.execute(
+      "reminder.create",
+      { title: "茶会" },
+      context,
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("dueAt"),
+    });
   });
 });

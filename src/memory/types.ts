@@ -74,7 +74,6 @@ export type MemoryOperation = {
 
 export type MemoryViewerSnapshot = {
   memories: Memory[];
-  relations: MemoryRelation[];
   operations: MemoryOperation[];
   counts: MemoryStatusCounts;
   policyVersion: string;

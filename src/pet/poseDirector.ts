@@ -25,7 +25,6 @@ export type PoseDirectorState = {
   sceneCooldownUntil: number;
   emote?: ShortEmote;
   emoteUntil?: number;
-  emoteOverridesScene?: boolean;
   pendingInteractionEmote?: ShortEmote;
   emoteCooldowns: Partial<Record<ShortEmote, number>>;
   idleMicro?: ShortEmote;
@@ -154,7 +153,6 @@ function startEmote(
   state: PoseDirectorState,
   emote: ShortEmote,
   now: number,
-  explicit: boolean,
 ): PoseDirectorState {
   const cooldownUntil = state.emoteCooldowns[emote] ?? 0;
   if (now < cooldownUntil) return state;
@@ -162,14 +160,11 @@ function startEmote(
     ...state,
     emote,
     emoteUntil: now + POSE_DURATIONS_MS[emote],
-    emoteOverridesScene: explicit,
-    pendingInteractionEmote: explicit ? emote : state.pendingInteractionEmote,
+    pendingInteractionEmote: emote,
     emoteCooldowns: {
       ...state.emoteCooldowns,
       [emote]: now + POSE_COOLDOWN_MS,
     },
-    idleMicro: explicit ? undefined : state.idleMicro,
-    idleMicroUntil: explicit ? undefined : state.idleMicroUntil,
     sleepRequested: false,
   };
 }
@@ -184,6 +179,7 @@ export function applyPoseIntent(
     ...state,
     idleMicro: undefined,
     idleMicroUntil: undefined,
+    pendingInteractionEmote: undefined,
   };
   if (intent === "none") return { intent, state: interrupted };
   if (intent === "sleep") {
@@ -201,38 +197,24 @@ export function applyPoseIntent(
       },
     };
   }
-  if (intent === "study") {
+  const scene =
+    intent === "study"
+      ? "reading"
+      : intent === "rest" && restPose(text) === "doze"
+        ? "doze"
+        : undefined;
+  if (scene) {
     const sameSceneCooling =
-      interrupted.scene === "reading" && now < interrupted.sceneCooldownUntil;
+      interrupted.scene === scene && now < interrupted.sceneCooldownUntil;
     return {
       intent,
-      preferredPose: "reading",
+      preferredPose: scene,
       state: sameSceneCooling
         ? { ...interrupted, sleepRequested: false }
         : {
             ...interrupted,
-            scene: "reading",
-            sceneUntil: now + POSE_DURATIONS_MS.reading,
-            sceneCooldownUntil: now + POSE_COOLDOWN_MS,
-            emote: undefined,
-            emoteUntil: undefined,
-            pendingInteractionEmote: undefined,
-            sleepRequested: false,
-          },
-    };
-  }
-  if (intent === "rest" && restPose(text) === "doze") {
-    const sameSceneCooling =
-      interrupted.scene === "doze" && now < interrupted.sceneCooldownUntil;
-    return {
-      intent,
-      preferredPose: "doze",
-      state: sameSceneCooling
-        ? { ...interrupted, sleepRequested: false }
-        : {
-            ...interrupted,
-            scene: "doze",
-            sceneUntil: now + POSE_DURATIONS_MS.doze,
+            scene,
+            sceneUntil: now + POSE_DURATIONS_MS[scene],
             sceneCooldownUntil: now + POSE_COOLDOWN_MS,
             emote: undefined,
             emoteUntil: undefined,
@@ -243,7 +225,7 @@ export function applyPoseIntent(
   }
   const emote: ShortEmote =
     intent === "greet" ? "wave" : intent === "rest" ? "stretch" : "happy";
-  const next = startEmote(interrupted, emote, now, true);
+  const next = startEmote(interrupted, emote, now);
   return { intent, preferredPose: emote, state: next };
 }
 
@@ -264,7 +246,6 @@ export function expirePoseDirectorState(
       ...next,
       emote: undefined,
       emoteUntil: undefined,
-      emoteOverridesScene: undefined,
     };
   }
   if (state.idleMicroUntil !== undefined && now >= state.idleMicroUntil) {
@@ -280,11 +261,7 @@ export function resolveDirectedPose(
 ): PetVisualState {
   const active = expirePoseDirectorState(state, now);
   if (signals.sleeping || active.sleepRequested) return "sleep";
-  if (
-    active.scene &&
-    !signals.interactionOverrideScene &&
-    !(active.emote && active.emoteOverridesScene)
-  ) {
+  if (active.scene && !signals.interactionOverrideScene && !active.emote) {
     return active.scene;
   }
   if (signals.talking) return "talk";
@@ -332,7 +309,7 @@ export function advanceIdleBehavior(
     scene: active.scene,
     shortEmote: active.emote,
   });
-  if (!eligible) {
+  if (!eligible || active.sleepRequested) {
     return { ...active, nextIdleAt: now + nextIdleDelayMs(random) };
   }
   const idleMicro = selectIdleMicro(random);
@@ -364,11 +341,6 @@ export function resumePendingInteractionEmote(
     ...state,
     emote,
     emoteUntil: now + POSE_DURATIONS_MS[emote],
-    emoteOverridesScene: true,
     pendingInteractionEmote: undefined,
   };
-}
-
-export function wakePoseDirector(state: PoseDirectorState): PoseDirectorState {
-  return { ...state, sleepRequested: false };
 }

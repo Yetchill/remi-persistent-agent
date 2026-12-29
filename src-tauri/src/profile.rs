@@ -1,7 +1,7 @@
+use crate::timestamp_ms;
 use std::{
     fs,
     path::{Path, PathBuf},
-    time::{SystemTime, UNIX_EPOCH},
 };
 
 use serde::{Deserialize, Serialize};
@@ -79,13 +79,6 @@ pub struct ProfileExportResult {
 pub struct ProfileImportResult {
     pub backup_path: String,
     pub preview: ProfilePreview,
-}
-
-fn timestamp_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as i64
 }
 
 fn safe_file_stem(value: &str) -> String {
@@ -380,12 +373,7 @@ pub fn export_companion_profile(
     destination_path: Option<String>,
 ) -> Result<ProfileExportResult, String> {
     let now = timestamp_ms();
-    let catalog = state
-        .provider
-        .read()
-        .map_err(|_| "Provider lock poisoned")?
-        .catalog
-        .clone();
+    let catalog = state.providers()?.clone();
     let profile = build_profile(&state.database, &state.soul_path, &catalog, now)?;
     let path = destination_path
         .filter(|path| !path.trim().is_empty())
@@ -415,16 +403,12 @@ pub fn import_companion_profile(
     let imported = read_profile_json(&profile_json)?;
     let imported_preview = preview(&imported);
     let now = timestamp_ms();
-    let catalog = state
-        .provider
-        .read()
-        .map_err(|_| "Provider lock poisoned")?
-        .catalog
-        .clone();
+    let catalog = state.providers()?.clone();
     let current = build_profile(&state.database, &state.soul_path, &catalog, now)?;
     let backup = backup_path(&state.soul_path, now);
     write_profile(&backup, &current)?;
     apply_profile(&state.database, &state.soul_path, &imported, &current)?;
+    state.heartbeat.wake.notify();
     Ok(ProfileImportResult {
         backup_path: backup.to_string_lossy().into_owned(),
         preview: imported_preview,

@@ -1,3 +1,5 @@
+import { Flower, Icon } from "../settings/controls";
+import { subscriptions } from "../windows/subscriptions";
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -88,14 +90,14 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
   function hideBubble() {
     cancelProactiveTimer();
     updateBubble({ mode: "hidden" });
-    void invoke("hide_current_window");
+    if (!preview) void invoke("hide_current_window");
   }
 
   useEffect(() => {
     if (preview) return;
     void Promise.all([
       getProviderCatalog(),
-      getRecentWorkingMessages(12),
+      getRecentWorkingMessages(),
       getAppSettings(),
     ]).then(
       ([nextCatalog, messages, savedSettings]) => {
@@ -112,13 +114,8 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
         console.error("Failed to prepare chat bubble", caught);
       },
     );
-    const unlisteners: Array<() => void> = [];
-    let disposed = false;
-    const track = (promise: Promise<() => void>) =>
-      void promise.then((unlisten) =>
-        disposed ? unlisten() : unlisteners.push(unlisten),
-      );
-    track(
+    const { track, dispose } = subscriptions();
+    track(() =>
       listen<ConversationMessage>(BUBBLE_AGENT_MESSAGE, (event) => {
         if (event.payload.role === "assistant") {
           updateBubble({
@@ -128,19 +125,19 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
         }
       }),
     );
-    track(
+    track(() =>
       listen(BUBBLE_CONVERSATION_CLEARED, () => {
         updateBubble({ text: "", source: undefined });
       }),
     );
-    track(
+    track(() =>
       listen(BUBBLE_OPEN_INTERACTIVE, () => {
         cancelProactiveTimer();
         updateBubble({ mode: "interactive" });
         requestAnimationFrame(() => inputRef.current?.focus());
       }),
     );
-    track(
+    track(() =>
       registerReminderUi((payload) => {
         cancelProactiveTimer();
         updateBubble(speechBubbleState(payload));
@@ -160,12 +157,12 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
         }
       }),
     );
-    track(
+    track(() =>
       listen<BubblePlacement>(BUBBLE_PLACEMENT_CHANGED, (event) => {
         updateBubble({ placement: event.payload });
       }),
     );
-    track(
+    track(() =>
       listen<BubbleRequestResult>(BUBBLE_REQUEST_FINISHED, (event) => {
         setRequestPending(false);
         if (!event.payload.ok && event.payload.error) {
@@ -177,22 +174,22 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
         inputRef.current?.focus();
       }),
     );
-    track(
+    track(() =>
       listen<ProviderCatalog>(PROVIDER_CATALOG_CHANGED, (event) => {
         setCatalog(event.payload);
       }),
     );
-    track(
+    track(() =>
       listen<AppSettings>(SETTINGS_CHANGED, (event) => {
         setPetName(event.payload.petName);
       }),
     );
-    track(
+    track(() =>
       getCurrentWindow().onFocusChanged(({ payload }) => {
         if (!payload && bubbleRef.current.mode === "interactive") hideBubble();
       }),
     );
-    track(
+    track(() =>
       getCurrentWindow().onCloseRequested((event) => {
         event.preventDefault();
         hideBubble();
@@ -203,9 +200,8 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      disposed = true;
       cancelProactiveTimer();
-      unlisteners.forEach((unlisten) => unlisten());
+      dispose();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [preview]);
@@ -234,14 +230,13 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
     return () => window.cancelAnimationFrame(frame);
   }, [bubble.mode, bubble.source, preview, proactiveRenderSequence]);
 
-  const hasActiveModel = Boolean(
-    catalog.activeProviderId && catalog.activeModelId,
-  );
+  const hasActiveModel =
+    preview || Boolean(catalog.activeProviderId && catalog.activeModelId);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const text = input.trim();
-    if (!text || requestPending || !hasActiveModel) return;
+    if (preview || !text || requestPending || !hasActiveModel) return;
     setInput("");
     setRequestPending(true);
     try {
@@ -266,44 +261,75 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
         role="status"
         aria-live="polite"
       >
-        <span>{truncateSpeechText(bubble.text)}</span>
+        {bubble.source === "reminder" ? <Icon name="bell" /> : <Flower />}
+        <span>
+          {truncateSpeechText(
+            bubble.source === "reminder"
+              ? bubble.text.replace(/^⏰\s*/u, "")
+              : bubble.text,
+          )}
+        </span>
       </div>
     );
   }
 
-  const displayText =
-    bubble.text ||
-    (!hasActiveModel
-      ? `${petName} 还没有连接模型。右键 → Settings → Providers`
-      : "");
+  async function setupModel() {
+    if (preview) return;
+    await invoke("open_settings_window");
+    await emitTo("settings-window", "show-model-settings");
+  }
 
   return (
     <section
       className="chat-bubble"
       data-placement={bubble.placement}
-      aria-label={`${petName} compact chat`}
+      aria-label={petName + " 的对话"}
     >
-      {displayText && (
-        <p className="latest-reply" aria-live="polite">
-          {displayText}
-        </p>
-      )}
-      <form className="bubble-input" onSubmit={(event) => void submit(event)}>
-        <input
-          ref={inputRef}
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder={hasActiveModel ? "跟我说点什么…" : "请先配置模型"}
-          disabled={!hasActiveModel || requestPending}
-        />
+      <header>
+        <Flower />
+        <strong>{petName}</strong>
         <button
-          type="submit"
-          aria-label="Send"
-          disabled={!input.trim() || requestPending || !hasActiveModel}
+          type="button"
+          className="icon-button"
+          aria-label="关闭聊天"
+          onClick={hideBubble}
         >
-          ➤
+          <Icon name="close" size={16} />
         </button>
-      </form>
+      </header>
+      <p className="latest-reply" aria-live="polite" key={bubble.text}>
+        {requestPending ? (
+          <span className="thinking">正在想…</span>
+        ) : (
+          bubble.text ||
+          (hasActiveModel
+            ? "我在呢，聊点什么？"
+            : "先连接一个模型，我们就可以聊天了。")
+        )}
+      </p>
+      {hasActiveModel ? (
+        <form className="bubble-input" onSubmit={(event) => void submit(event)}>
+          <input
+            ref={inputRef}
+            aria-label="消息"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="跟我说点什么…"
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            aria-label="发送"
+            disabled={!input.trim() || requestPending}
+          >
+            <Icon name="send" size={17} />
+          </button>
+        </form>
+      ) : (
+        <button className="primary connect" onClick={() => void setupModel()}>
+          连接模型 <Icon name="right" size={14} />
+        </button>
+      )}
     </section>
   );
 }

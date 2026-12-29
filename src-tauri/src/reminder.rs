@@ -1,14 +1,16 @@
-use std::{sync::Mutex, thread, time::Duration};
+use crate::scheduler;
+use crate::timestamp_ms;
+use std::{sync::Mutex, thread};
 
 use tauri::{AppHandle, Manager, State};
 
 use crate::{database::Database, window};
 
-const SCHEDULER_POLL_MS: u64 = 250;
 const BUBBLE_BUSY_RETRY_MS: u64 = 1_000;
 const CLAIM_LEASE_MS: i64 = 30_000;
 
 pub struct ReminderState {
+    pub wake: scheduler::Wake,
     ui_registration: Mutex<Option<String>>,
 }
 
@@ -16,6 +18,7 @@ impl ReminderState {
     pub fn new() -> Self {
         Self {
             ui_registration: Mutex::new(None),
+            wake: scheduler::Wake::default(),
         }
     }
 
@@ -35,6 +38,7 @@ impl ReminderState {
             .map_err(|_| "Reminder UI readiness lock poisoned".to_string())?;
         if ready {
             *current = Some(registration_id);
+            self.wake.notify();
         } else if current.as_deref() == Some(registration_id.as_str()) {
             *current = None;
         }
@@ -49,13 +53,6 @@ pub fn set_reminder_ui_ready(
     ready: bool,
 ) -> Result<(), String> {
     state.set_ui_ready(registration_id, ready)
-}
-
-fn timestamp_ms() -> i64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as i64
 }
 
 fn reminder_duration_ms(title: &str) -> u64 {
@@ -135,6 +132,7 @@ fn dispatch_due_once(
 }
 
 pub fn start_scheduler(app: AppHandle) {
+    let changes = app.state::<ReminderState>().wake.subscribe();
     thread::spawn(move || {
         loop {
             let now = timestamp_ms();
@@ -148,13 +146,22 @@ pub fn start_scheduler(app: AppHandle) {
             };
             let delay = match outcome {
                 Ok(DispatchOutcome::Deferred) => BUBBLE_BUSY_RETRY_MS,
-                Ok(_) => SCHEDULER_POLL_MS,
+                Ok(DispatchOutcome::UiNotReady) => scheduler::wait_ms(now, None),
+                Ok(DispatchOutcome::Delivered) => 250,
+                Ok(DispatchOutcome::Idle) => match app
+                    .state::<crate::state::AppState>()
+                    .database
+                    .next_reminder_at(CLAIM_LEASE_MS)
+                {
+                    Ok(deadline) => scheduler::wait_ms(timestamp_ms(), deadline),
+                    Err(_) => BUBBLE_BUSY_RETRY_MS,
+                },
                 Err(error) => {
                     eprintln!("Reminder scheduler delivery failed: {error}");
                     BUBBLE_BUSY_RETRY_MS
                 }
             };
-            thread::sleep(Duration::from_millis(delay));
+            scheduler::wait(&changes, delay);
         }
     });
 }

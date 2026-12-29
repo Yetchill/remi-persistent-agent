@@ -1,113 +1,70 @@
-# Remi — Persistent Personal LLM Agent
+# Remi
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+English · [简体中文](README.zh-CN.md)
 
-Remi is a macOS-first persistent personal LLM agent embodied as a desktop companion. It is built with Tauri 2, React, TypeScript, Rust, and SQLite.
+Remi is a macOS desktop companion. Click to chat, drag to reposition, or ask her to remember a preference, write a note or set a reminder. Personality and memory stay with Remi when you change models or character packs.
 
-Agent Heartbeat is owned by the Tauri application lifecycle with bounded jitter, persistent cooldown reconstruction, in-flight protection, accelerated development mode, and end-to-end diagnostics. A bounded Skill loop provides local time, evolving memory, persistent notes, reminders, todos, and runtime diagnostics through an explicit permission model.
+![Remi's eleven animation loops](docs/screenshots/remi-actions.gif)
 
-## Screenshots
+## Get started
 
-| Desktop companion                                                                        | Settings interface                                                       |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| ![Remi desktop companion and speech bubble](docs/screenshots/remi-desktop-companion.png) | ![Remi settings interface](docs/screenshots/remi-settings-interface.jpg) |
+Right-click Remi, open **设置… → 模型连接**, then choose OpenAI, DeepSeek, Qwen, Kimi, Codex or a custom OpenAI-compatible endpoint. If a provider is already configured, use **添加服务商** to add another.
 
-## Current capabilities
+1. Enter a key. Remi automatically requests the [model directory](https://developers.openai.com/api/reference/resources/models/methods/list/) for HTTPS and loopback endpoints. Click **获取模型** for keyless endpoints or remote HTTP. Use a trusted connection.
+2. Search and check one or more models. Click **添加到可用列表** to save the connection and add your selection. Use **添加自定义** to enter an ID directly, including if discovery is unavailable.
+3. Choose **设为默认** next to the model you want. Refreshing the directory leaves saved models and the default unchanged. A returned ID does not guarantee chat compatibility or inference access.
 
-- A transparent, always-on-top macOS desktop character with local movement and switchable Pet Packs.
-- A unified Agent Runtime for user chat and autonomous heartbeat decisions.
-- Reply and proactive speech bubbles that follow the character, avoid covering it, remain inside the current display, and stay visible according to message length.
-- Configurable OpenAI-compatible providers, endpoints, and models.
-- Persistent identity and state through an editable `SOUL.md`, Pet State, and context builder.
-- Working, Semantic, Episodic, and Relationship Memory that survives restarts.
-- Controls for inspecting, correcting, pinning, archiving, restoring, and deleting memories.
-- Proactive behavior governed by local preferences, quiet hours, cooldowns, and hourly limits.
-- Companion Profile export and import without Provider credentials or API keys.
-- Trace recording for events, actions, memory operations, and LLM activity.
+[Provider picker](docs/screenshots/remi-providers.png) · [Model selection with sample data](docs/screenshots/remi-model-picker.png)
 
-## Configure an LLM provider
+### Codex with ChatGPT
 
-### In the application
+Install the [Codex CLI](https://developers.openai.com/codex/cli/) and select **Codex**. Remi checks for an existing ChatGPT sign-in. If needed, choose **使用 ChatGPT 登录** and authorize in your browser. The [Codex App Server](https://developers.openai.com/codex/app-server/) manages OAuth, lists models and handles ephemeral turns. The CLI keeps its credentials. Removing this connection leaves the CLI signed in. Using Codex as the default routes both chat and proactive turns through that account.
 
-1. Start Remi and right-click the desktop character.
-2. Open **Settings → Providers**.
-3. Add an OpenAI-compatible base URL, API key, and one or more model IDs.
-4. Enable the Provider and choose **Set Active** for the model you want to use.
+### Desktop interaction
 
-API keys are stored in Remi's application-data credential file with owner-only filesystem permissions, so they survive application restarts and application replacement. They are never written to SQLite and are excluded from Companion Profile exports.
+Click Remi to open the input bubble. Try “hello”, “study with me” or “good night”. Click her again to wake her. You can type while she speaks. Esc closes the bubble.
 
-### With environment variables
+![A chat bubble](docs/screenshots/remi-chat.png)
 
-Use `.env.example` as a reference and export these values in the shell that starts Tauri:
+| Settings page          | Controls                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| 桌面形象 · Appearance  | Preview all eleven animations, edit name, size and opacity, import and switch PNG character packs |
+| 互动偏好 · Interaction | Proactive chat, quiet hours, Do Not Disturb, wandering and the SOUL.md persona editor             |
+| 记忆管理 · Memory      | Search, filter, edit, pin, archive, restore, merge and delete memories, inspect provenance        |
+| 模型连接 · Models      | Manage providers, keys and models and choose the active backend                                   |
+| 高级设置 · Advanced    | Tool list, profile transfer, proactive limits, diagnostics and request logs                       |
+
+![Appearance settings](docs/screenshots/remi-settings.png)
+
+Fresh profiles stay in place by default. Upgrades preserve the user's previous movement setting. The context menu toggles automatic wandering. Under 互动偏好, choose the interval between walks and the pace independently. Each step takes 1.35 seconds on slow, 1 second on normal and 0.8 seconds on brisk. The desktop window advances once per footfall. [Watch the walking preview](docs/screenshots/remi-walk.gif). Local animation needs no model call. Reduced motion displays a still exposure for each pose.
+
+## Tools, proactive chat and privacy
+
+- Chat can use 25 local tools for time, memory, notes, reminders, todos, agenda, companion status and diagnostics. Autonomous turns have access to 12 read-only tools.
+- The default scheduler checks about every ten minutes. A check may call the configured model. Remi can stay silent. The default speech cooldown is 30 minutes with at most two proactive messages per hour.
+- One-shot reminders run locally once scheduled. If the app is closed they can be delivered after restart. A busy bubble defers delivery. Quiet hours and Do Not Disturb apply to proactive chat.
+- The selected model receives the persona, relevant memories and up to twelve recent messages. Using a remote provider sends that context to the provider.
+- App data stays under the existing `dev.remi.personal-agent` identifier. SQLite stores conversations, memory, notes, tasks, settings and traces. API keys live in a separate owner-only plaintext file. Profile export includes identity, persona, long-term memories, relationships and preferences. Keys, recent messages, tasks and logs stay local. Import creates a backup first.
+- Clear conversation retains long-term memory and logs. Advanced shows the latest 50 request summaries and can clear the entire model request log independently. New request and response bodies are off by default. Enabling them lasts until the app exits. Previously captured bodies remain on disk until cleared.
+
+## Develop and build
+
+Start with [AgentRuntime.runTurn](src/agent/runtime.ts), the [Agent guide in Chinese](src/agent/README.md) and the [module map](ARCHITECTURE.md). Edit personality in **互动偏好 → 性格与说话方式**. The [built-in prompt files](src/agent/prompts/) define the shared action format and separate rules for chat and proactive turns.
+
+Use macOS with Node.js, stable Rust and the Apple Command Line Tools.
 
 ```bash
-export REMI_LLM_BASE_URL="https://api.openai.com/v1"
-export REMI_LLM_MODEL="your-model-id"
-export REMI_LLM_API_KEY="your-api-key"
+npm ci
 npm run tauri -- dev
 ```
 
-The endpoint must expose an OpenAI-compatible `/chat/completions` API.
-
-## Run locally
-
-Requirements:
-
-- macOS
-- Node.js 20 or newer
-- Rust stable
-- Apple Command Line Tools (`xcode-select --install`)
+When no provider is configured, `REMI_LLM_BASE_URL` and `REMI_LLM_MODEL` seed the initial provider. Configure any API key in Settings.
 
 ```bash
-git clone https://github.com/Yetchill/remi-persistent-agent.git
-cd remi-persistent-agent
-npm install
-npm run tauri -- dev
-```
-
-## Build and deploy on macOS
-
-Run the checks and create the application bundle:
-
-```bash
-npm install
 npm run typecheck
 npm test
-npm run tauri -- build
+cargo test --manifest-path src-tauri/Cargo.toml
+npm run tauri -- build --bundles app
 ```
 
-The bundle is generated at:
-
-```text
-src-tauri/target/release/bundle/macos/Remi.app
-```
-
-For a local installation, copy `Remi.app` into `/Applications`.
-
-For distribution outside the Mac App Store, install a **Developer ID Application** certificate in Keychain, then find and export its signing identity:
-
-```bash
-security find-identity -v -p codesigning
-export APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAM_ID)"
-```
-
-Notarization can use an App Store Connect API key:
-
-```bash
-export APPLE_API_ISSUER="your-issuer-id"
-export APPLE_API_KEY="your-key-id"
-export APPLE_API_KEY_PATH="/absolute/path/to/AuthKey_KEYID.p8"
-npm run tauri -- build
-```
-
-Alternatively, Tauri supports `APPLE_ID`, an app-specific `APPLE_PASSWORD`, and `APPLE_TEAM_ID`. Never commit certificates, private keys, signing passwords, API keys, or `.env.local`. See the official [Tauri macOS signing and notarization guide](https://v2.tauri.app/distribute/sign/macos/).
-
-Application data is stored in the macOS app-data directory for `dev.remi.personal-agent`. It includes `SOUL.md`, SQLite memory and traces, Pet State, imported Pet Packs, and local profile backups.
-
-## Future directions
-
-- Study revision, supersession, consolidation, and forgetting in long-term memory.
-- Improve heartbeat policies and adaptation to individual preferences.
-- Add richer character appearances, animation systems, and cross-platform support.
-- Explore voice interaction, external tools, and stronger privacy controls.
-- Complete a signed and notarized macOS release workflow.
+Copy `src-tauri/target/release/bundle/macos/Remi.app` to Applications for local use. A local build does not include Developer ID distribution or notarization by default. See the [architecture](ARCHITECTURE.md), [animation guide](docs/character-animation-spec.md) and [changelog](CHANGELOG.md).

@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  framesForVisualState,
-  usePetAnimationFrame,
-  type PetVisualState,
-} from "./animation";
-import type { MotionDirection } from "./motion";
-import type { ResolvedPetPack } from "./packs";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PACK_FRAME_MS, type PetVisualState } from "./animation";
+import { stripAnimation, stripFor } from "./assets";
+import { supportOffset, walkStepMs, type WalkPlayback } from "./motion";
+import type { MovementSpeed } from "../settings/settings";
+import { frameFilesForState, type ResolvedPetPack } from "./packs";
 
 type PetArtworkProps = {
   name: string;
@@ -13,86 +11,70 @@ type PetArtworkProps = {
   visualState?: PetVisualState;
   className?: string;
   pack?: ResolvedPetPack;
-  movementDirection?: MotionDirection;
+  walk?: WalkPlayback;
+  previewSpeed?: MovementSpeed;
 };
-
-export type FrameDecoder = (source: string) => Promise<boolean>;
 
 async function decodeFrame(source: string) {
   const image = new Image();
   image.src = source;
-  try {
-    await image.decode();
-    return true;
-  } catch {
-    return false;
-  }
+  return image.decode().then(
+    () => true,
+    () => false,
+  );
 }
 
-/** Keeps only tiny state-family metadata; decoded Image objects are never retained. */
+// Cache only readiness. The WebView can evict the decoded images itself.
 export class StateFramePreloader {
-  private readonly readyFamilies = new Map<string, true>();
-  private readonly inFlight = new Map<string, Promise<boolean>>();
+  private ready = new Set<string>();
+  private inflight = new Map<string, Promise<boolean>>();
 
   constructor(
-    private readonly maxReadyFamilies = 2,
-    private readonly decoder: FrameDecoder = decodeFrame,
+    private capacity = 2,
+    private decoder = decodeFrame,
   ) {}
 
-  preload(familyKey: string, sources: readonly string[]) {
-    if (this.readyFamilies.has(familyKey)) {
-      this.touch(familyKey);
+  preload(key: string, sources: readonly string[]) {
+    if (this.ready.delete(key)) {
+      this.ready.add(key);
       return Promise.resolve(true);
     }
-    const existing = this.inFlight.get(familyKey);
-    if (existing) return existing;
-    const uniqueSources = [...new Set(sources.filter(Boolean))];
-    const pending = Promise.all(
-      uniqueSources.map((source) => this.decoder(source)),
-    )
+    const pending = this.inflight.get(key);
+    if (pending) return pending;
+    const task = Promise.all([...new Set(sources)].map(this.decoder))
       .then((results) => {
-        const ready = uniqueSources.length > 0 && results.every(Boolean);
-        if (ready) {
-          this.readyFamilies.set(familyKey, true);
-          this.trim();
-        }
-        return ready;
+        if (!results.length || !results.every(Boolean)) return false;
+        this.ready.add(key);
+        if (this.ready.size > this.capacity)
+          this.ready.delete(this.ready.values().next().value!);
+        return true;
       })
-      .finally(() => this.inFlight.delete(familyKey));
-    this.inFlight.set(familyKey, pending);
-    return pending;
+      .finally(() => this.inflight.delete(key));
+    this.inflight.set(key, task);
+    return task;
   }
 
-  has(familyKey: string) {
-    return this.readyFamilies.has(familyKey);
+  has(key: string) {
+    return this.ready.has(key);
   }
-
   readyFamilyKeys() {
-    return [...this.readyFamilies.keys()];
-  }
-
-  private touch(familyKey: string) {
-    this.readyFamilies.delete(familyKey);
-    this.readyFamilies.set(familyKey, true);
-  }
-
-  private trim() {
-    while (this.readyFamilies.size > Math.max(1, this.maxReadyFamilies)) {
-      const oldest = this.readyFamilies.keys().next().value;
-      if (oldest === undefined) return;
-      this.readyFamilies.delete(oldest);
-    }
+    return [...this.ready];
   }
 }
 
-const STATE_FRAME_PRELOADER = new StateFramePreloader();
-
-export function preloadAnimationFrames(
-  sources: readonly string[],
-  familyKey = sources.join("|"),
-) {
-  return STATE_FRAME_PRELOADER.preload(familyKey, sources);
+const cache = new StateFramePreloader();
+function clipFor(state: PetVisualState, pack?: ResolvedPetPack) {
+  if (pack?.source === "imported") {
+    return {
+      state,
+      frames: frameFilesForState(pack, state),
+      animation: undefined,
+    };
+  }
+  const { source, timeline } = stripFor(state);
+  return { state, frames: [source], animation: stripAnimation(timeline) };
 }
+const idle = clipFor("idle");
 
 export function PetArtwork({
   name,
@@ -100,61 +82,100 @@ export function PetArtwork({
   visualState = "idle",
   className,
   pack,
-  movementDirection = "none",
+  walk,
+  previewSpeed,
 }: PetArtworkProps) {
-  const [packFailed, setPackFailed] = useState(false);
-  const effectiveState = packFailed ? "idle" : visualState;
-  const effectivePack = packFailed ? undefined : pack;
-  const frame = usePetAnimationFrame(effectiveState, effectivePack);
-  const targetFrames = framesForVisualState(effectiveState, effectivePack);
-  const familyKey = useMemo(
-    () =>
-      `${effectivePack?.id ?? "builtin"}:${effectiveState}:${targetFrames.join("|")}`,
-    [effectivePack, effectiveState, targetFrames],
-  );
-  const [readyFamilyKey, setReadyFamilyKey] = useState<string>();
-  const [displayedFrame, setDisplayedFrame] = useState(frame);
-  const lastValidFrameRef = useRef(frame);
-
-  useEffect(() => setPackFailed(false), [pack]);
+  const ref = useRef<HTMLImageElement>(null);
+  const target = useMemo(() => clipFor(visualState, pack), [visualState, pack]);
+  const [clip, setClip] = useState(idle);
 
   useEffect(() => {
-    let disposed = false;
-    void preloadAnimationFrames(targetFrames, familyKey).then((loaded) => {
-      if (disposed) return;
-      if (!loaded && effectivePack) {
-        setPackFailed(true);
-        return;
-      }
-      if (loaded) setReadyFamilyKey(familyKey);
+    let current = true;
+    void cache.preload(target.frames.join("|"), target.frames).then((ok) => {
+      if (current) setClip(ok ? target : idle);
     });
     return () => {
-      disposed = true;
+      current = false;
     };
-  }, [effectivePack, familyKey, targetFrames]);
+  }, [target]);
 
-  useEffect(() => {
-    if (readyFamilyKey === familyKey && frame) setDisplayedFrame(frame);
-  }, [familyKey, frame, readyFamilyKey]);
+  useLayoutEffect(() => {
+    // Hold the last walking pose while the next action decodes. Do not start
+    // a fresh preview loop or reverse a left-facing step during that handoff.
+    if (clip.state === "walk" && visualState !== "walk") return;
+    const image = ref.current!;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let playback: Animation | undefined;
+    let timer: number | undefined;
+    const cycleMs = 2 * walkStepMs(previewSpeed);
+    const stop = () => {
+      playback?.cancel();
+      window.clearInterval(timer);
+    };
+    const play = () => {
+      stop();
+      image.style.objectPosition = "";
+      image.style.left = "";
+      image.dataset.direction =
+        clip.state === "walk" && walk ? walk.direction : "none";
+      if (image.getAttribute("src") !== clip.frames[0])
+        image.src = clip.frames[0];
+      if (reduced.matches || document.hidden) return;
+      // Desktop walking is driven only by the footprint sequence. A CSS
+      // animation or interval here would let the legs drift out of phase.
+      if (clip.state === "walk" && walk) {
+        if (clip.animation) {
+          image.style.objectPosition = (walk.frame * 100) / 7 + "% 50%";
+          image.style.left = supportOffset(walk) * 100 + "%";
+        } else {
+          image.src =
+            clip.frames[Math.floor((walk.frame * clip.frames.length) / 8)];
+        }
+        return;
+      }
+      const start = performance.now();
+      if (clip.animation) {
+        const { keyframes, duration } = clip.animation;
+        playback = image.animate(keyframes, {
+          duration: clip.state === "walk" ? cycleMs : duration,
+          iterations: Infinity,
+        });
+      } else if (clip.frames.length > 1) {
+        const ms =
+          clip.state === "walk"
+            ? cycleMs / clip.frames.length
+            : PACK_FRAME_MS[clip.state];
+        const paint = () => {
+          image.src =
+            clip.frames[
+              Math.floor((performance.now() - start) / ms) % clip.frames.length
+            ];
+        };
+        paint();
+        timer = window.setInterval(paint, ms);
+      }
+    };
+    play();
+    reduced.addEventListener("change", play);
+    document.addEventListener("visibilitychange", play);
+    return () => {
+      stop();
+      reduced.removeEventListener("change", play);
+      document.removeEventListener("visibilitychange", play);
+    };
+  }, [clip, previewSpeed, walk, visualState]);
 
   return (
     <img
-      src={displayedFrame || frame}
-      className={className}
-      data-direction={movementDirection}
+      ref={ref}
+      src={clip.frames[0]}
+      className={["pet-art", className].filter(Boolean).join(" ")}
+      data-strip={Boolean(clip.animation)}
+      data-pose={clip.state}
       draggable={false}
-      alt={`${name} desktop pet`}
+      alt={name}
       style={{ opacity }}
-      onLoad={() => {
-        lastValidFrameRef.current = displayedFrame || frame;
-      }}
-      onError={() => {
-        if (pack) {
-          setPackFailed(true);
-        } else if (lastValidFrameRef.current) {
-          setDisplayedFrame(lastValidFrameRef.current);
-        }
-      }}
+      onError={() => setClip(idle)}
     />
   );
 }

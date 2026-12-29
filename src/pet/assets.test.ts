@@ -1,90 +1,61 @@
+import { walkStepMs } from "./motion";
 import { describe, expect, it } from "vitest";
 import {
-  createRuntimeAssetCatalog,
-  runtimeDensityForDpr,
-  type RuntimeAssetManifest,
+  stripAnimation,
+  stripFor,
+  builtinPack,
+  type PetVisualState,
 } from "./assets";
+import { POSE_LABELS } from "./animation";
 
-const variant = (path: string) => ({
-  path,
-  sha256: "hash",
-  width: 1,
-  height: 1,
-  compressedBytes: 1,
-  estimatedDecodedBytes: 4,
-});
-
-const manifest: RuntimeAssetManifest = {
-  schemaVersion: 1,
-  pack: {
-    id: "test",
-    name: "Test",
-    displayName: "Test",
-    version: "1",
-    defaultState: "idle",
-  },
-  stateMapping: {
-    states: {
-      idle: ["masters/idle.png"],
-      talk: ["masters/missing.png"],
-    },
-    suggestedLoops: { talk: ["masters/missing.png"] },
-  },
-  frames: {
-    "masters/idle.png": {
-      canonicalMasterPath: "masters/idle.png",
-      sourcePath: "masters/idle.png",
-      sourceMode: "manifest_master",
-      masterSha256: "master",
-      variants: {
-        "1x": variant("runtime/1x/idle.webp"),
-        "2x": variant("runtime/2x/idle.webp"),
-      },
-    },
-    "masters/missing.png": {
-      canonicalMasterPath: "masters/missing.png",
-      sourcePath: "masters/missing.png",
-      sourceMode: "manifest_master",
-      masterSha256: "missing",
-      variants: {
-        "1x": variant("runtime/1x/missing.webp"),
-        "2x": variant("runtime/2x/missing.webp"),
-      },
-    },
-  },
-};
-
-describe("built-in runtime asset loader", () => {
-  it("selects 1x for standard displays and 2x for Retina", () => {
-    expect(runtimeDensityForDpr(1)).toBe("1x");
-    expect(runtimeDensityForDpr(1.49)).toBe("1x");
-    expect(runtimeDensityForDpr(1.5)).toBe("2x");
-    expect(runtimeDensityForDpr(2)).toBe("2x");
-
-    const one = createRuntimeAssetCatalog(
-      manifest,
-      { "runtime/1x/idle.webp": "idle@1x" },
-      1,
-    );
-    const two = createRuntimeAssetCatalog(
-      manifest,
-      { "runtime/2x/idle.webp": "idle@2x" },
-      2,
-    );
-    expect(one.character.states.idle).toEqual(["idle@1x"]);
-    expect(two.character.states.idle).toEqual(["idle@2x"]);
+describe("Remi action strips", () => {
+  it("has one playable high-density strip for every selectable action", () => {
+    const states = Object.keys(POSE_LABELS) as PetVisualState[];
+    expect(states).toHaveLength(11);
+    expect(Object.keys(builtinPack.states).sort()).toEqual([...states].sort());
+    let count = 0;
+    for (const state of states) {
+      const { source, timeline } = stripFor(state);
+      expect(source).toContain("/" + state + ".webp");
+      const frames = new Set(timeline.map(([index]) => index));
+      expect(Math.max(...frames)).toBe(frames.size - 1);
+      expect(timeline.every(([, ms]) => ms > 0)).toBe(true);
+      count += frames.size;
+    }
+    expect(count).toBe(65);
   });
-
-  it("falls back to idle for missing runtime files and missing states", () => {
-    const catalog = createRuntimeAssetCatalog(
-      manifest,
-      { "runtime/2x/idle.webp": "idle@2x" },
-      2,
-    );
-    expect(catalog.character.states.talk).toEqual(["idle@2x"]);
-    expect(catalog.character.states.walk).toEqual(["idle@2x"]);
-    expect(catalog.character.states.sleep).toEqual(["idle@2x"]);
-    expect(catalog.character.loops.talk).toEqual(["idle@2x"]);
-    expect(catalog.assetByFilename["masters/missing.png"]).toBe("idle@2x");
+  it("uses the resting pose if an unknown action reaches the renderer", () => {
+    expect(stripFor("absent" as PetVisualState)).toEqual(stripFor("idle"));
+  });
+  it("holds each pose without interpolating or sliding into the next one", () => {
+    const { duration, keyframes } = stripAnimation([
+      [0, 500],
+      [1, 125],
+      [2, 125],
+      [1, 250],
+    ]);
+    expect(duration).toBe(1000);
+    expect(keyframes.map((k) => k.offset)).toEqual([0, 0.5, 0.625, 0.75, 1]);
+    expect(keyframes.map((k) => k.objectPosition)).toEqual([
+      "0% 50%",
+      "50% 50%",
+      "100% 50%",
+      "50% 50%",
+      "50% 50%",
+    ]);
+    expect(keyframes.every((k) => k.easing === "step-end")).toBe(true);
+  });
+  it("lands on alternate feet at whole step boundaries", () => {
+    const { duration, keyframes } = stripAnimation(stripFor("walk").timeline);
+    expect(duration).toBe(2 * walkStepMs());
+    expect(keyframes[4].offset).toBe(0.5);
+    expect(keyframes.map((k) => k.offset)).toEqual([
+      0, 0.15, 0.24, 0.35, 0.5, 0.65, 0.74, 0.85, 1,
+    ]);
+  });
+  it("makes the blink much shorter than the neutral expression", () => {
+    const { timeline } = stripFor("idle");
+    expect(timeline.find(([i]) => i === 3)![1]).toBeLessThan(170);
+    expect(timeline[0][1]).toBeGreaterThan(1000);
   });
 });

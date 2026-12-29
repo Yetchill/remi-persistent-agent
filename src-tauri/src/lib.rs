@@ -1,4 +1,3 @@
-mod credential;
 pub mod database;
 mod heartbeat;
 mod items;
@@ -9,6 +8,7 @@ mod platform;
 mod profile;
 mod provider;
 mod reminder;
+mod scheduler;
 mod settings;
 mod soul;
 mod state;
@@ -16,6 +16,7 @@ mod trace;
 mod window;
 mod working_memory;
 
+use provider::{codex, credential, model_list};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -30,6 +31,7 @@ pub fn run() {
             let credentials =
                 credential::CredentialStore::persistent(app_data_dir.join("credentials"))?;
             app.manage(reminder::ReminderState::new());
+            app.manage(codex::Login::default());
             app.manage(state::AppState::new(database, soul_path, credentials));
             heartbeat::start_scheduler(app.handle().clone());
             reminder::start_scheduler(app.handle().clone());
@@ -49,7 +51,6 @@ pub fn run() {
             window::quit_app,
             pet_state::get_pet_state,
             pet_state::update_pet_state,
-            pet_state::persist_pet_position,
             pet_pack::list_pet_packs,
             pet_pack::import_pet_pack,
             pet_pack::read_pet_pack_frame,
@@ -71,6 +72,9 @@ pub fn run() {
             items::delete_task_item,
             soul::get_soul,
             soul::update_soul,
+            model_list::list_provider_models,
+            codex::codex_models,
+            codex::cancel_codex_login,
             provider::get_provider_catalog,
             provider::save_provider,
             provider::set_provider_credential,
@@ -78,12 +82,16 @@ pub fn run() {
             provider::remove_provider_credential,
             provider::delete_provider,
             provider::set_active_model,
-            provider::complete_llm,
+            provider::completion::complete_llm,
             profile::export_companion_profile,
             profile::preview_companion_profile,
             profile::import_companion_profile,
             trace::trace_event,
             trace::trace_action,
+            trace::request_log,
+            trace::request_detail,
+            trace::set_log_bodies,
+            trace::clear_request_log,
             memory::write_memory,
             memory::retrieve_memories,
             memory::get_relationship_summary,
@@ -101,4 +109,11 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("failed to run Remi");
+}
+
+fn timestamp_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
 }

@@ -1,136 +1,72 @@
-# Remi Architecture
+# Remi architecture
 
-This document is a short map of the current implementation for contributors.
+## Start with the Agent
 
-## Start Here
+[中文代码导读](src/agent/README.md) follows a question from the chat bubble to long-term memory and back.
 
-1. `src/agent/runtime.ts` — the only application Agent pipeline.
-2. `src/agent/context.ts` and `src/agent/actions.ts` — context contract and validated high-level actions.
-3. `src-tauri/src/memory.rs` — selective long-term memory lifecycle and retrieval.
-4. `src-tauri/src/database.rs` — SQLite schema and persistence operations.
-5. `src-tauri/src/heartbeat.rs` — application-lifetime Agent Heartbeat scheduler and diagnostics.
-6. `src/skills/` — capability registry, permissions, built-in Skills, and observations.
-7. `src/windows/PetWindow.tsx` — desktop-body composition, Runtime instance, and native event bridge.
+| Entry                                                                                     | Responsibility                                                                                                                        |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [runtime.ts](src/agent/runtime.ts)                                                        | `handleUserMessage` and `recordAgentHeartbeat` queue work. `runTurn` coordinates one turn.                                            |
+| [desktop.ts](src/agent/desktop.ts)                                                        | Bind the runtime to native commands, skills and window callbacks.                                                                     |
+| [context.ts](src/agent/context.ts) and [prompts/](src/agent/prompts/)                     | Combine the editable persona, recent messages and retrieved facts with the action contract and either chat or heartbeat instructions. |
+| [modelLoop.ts](src/agent/modelLoop.ts)                                                    | Request model steps, pass tool observations back and return validated final actions.                                                  |
+| [actions.ts](src/agent/actions.ts) and [protocol.ts](src/agent/protocol.ts)               | Validate the full action envelope and recognize provider-specific markup.                                                             |
+| [execute.ts](src/agent/execute.ts)                                                        | Apply speech, memory and state changes. Tool calls are excluded from its input type.                                                  |
+| [events.ts](src/agent/events.ts)                                                          | Identify turns and correlate traces.                                                                                                  |
+| [heartbeat.ts](src/agent/heartbeat.ts) and [heartbeatTurn.ts](src/agent/heartbeatTurn.ts) | Compute the proactive policy and enforce it at request and delivery time.                                                             |
 
-## System Overview
+See [tests/](src/agent/tests/) for executable examples with scripted providers. The [skill registry](src/skills/registry.ts) owns permission checks. The [built-ins](src/skills/builtins.ts) own argument validation and each tool's implementation.
 
-```text
-Pet / Chat / Timers
-        │ typed Event
-        ▼
-AgentRuntime
-  Event → Policy → Context → Provider → Parser → Validator → Executor
-                              ▲                         │
-                              └──── Skill Observation ─┤
-                    │                                │
-                    │                                ├─ high-level action trace
-                    │                                ├─ Pet State
-                    │                                └─ memory candidate
-                    ▼
-        SOUL + State + Working Memory + active Long-term Memory
-                                     │
-                                     ▼
-                      SQLite lifecycle + relation + operation trace
-```
+## Window boundaries
 
-The Provider is a replaceable reasoning backend. It does not own Remi's identity, state, memory, window, coordinates, or animation. All chat enters `AgentRuntime`; there is no parallel chat API.
+`src/App.tsx` loads one React entry point per Tauri WebView. Rust owns window placement, storage, HTTP and background scheduling. The main process uses a single SQLite connection protected by a mutex. It keeps the existing app identifier and initializes older databases in place.
 
-## Agent Flow
+| Entry                        | Responsibility                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| `windows/PetWindow.tsx`      | Owns the agent, bridges chat and scheduler events, restores placement and handles the context menu |
+| `chat/ChatPanel.tsx`         | Interactive input, latest reply, timed speech and reminder delivery                                |
+| `windows/SettingsWindow.tsx` | Loads settings, serializes edits and publishes committed changes                                   |
+| `settings/SettingsPanel.tsx` | Five pages with direct controls for appearance and interaction                                     |
+| `settings/Advanced.tsx`      | Expandable tool catalog, profiles, scheduler controls, diagnostics and request history             |
 
-The source-of-truth pipeline is `AgentRuntime.handleEvent`:
+`windows/subscriptions.ts` defers native listener registration past a discarded React mount and disposes registrations that finish after unmount. The chat WebView registers its listener before telling Rust that reminders can be delivered.
 
-1. Persist a typed event.
-2. Apply local event policy. `BODY_HEARTBEAT` never calls an LLM.
-3. Build context from SOUL/version, selected Provider/Model, current Pet State and goal, current event, recent conversation, active relevant memories, relationship summary, available actions, and policy versions.
-4. Call the selected OpenAI-compatible Provider only when policy requires it.
-5. Parse and validate the JSON action envelope against the action whitelist.
-6. Execute high-level actions locally and trace success/failure.
-7. Persist resulting Pet State, Working Memory, or lifecycle-validated long-term memory.
+The desktop window and settings preview share `pet/PetArtwork.tsx`. `pet/playback.ts` schedules scene transitions and gestures. The Web Animations API plays stationary actions and settings previews. During desktop walks, `pet/motion.ts` schedules the poses and `pet/useWander.ts` commits one native position per footfall. The local drag handler takes ownership of position before canceling an active walk. See the [animation guide](docs/character-animation-spec.md).
 
-The LLM may choose `speak`, `remember`, `wander`, `sleep`, `wake`, state/goal changes, or `noop`. Window coordinates and movement interpolation always remain in the local Motion Engine.
+## Chat and tools
 
-Reliable capabilities use the bounded Agent loop (`MAX_AGENT_STEPS = 5`): Provider → validated `skill_call` → Registry → Observation → Provider → final action. Identical consecutive calls are blocked and every call records permission, caller, step, duration, result, or error. Heartbeat can discover and execute only `SAFE_READ` Skills; user turns may also use `LOCAL_WRITE` Skills. The initial registry includes local time, memory search/inspection/save/correction, persistent notes, reminders, todos, and runtime diagnostics.
+`agent/desktop.ts` binds the Tauri clients to `AgentRuntime`. Local clicks, drag events and normal animation do not call the model. User messages and proactive checks share a serialized queue. The queue also covers recording a user message, so a second turn cannot change the first turn's input before it runs.
 
-## Memory Lifecycle
+1. Apply local policy. For proactive turns, check quiet hours, recent interaction, sleep, in-flight activity, bubble visibility, cooldown and hourly limits.
+2. Build one base context per turn from SOUL, model metadata, mood, activity, goal, up to 12 messages, relevant active memories and the relationship summary. User input stays in a user message. Coordinates and opacity are omitted from the normal state block.
+3. Describe enabled tools as short signatures. A user turn has 25 built-ins. A proactive turn sees only the 12 read-only tools. The registry checks permissions again at execution time.
+4. Parse and validate the entire model response before executing any action. The agent can request local tools, speak, remember, change a high-level state or do nothing. The model never supplies desktop coordinates.
+5. Feed tool observations back to the model. Repeated consecutive calls with identical inputs are blocked. The loop stops after five steps. A proactive turn can finish with one safe action and cannot write memory.
 
-Working Memory is the bounded recent conversation stored in `messages`. Durable candidates follow one path in `src-tauri/src/memory.rs`:
+A complete XML `skill_call` with flat parameters enters the same validation path as a JSON tool action. Plain text can only become speech. A user turn can request one format correction within its five-step budget. Disallowed actions fail validation. Old assistant messages containing internal tool markup are filtered when loading history, without running or deleting them.
 
-```text
-Candidate
-  → worth remembering?
-  → Semantic / Episodic / Relationship
-  → temporal validity + provenance
-  → find active related memory / logical slot
-  → ADD | UPDATE | MERGE | SUPERSEDE | IGNORE
-  → persist memory, relation, and operation trace
-```
+The native bridge sizes and positions a bubble before showing it and emitting its content. Timed speech passes clicks through to the desktop. Clicking the pet reopens the interactive view. Receiving a reply unlocks the input independently of the speaking animation.
 
-Memory status is `active`, `outdated`, `archived`, or `merged`. Relations are `supports`, `contradicts`, `supersedes`, `derived_from`, and `merged_into`. Retrieval expires time-bound memories and searches active memories only. User queries must clear a lexical relevance floor; English uses normalized word tokens while CJK text uses local character bigrams. Agent Heartbeat uses a separate ambient ranking over recency, importance, confidence, and source reliability. The current policy is deterministic `evolving-memory-v1`; no vector database is required.
+## Persistent state
 
-Provenance is explicit: `user_explicit`, `user_correction`, `agent_inferred`, `conversation`, `heartbeat`, `reflection`, or `system`. Heartbeat observations never masquerade as user statements. Automatic supersession is limited to explicit fact/preference slots, and lower-reliability inferred or heartbeat candidates cannot replace user-established facts. The Memory Inspector uses the Rust memory API—not SQL from React—to search and inspect provenance/relations, then edit, archive, restore, delete, or pin. Pin boosts importance once but never bypasses relevance retrieval. Consolidation currently performs conservative exact-duplicate merging only.
+- The [memory module](src-tauri/src/memory/) separates classification (`policy.rs`), lifecycle decisions (`write.rs`), ranking (`retrieve.rs`) and manual management (`inspect.rs`). A candidate can add, update, merge, supersede or leave existing records unchanged. Retrieval filters expired and inactive records. Explicit facts take precedence over lower-confidence inferences. Memory details supply provenance and relations on demand.
+- The [database module](src-tauri/src/database/) shares one connection. `schema.sql` describes a new installation. `schema.rs` handles upgrades. Queries live in `history.rs`, `memory.rs`, `items.rs`, `profile.rs` and `providers.rs`. A read-modify-write state patch holds one lock. The two legacy energy and boredom columns are left intact for compatibility and excluded from runtime state.
+- `soul.rs` seeds the editable app-data SOUL.md only if absent. `profile.rs` exports portable data, previews imports, backs up the local profile and replaces portable state. Provider credentials, local conversation, task lists and traces are separate.
+- The [provider catalog](src-tauri/src/provider/mod.rs) supplies the active model to [completion.rs](src-tauri/src/provider/completion.rs), which selects an OpenAI-compatible endpoint or the local Codex client. `credential.rs` reads keys from an owner-only plaintext file outside SQLite. Keys are sent in the authorization header. The log body contains no HTTP headers.
+- `trace.rs` exposes the 50 most recent request summaries, a single on-demand detail query, a session-only body capture switch and an explicit clear action. Request bodies are off by default. Existing logs remain until cleared. Chat history and event/action traces have independent lifecycles.
 
-## Body Heartbeat vs Agent Heartbeat
+## Model discovery
 
-`BODY_HEARTBEAT` is local and trace-only. Body wandering, legal screen coordinates, and animation are local mechanisms and consume no LLM calls.
+The directory returned by a service is temporary. The SQLite catalog holds the user's chosen entries with stable IDs and local display names. Only the catalog is broadcast across windows. Both bulk selection and manual entry merge on the exact trimmed model ID within one provider.
 
-`AGENT_HEARTBEAT` is dispatched by one Tauri-owned scheduler started during application setup, so it does not depend on a mounted React component or renderer timers. It dynamically reads SQLite settings, schedules one bounded-jitter deadline, maintains an in-flight gate, recovers timed-out runs, and emits the same real Runtime event used by the manual trigger. Production defaults center around 10 minutes; debug builds can explicitly enable a 10–30 second accelerated mode.
+- `providers/ModelDirectory.tsx` waits for input to settle, ignores late replies to superseded lookups and only runs while the model page is visible.
+- [model_list.rs](src-tauri/src/provider/model_list.rs) normalizes the base URL, fetches model pages from the original endpoint and returns IDs and names. Stored keys are bound to the saved provider URL. Redirects are disabled. Discovery does not make inference calls or write request bodies.
+- [codex.rs](src-tauri/src/provider/codex.rs) starts the [Codex App Server](https://developers.openai.com/codex/app-server/) over stdio in an empty temporary directory. It reads the account type, delegates browser OAuth to Codex on request and pages through visible text models. Each inference runs in a read-only ephemeral thread. Native shell, plugins, hooks, image generation, web search and multi-agent features are disabled. Remi accepts the final text and token counts through the same response path as API-backed models.
 
-The Runtime evaluates gates before memory retrieval or Provider work. Heartbeat is blocked when disabled, Proactive Interaction is off, Do Not Disturb is on, quiet hours are active, the user interacted recently, the Agent is busy, persistent cooldown is active, the hourly limit is reached, or no Provider is available. If allowed, the Provider may use safe read Skills and must finish with one `noop`, `wander`, `sleep`, `wake`, or brief `speak`. Malformed output degrades to `noop`; provider failures are contained without retry loops. User and Heartbeat turns share one serialized Runtime queue, and manual/automatic Heartbeats share one in-flight gate.
+## Background work
 
-Diagnostics record scheduler start, next estimate, tick, gate reason, Agent decision, proactive text, Provider/runtime failures, and bubble emitted/received timestamps. Proactive cooldown is reconstructed from persisted successful Heartbeat `speak` traces after restart.
+The Rust workers in `heartbeat.rs` and `reminder.rs` each have a single wake channel. Settings and profile edits wake the heartbeat worker. New reminders and UI registration wake the reminder worker. A worker waits until its next deadline or a notification, checking the wall clock at least every 30 seconds while idle. It handles busy delivery and in-flight work separately.
 
-## Bubble Delivery
+Proactive speech checks use successful speech timestamps, including the previous six hours for the longest possible cooldown. The hourly quota counts only the latest hour. The runtime repeats the policy check before speaking and rejects near duplicates. Development-only acceleration is separate from the force-speech diagnostic.
 
-Native window commands own the order of bubble delivery: size, position, show, then emit the renderer event. This prevents a hidden-window event race and ensures speech payloads carry their final placement. If the user leaves the interactive bubble while a response is pending, the validated `speak` action reopens a compact, timed reply bubble without stealing focus. Heartbeat speech uses the same delivery path. A visible interactive bubble has priority over proactive speech, and that suppression reason is diagnostic rather than silent. Clicking any speech bubble expands it back into the input-capable view.
-
-## Pet Packs and Companion Profiles
-
-Pet appearance remains outside Agent Core. `src-tauri/src/pet_pack.rs` validates and copies a folder-based pack into app data; `src/pet/packs.ts` resolves its PNG frames and the renderer falls back to `idle` for missing states. Only `active_pet_pack_id` changes when switching, so SOUL, memories, conversation, Provider, and state remain untouched.
-
-Companion Profile format v1 is readable JSON managed by `src-tauri/src/profile.rs`. It contains SOUL/version, all long-term memories and relations, relationship summary, behavior/Pet preferences, and allowlisted Provider/model metadata. It never contains API keys, tokens, base URLs, or credential flags. Import previews first, writes a local backup, then replaces portable profile state transactionally; the machine's Provider configuration, Working Memory, traces, and position remain local.
-
-## Source of Truth
-
-| Concern                    | Source of truth                                            |
-| -------------------------- | ---------------------------------------------------------- |
-| Product overview           | `README.md`                                                |
-| Identity/persona           | runtime app-data `SOUL.md`; seeded from `src/soul/SOUL.md` |
-| Agent pipeline             | `src/agent/runtime.ts`                                     |
-| Action contract            | `src/agent/actions.ts`, `src/agent/context.ts`             |
-| Pet State and settings     | SQLite through Rust commands                               |
-| Long-term memory policy    | `src-tauri/src/memory.rs`                                  |
-| Persistence/schema         | `src-tauri/src/database.rs`                                |
-| Body motion                | `src/pet/motion.ts`, `src-tauri/src/window.rs`             |
-| Provider selection         | SQLite catalog plus in-memory API keys                     |
-| Pet appearance             | Pet Pack catalog + `active_pet_pack_id` metadata           |
-| Portable companion profile | Profile format v1 JSON; Provider secrets stay local        |
-
-## Directory Map
-
-```text
-src/
-  agent/       Runtime, event policy, context, action validation, heartbeat gates
-  skills/      Skill registry, permission model, built-in capabilities
-  items/       Notes, reminder, and todo Tauri clients
-  memory/      Tauri memory client and user-controlled Memory Inspector
-  pet/         local desktop body, motion, context menu, and Pet Pack renderer
-  profile/     portable Companion Profile client and UI
-  providers/   Provider catalog and OpenAI-compatible client
-  settings/    settings UI and behavior controls
-  soul/        SOUL seed/editor
-  windows/     pet, chat-bubble, and settings composition roots
-src-tauri/src/
-  heartbeat.rs application-lifetime scheduler and Heartbeat diagnostics
-  items.rs     persistent Notes/Reminder/Todo commands
-  database.rs  SQLite schema/migrations/repositories
-  memory.rs    evolving-memory lifecycle/retrieval/consolidation
-  pet_pack.rs  Pet Pack validation/import/catalog
-  profile.rs   profile export/preview/transactional replace
-  provider.rs  OpenAI-compatible transport and LLM trace
-  trace.rs     event/action trace commands
-  window.rs    macOS window/work-area operations
-```
-
-## Current Boundaries
-
-This MVP intentionally excludes TTS, image generation, Live2D, complex sprites, MCP, multi-Agent frameworks, Windows/Linux support, and large orchestration frameworks. Future features must continue entering through typed events and validated high-level actions instead of bypassing the Runtime.
+Reminders use a persisted deadline and a claim token. A busy bubble releases the claim for retry. Successful delivery marks the item done. A stale claim can be recovered after restart. The reminder worker requires neither an active provider nor a mounted pet animation.

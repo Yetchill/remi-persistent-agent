@@ -1,16 +1,31 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ChatPanel } from "./chat/ChatPanel";
-import { PetWindow } from "./windows/PetWindow";
-import { SettingsWindow } from "./windows/SettingsWindow";
+import { lazy, Suspense } from "react";
+
+// Each Tauri WebView loads only its own UI and shared dependencies.
+const Pet = lazy(async () => ({
+  default: (await import("./windows/PetWindow")).PetWindow,
+}));
+const Chat = lazy(async () => ({
+  default: (await import("./chat/ChatPanel")).ChatPanel,
+}));
+const Settings = lazy(async () => ({
+  default: (await import("./windows/SettingsWindow")).SettingsWindow,
+}));
 
 export default function App() {
   const preview = import.meta.env.DEV
     ? new URLSearchParams(window.location.search).get("preview")
     : undefined;
   const label = preview ?? getCurrentWindow().label;
-  if (label === "settings-window")
-    return <SettingsWindow preview={Boolean(preview)} />;
-  if (label === "chat-bubble-window")
-    return <ChatPanel preview={Boolean(preview)} />;
-  return <PetWindow />;
+  return (
+    <Suspense fallback={null}>
+      {label === "settings-window" ? (
+        <Settings preview={!!preview} />
+      ) : label === "chat-bubble-window" ? (
+        <Chat preview={!!preview} />
+      ) : (
+        <Pet />
+      )}
+    </Suspense>
+  );
 }

@@ -9,8 +9,6 @@ const ACTIVITIES: &[&str] = &["idle", "wandering", "sleeping", "talking", "think
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PetState {
-    pub energy: f64,
-    pub boredom: f64,
     pub mood: String,
     pub activity: String,
     pub current_goal: Option<String>,
@@ -25,8 +23,6 @@ pub struct PetState {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PetStatePatch {
-    pub energy: Option<f64>,
-    pub boredom: Option<f64>,
     pub mood: Option<String>,
     pub activity: Option<String>,
     pub current_goal: Option<String>,
@@ -40,12 +36,6 @@ pub struct PetStatePatch {
 
 impl PetState {
     pub fn apply(&mut self, patch: &PetStatePatch) {
-        if let Some(value) = patch.energy {
-            self.energy = value.clamp(0.0, 100.0);
-        }
-        if let Some(value) = patch.boredom {
-            self.boredom = value.clamp(0.0, 100.0);
-        }
         if let Some(value) = patch.mood.as_deref().filter(|value| MOODS.contains(value)) {
             self.mood = value.to_string();
         }
@@ -96,21 +86,5 @@ pub fn update_pet_state(
     state
         .database
         .update_pet_state(&patch)
-        .map_err(|error| error.to_string())
-}
-
-#[tauri::command]
-pub fn persist_pet_position(
-    state: State<'_, AppState>,
-    x: i32,
-    y: i32,
-) -> Result<PetState, String> {
-    state
-        .database
-        .update_pet_state(&PetStatePatch {
-            x: Some(x),
-            y: Some(y),
-            ..PetStatePatch::default()
-        })
         .map_err(|error| error.to_string())
 }

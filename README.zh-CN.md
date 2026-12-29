@@ -1,113 +1,85 @@
-# Remi — 持久化个人 LLM Agent
+# Remi
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) · 简体中文
 
-Remi 是一个以桌面伙伴为交互载体、优先支持 macOS 的持久化个人 LLM Agent。项目使用 Tauri 2、React、TypeScript、Rust 和 SQLite 构建。
+Remi 是一位常驻 macOS 桌面的 AI 伙伴。点她聊天，把她拖到喜欢的位置，或让她记下一条笔记、安排提醒。换模型、换形象后，性格与记忆仍然保留。
 
-## 项目截图
+![汉服 Remi 的动作预览](docs/screenshots/remi-actions.gif)
 
-| 桌面伙伴                                                                | 设置界面                                                       |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Remi 桌面角色和对话气泡](docs/screenshots/remi-desktop-companion.png) | ![Remi 设置界面](docs/screenshots/remi-settings-interface.jpg) |
+## 开始使用
 
-## 目前能力
+右键点击角色，打开「设置… → 模型连接」。已有配置时，点「添加服务商」可以再接入一个账号。
 
-- 透明、置顶的 macOS 桌面角色，支持本地移动和切换 Pet Pack。
-- 统一 Agent Runtime：用户聊天与自主 Heartbeat 都经过同一运行时。
-- 用户回复和 Heartbeat 主动发言都会在角色附近显示气泡：不遮挡角色、不超出当前屏幕，并按文字长度决定停留时间。
-- Tauri 后台 Heartbeat 调度：带有界随机间隔、冷却、安静时段、并发保护、开发加速模式和逐层诊断，不依赖 React 定时器。
-- 统一 Skill Registry：支持 Time、Memory、Notes、Reminder、Todo 与 Diagnostics，并通过有界 `Skill → Observation → Agent` 循环自主调用。
-- 可配置 OpenAI-compatible Provider、API 地址和模型。
-- 通过可编辑的 `SOUL.md`、Pet State 和 Context Builder 保存身份与状态。
-- 支持重启后仍然保留的 Working、Semantic、Episodic 和 Relationship Memory。
-- 可以查看、修正、置顶、归档、恢复和删除记忆。
-- 主动行为受到用户偏好、免打扰、安静时段、冷却时间和每小时上限约束。
-- 支持 Companion Profile 导出与导入，且不包含 Provider 凭证或 API Key。
-- 从一开始记录 event、action、memory operation 和 LLM trace。
+1. 选择 OpenAI、DeepSeek、通义千问或 Kimi，填入 API Key。也可以选「自定义接口」，填写兼容 OpenAI 的接口地址。使用 HTTPS 或本机地址时，输入密钥后会自动获取目录。免密接口可直接点「获取模型」。
+2. 搜索并勾选需要的模型，点击「添加到可用列表」。可跨搜索结果多选，也可全选当前结果。添加时会保存连接和密钥。
+3. 在可用列表中点「设为默认」。以后可在顶部切换。刷新目录不会自动添加、删除或替换你保存的模型。
 
-## 配置 LLM Provider
+服务商的[模型目录](https://developers.openai.com/api/reference/resources/models/methods/list/)可能包含非聊天模型，实际权限以服务商为准。Remi 不逐个发送推理请求验证。如果没有目录或找不到所需模型，在「手动输入模型 ID」中填写完整名称，再点「添加自定义」。远程 HTTP 接口需要手动获取，请留意明文传输风险。
 
-### 在应用内配置
+| 选择服务商                                         | 搜索和批量添加（示例数据）                          |
+| -------------------------------------------------- | --------------------------------------------------- |
+| ![服务商选择](docs/screenshots/remi-providers.png) | ![勾选模型](docs/screenshots/remi-model-picker.png) |
 
-1. 启动 Remi，右键点击桌面角色。
-2. 打开 **Settings → Providers**。
-3. 添加 OpenAI-compatible Base URL、API Key 和一个或多个 Model ID。
-4. 启用 Provider，并为需要使用的模型选择 **Set Active**。
+### 用 ChatGPT 登录 Codex
 
-API Key 安全保存在当前 macOS 用户的系统钥匙串中，退出并重新启动后仍然可用。它不会写入 SQLite，也不会包含在 Companion Profile 导出文件中。
+安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后，在「模型连接」里选「Codex」。Remi 会优先使用本机已有的 ChatGPT 登录。未登录时，点击「使用 ChatGPT 登录」，在系统浏览器授权后回到 Remi 勾选模型。通过 [Codex App Server](https://developers.openai.com/codex/app-server/) 获取目录和处理对话，无需给 Remi 填写 OpenAI API Key。
 
-### 使用环境变量
+Codex 管理登录凭证。Remi 只保存选中的模型，移除连接不会退出 CLI。选为默认后，对话和主动聊天使用该账号的 Codex 额度。不希望后台调用时，可在「互动偏好」关闭主动聊天。
 
-以 `.env.example` 为参考，在启动 Tauri 的同一个终端中设置：
+### 桌面互动
+
+点击角色可以展开输入框。输入「你好」会看到挥手，「陪我读书」会让她拿起书，「晚安」会进入睡眠。再次点击即可唤醒。回复出现后就能继续输入，按 Esc 可收起气泡。
+
+![Remi 聊天气泡](docs/screenshots/remi-chat.png)
+
+| 设置     | 可以做什么                                                                   |
+| -------- | ---------------------------------------------------------------------------- |
+| 桌面形象 | 逐个预览 11 组动作，修改名字、大小和透明度，导入或切换 PNG 角色包            |
+| 互动偏好 | 设置主动聊天、勿扰、定时安静和散步，编辑性格文件 `SOUL.md`                   |
+| 记忆管理 | 搜索、筛选、更正、置顶、归档、恢复、删除记忆，查看来源并合并重复项           |
+| 模型连接 | 管理服务商、接口地址、密钥和模型，随时切换当前模型                           |
+| 高级设置 | 查看 25 个内置工具、运行诊断和请求日志，调整主动聊天间隔，导入或导出角色档案 |
+
+![Remi 桌面形象设置](docs/screenshots/remi-settings.png)
+
+新安装默认原地陪伴。升级会保留旧版的自动散步偏好，可在右键菜单中直接关闭。打开「互动偏好 → 自动散步」后，可以单独调整出发间隔和移动速度。悠闲、正常、轻快三档每步分别约 1.35 秒、1 秒和 0.8 秒。每次落脚只前进一个步长。[查看桌面散步效果](docs/screenshots/remi-walk.gif)。手动拖动、待机和小动作不调用模型。系统开启「减少动态效果」时，角色动画显示静态帧。
+
+## 聊天与提醒
+
+可以直接说「半小时后提醒我喝水」「记一条笔记，周五带书」「列出今天的待办」。模型可调用本地的时间、记忆、笔记、提醒、待办、日程与诊断工具。主动聊天只能调用其中 12 个只读工具。
+
+- 主动聊天默认约每 10 分钟检查一次。检查时可能调用模型，也可能保持安静。默认发言冷却 30 分钟，每小时最多两次。
+- 一次性提醒在创建后由本机计时。勿扰只暂停主动聊天。若气泡被占用，Remi 会等待重试。退出应用期间到期的提醒会在下次启动后补发。
+- 对话保存在本机，模型请求包含最近至多 12 条消息、性格和相关长期记忆。使用外部服务时，这些内容会发往所选服务商。
+
+## 数据与备份
+
+应用沿用 `dev.remi.personal-agent` 数据目录。SQLite 保存对话、记忆、便签、任务、设置与运行记录。API Key 单独保存在仅当前用户可读写的本地明文凭证文件中。角色档案只迁移身份、性格、长期记忆、关系和偏好，导入前会创建本地备份。密钥、近期对话、任务和日志不随档案迁移。
+
+「清空当前对话」保留长期记忆和日志。在「高级设置 → 请求日志」可以查看最近 50 条摘要，也可以单独清空全部模型请求日志。默认不保存新的请求和响应正文。调试时可以为本次运行打开正文记录，重启后自动关闭。过去已保存的正文会保留，直到手动清空。
+
+## 阅读 Agent 代码
+
+[从「我是谁？」读懂一轮对话](src/agent/README.md)介绍消息队列、提示词、工具调用、长期记忆和动作执行，并列出每个模块的入口和测试。
+
+调整个人口吻可直接在「互动偏好 → 性格与说话方式」编辑 `SOUL.md`，点「保存性格」后下一轮生效。「高级设置 → 角色档案」用于备份和导入。开发者可在 [prompts/](src/agent/prompts/) 修改随程序发布的聊天、主动聊天和动作格式规则。
+
+## 开发和构建
+
+安装 Node.js、Rust stable 和 Apple Command Line Tools，在仓库根目录运行以下命令。
 
 ```bash
-export REMI_LLM_BASE_URL="https://api.openai.com/v1"
-export REMI_LLM_MODEL="your-model-id"
-export REMI_LLM_API_KEY="your-api-key"
+npm ci
 npm run tauri -- dev
 ```
 
-目标服务需要提供兼容 OpenAI `/chat/completions` 的接口。
-
-## 本地运行
-
-环境要求：
-
-- macOS
-- Node.js 20 或更新版本
-- Rust stable
-- Apple Command Line Tools（`xcode-select --install`）
+首次启动时，如果没有服务商配置，可用 `REMI_LLM_BASE_URL` 和 `REMI_LLM_MODEL` 初始化接口和模型。密钥在应用内设置。
 
 ```bash
-git clone https://github.com/Yetchill/remi-persistent-agent.git
-cd remi-persistent-agent
-npm install
-npm run tauri -- dev
-```
-
-## macOS 构建与部署
-
-运行检查并生成应用：
-
-```bash
-npm install
 npm run typecheck
 npm test
-npm run tauri -- build
+cargo test --manifest-path src-tauri/Cargo.toml
+npm run tauri -- build --bundles app
 ```
 
-构建产物位于：
-
-```text
-src-tauri/target/release/bundle/macos/Remi.app
-```
-
-本机安装时，将 `Remi.app` 复制到 `/Applications` 即可。
-
-如果要在 Mac App Store 之外公开分发，需要在钥匙串中安装 **Developer ID Application** 证书，然后查找并设置签名身份：
-
-```bash
-security find-identity -v -p codesigning
-export APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAM_ID)"
-```
-
-可以使用 App Store Connect API Key 完成公证：
-
-```bash
-export APPLE_API_ISSUER="your-issuer-id"
-export APPLE_API_KEY="your-key-id"
-export APPLE_API_KEY_PATH="/absolute/path/to/AuthKey_KEYID.p8"
-npm run tauri -- build
-```
-
-也可以使用 Tauri 支持的 `APPLE_ID`、Apple 专用密码 `APPLE_PASSWORD` 和 `APPLE_TEAM_ID`。不要提交证书、私钥、签名密码、API Key 或 `.env.local`。详细步骤见 [Tauri 官方 macOS 签名与公证文档](https://v2.tauri.app/zh-cn/distribute/sign/macos/)。
-
-应用数据保存在 `dev.remi.personal-agent` 对应的 macOS app-data 目录，其中包括 `SOUL.md`、SQLite 记忆与 trace、Pet State、导入的 Pet Pack 和本地 Profile 备份。
-
-## 未来方向
-
-- 研究长期记忆的修订、替代、巩固和遗忘机制。
-- 改进 Heartbeat 策略以及对个人偏好的适配。
-- 增加更丰富的角色外观、动画系统和跨平台支持。
-- 探索语音交互、外部工具接入和更完整的隐私控制。
-- 完成经过签名和公证的 macOS 正式发布流程。
+生成的应用位于 `src-tauri/target/release/bundle/macos/Remi.app`。可将其复制到「应用程序」。开发资料见[架构](ARCHITECTURE.md)、[动画与资源检查](docs/character-animation-spec.md)和[更新记录](CHANGELOG.md)。

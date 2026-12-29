@@ -1,17 +1,10 @@
-# Remi Hanfu Character Pack v2
+# Remi Hanfu v3
 
-Asset layers:
+The stable pack ID remains `remi-hanfu-v1` so that existing profiles keep working.
 
-- `masters/*.png`: 49 high-resolution 1024 × 1536 RGBA editing masters.
-- `runtime/1x/*.webp`: 256 × 384 transparent lossless runtime frames.
-- `runtime/2x/*.webp`: 512 × 768 Retina runtime frames.
-- `runtime/runtime-manifest.json`: deterministic master/runtime/state mapping and memory metadata.
-- `manifest.json`: state families and loop order. Runtime code never directly imports the master PNGs.
+- `masters/idle_1.png` is the original character reference.
+- `strips/*.png` are registered source rows, with 336 × 448 transparent cells.
+- `manifest.json` maps states to source rows and ordered [frame index, hold in milliseconds] pairs.
+- `runtime/*.webp` are the only built-in animation images imported by Vite.
 
-States:
-
-- idle 5, walk 6, talk 5, think 4, sleep 4
-- curious 4, wave 5, stretch 5, happy 4
-- reading 4 with a same-frame book, doze 3
-
-Build runtime assets with `scripts/build_runtime_assets.py`; use `--check` in validation. Identity, registration, props, generation, and QA rules live in `docs/character-animation-spec.md`.
+Run `python3 scripts/build_runtime_assets.py --check` from the project root with Pillow installed. See [the animation guide](../../../../docs/character-animation-spec.md) for details.

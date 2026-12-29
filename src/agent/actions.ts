@@ -1,3 +1,4 @@
+import { hasToolMarkup, isProtocolText, readSkillMarkup } from "./protocol";
 import type { PetActivity, PetMood } from "../pet/petState";
 
 export type AgentAction =
@@ -16,19 +17,29 @@ export type AgentAction =
   | { type: "skill_call"; skillId: string; input: Record<string, unknown> }
   | { type: "noop" };
 
+// Only a tool step can consume SkillCall. The final executor accepts FinalAction.
+export type SkillCall = Extract<AgentAction, { type: "skill_call" }>;
+export type FinalAction = Exclude<AgentAction, SkillCall>;
+
 export type AgentActionEnvelope = {
   intent?: string;
   actions: AgentAction[];
 };
 
 export type AgentResponseParseStage =
-  "strict_json" | "fenced_json" | "extracted_json" | "safe_text_fallback";
+  | "skill_markup"
+  | "strict_json"
+  | "fenced_json"
+  | "extracted_json"
+  | "safe_text_fallback";
 
 export type ParsedAgentResponse = {
   envelope: AgentActionEnvelope;
   stage: AgentResponseParseStage;
   fallbackUsed: boolean;
   parseError?: string;
+  /** Distinguish a broken envelope from a usable plain-text reply. */
+  malformed?: boolean;
 };
 
 export class AgentResponseValidationError extends Error {
@@ -37,6 +48,9 @@ export class AgentResponseValidationError extends Error {
     this.name = "AgentResponseValidationError";
   }
 }
+
+/** An unrecognized format may be corrected once. Disallowed actions are rejected outright. */
+export class AgentResponseFormatError extends AgentResponseValidationError {}
 
 const MOODS: PetMood[] = ["neutral", "happy", "sleepy", "curious", "sad"];
 const ACTIVITIES: PetActivity[] = [
@@ -48,109 +62,89 @@ const ACTIVITIES: PetActivity[] = [
 ];
 const MALFORMED_RESPONSE_TEXT = "我刚才没有组织好回答，可以再问我一次吗？";
 
-function validateEnvelope(value: unknown): AgentActionEnvelope {
-  const normalized =
-    value &&
-    typeof value === "object" &&
-    !("actions" in value) &&
-    "type" in value
-      ? { actions: [value] }
-      : value;
-  if (
-    !normalized ||
-    typeof normalized !== "object" ||
-    !("actions" in normalized)
-  ) {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function requiredText(value: unknown, limit: number) {
+  if (typeof value !== "string" || !value.trim()) {
     throw new AgentResponseValidationError(
+      "An action is missing required text",
+    );
+  }
+  return value.trim().slice(0, limit);
+}
+
+function validateAction(value: unknown): AgentAction {
+  if (!isRecord(value))
+    throw new AgentResponseValidationError("Invalid action object");
+  const { type } = value;
+  switch (type) {
+    case "noop":
+    case "wander":
+    case "sleep":
+    case "wake":
+      return { type };
+    case "skill_call": {
+      const skillId = requiredText(value.skillId, 120);
+      if (
+        !isRecord(value.input) ||
+        JSON.stringify(value.input).length > 20_000
+      ) {
+        throw new AgentResponseValidationError(
+          "Skill input must be a bounded object",
+        );
+      }
+      return { type, skillId, input: value.input };
+    }
+    case "speak": {
+      const text = requiredText(value.text, 4_000);
+      if (isProtocolText(text))
+        throw new AgentResponseFormatError("Tool markup cannot be spoken");
+      return { type, text };
+    }
+    case "remember": {
+      const { sourceType } = value;
+      return {
+        type,
+        content: requiredText(value.content, 2_000),
+        sourceType:
+          sourceType === "user_explicit" || sourceType === "agent_inferred"
+            ? sourceType
+            : undefined,
+      };
+    }
+    case "set_goal":
+      return { type, goal: requiredText(value.goal, 500) };
+    case "set_activity":
+      if (ACTIVITIES.includes(value.activity as PetActivity))
+        return { type, activity: value.activity as PetActivity };
+      break;
+    case "set_mood":
+      if (MOODS.includes(value.mood as PetMood))
+        return { type, mood: value.mood as PetMood };
+      break;
+  }
+  throw new AgentResponseValidationError("Unsupported action or state");
+}
+
+function validateEnvelope(value: unknown): AgentActionEnvelope {
+  if (!isRecord(value) || !("actions" in value || "type" in value)) {
+    throw new AgentResponseFormatError(
       "LLM output must contain an actions array",
     );
   }
-  const candidate = normalized as { intent?: unknown; actions: unknown };
-  if (!Array.isArray(candidate.actions) || candidate.actions.length === 0) {
+  // Some providers omit the envelope when there is a single action.
+  const actions = "actions" in value ? value.actions : [value];
+  if (!Array.isArray(actions) || actions.length === 0) {
     throw new AgentResponseValidationError(
       "LLM output must contain at least one action",
     );
   }
-  const actions = candidate.actions.map((action): AgentAction => {
-    if (!action || typeof action !== "object" || !("type" in action)) {
-      throw new AgentResponseValidationError("Invalid action object");
-    }
-    const record = action as Record<string, unknown>;
-    if (record.type === "noop") return { type: "noop" };
-    if (record.type === "wander") return { type: "wander" };
-    if (record.type === "sleep") return { type: "sleep" };
-    if (record.type === "wake") return { type: "wake" };
-    if (
-      record.type === "skill_call" &&
-      typeof record.skillId === "string" &&
-      record.skillId.trim() &&
-      record.input &&
-      typeof record.input === "object" &&
-      !Array.isArray(record.input)
-    ) {
-      const input = record.input as Record<string, unknown>;
-      if (JSON.stringify(input).length > 20_000) {
-        throw new AgentResponseValidationError("Skill input is too large");
-      }
-      return {
-        type: "skill_call",
-        skillId: record.skillId.trim().slice(0, 120),
-        input,
-      };
-    }
-    if (
-      record.type === "speak" &&
-      typeof record.text === "string" &&
-      record.text.trim()
-    ) {
-      return { type: "speak", text: record.text.trim().slice(0, 4_000) };
-    }
-    if (
-      record.type === "remember" &&
-      typeof record.content === "string" &&
-      record.content.trim()
-    ) {
-      return {
-        type: "remember",
-        content: record.content.trim().slice(0, 2_000),
-        sourceType:
-          record.sourceType === "user_explicit" ||
-          record.sourceType === "agent_inferred"
-            ? record.sourceType
-            : undefined,
-      };
-    }
-    if (
-      record.type === "set_activity" &&
-      typeof record.activity === "string" &&
-      ACTIVITIES.includes(record.activity as PetActivity)
-    ) {
-      return { type: "set_activity", activity: record.activity as PetActivity };
-    }
-    if (
-      record.type === "set_mood" &&
-      typeof record.mood === "string" &&
-      MOODS.includes(record.mood as PetMood)
-    ) {
-      return { type: "set_mood", mood: record.mood as PetMood };
-    }
-    if (
-      record.type === "set_goal" &&
-      typeof record.goal === "string" &&
-      record.goal.trim()
-    ) {
-      return { type: "set_goal", goal: record.goal.trim().slice(0, 500) };
-    }
-    throw new AgentResponseValidationError(
-      `Action is not allowed: ${String(record.type)}`,
-    );
-  });
   return {
     intent:
-      typeof candidate.intent === "string"
-        ? candidate.intent.slice(0, 80)
-        : undefined,
-    actions,
+      typeof value.intent === "string" ? value.intent.slice(0, 80) : undefined,
+    actions: actions.map(validateAction),
   };
 }
 
@@ -182,57 +176,79 @@ function firstJsonObject(raw: string) {
   return undefined;
 }
 
-function tryJson(candidate: string | undefined) {
-  if (!candidate) return { error: "No JSON candidate found" } as const;
+function parseJson(text: string | undefined): unknown {
+  if (!text) return undefined;
   try {
-    return { value: JSON.parse(candidate) as unknown } as const;
-  } catch (error) {
-    return {
-      error: error instanceof Error ? error.message : "Invalid JSON",
-    } as const;
+    return JSON.parse(text);
+  } catch {
+    // Parser errors can include private response text. Only trace the format.
+    return undefined;
   }
 }
 
-function safeFallbackText(raw: string) {
-  const text = raw.trim();
-  if (!text || text.startsWith("{") || text.includes("```")) {
-    return MALFORMED_RESPONSE_TEXT;
-  }
-  return text.slice(0, 4_000);
-}
-
+/** Validate a complete response before any action can have a side effect. */
 export function parseAgentResponse(raw: string): ParsedAgentResponse {
   const trimmed = raw.trim();
-  const errors: string[] = [];
-  const attempts: Array<[AgentResponseParseStage, string | undefined]> = [
-    ["strict_json", trimmed],
-    ["fenced_json", fencedJson(trimmed)],
-  ];
-  const fenced = attempts[1][1];
-  attempts.push([
-    "extracted_json",
-    firstJsonObject(fenced ? trimmed.replace(fenced, "") : trimmed),
-  ]);
-
-  for (const [stage, candidate] of attempts) {
-    const result = tryJson(candidate);
-    if ("value" in result) {
-      return {
-        envelope: validateEnvelope(result.value),
-        stage,
-        fallbackUsed: false,
-      };
-    }
-    errors.push(`${stage}: ${result.error}`);
+  const json = parseJson(trimmed);
+  if (json !== undefined) {
+    return {
+      envelope: validateEnvelope(json),
+      stage: "strict_json",
+      fallbackUsed: false,
+    };
   }
 
+  const markup = readSkillMarkup(trimmed);
+  if (markup) {
+    return {
+      envelope: validateEnvelope(markup),
+      stage: "skill_markup",
+      fallbackUsed: false,
+    };
+  }
+  // Never extract or execute a JSON fragment from a malformed tool wrapper.
+  if (hasToolMarkup(trimmed))
+    throw new AgentResponseFormatError("Invalid tool markup");
+
+  const fenced = fencedJson(trimmed);
+  const wrapped = parseJson(fenced);
+  if (wrapped !== undefined) {
+    return {
+      envelope: validateEnvelope(wrapped),
+      stage: "fenced_json",
+      fallbackUsed: false,
+    };
+  }
+  const embedded = parseJson(
+    firstJsonObject(fenced ? trimmed.replace(fenced, "") : trimmed),
+  );
+  if (embedded !== undefined) {
+    return {
+      envelope: validateEnvelope(embedded),
+      stage: "extracted_json",
+      fallbackUsed: false,
+    };
+  }
+
+  const malformed =
+    !trimmed ||
+    trimmed.startsWith("{") ||
+    trimmed.startsWith("[{") ||
+    trimmed.includes("```") ||
+    isProtocolText(trimmed);
   return {
-    envelope: validateEnvelope({
+    envelope: {
       intent: "safe_text_fallback",
-      actions: [{ type: "speak", text: safeFallbackText(raw) }],
-    }),
+      actions: [
+        {
+          type: "speak",
+          text: malformed ? MALFORMED_RESPONSE_TEXT : trimmed.slice(0, 4_000),
+        },
+      ],
+    },
+    malformed,
     stage: "safe_text_fallback",
     fallbackUsed: true,
-    parseError: errors.join(" | ").slice(0, 1_000),
+    parseError: malformed ? "malformed_response" : "plain_text_response",
   };
 }

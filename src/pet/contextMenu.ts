@@ -15,28 +15,28 @@ export type PetContextMenuActions = {
 export async function showPetContextMenu(actions: PetContextMenuActions) {
   const menu = await Menu.new({
     items: [
-      { id: "chat", text: "Chat", action: actions.onChat },
-      { id: "settings", text: "Settings", action: actions.onSettings },
+      { id: "chat", text: "聊天", action: actions.onChat },
+      { id: "settings", text: "设置…", action: actions.onSettings },
       { item: "Separator" },
       {
         id: "auto-wander",
-        text: "Auto Wander",
+        text: "自动散步",
         checked: actions.autoWander,
         action: actions.onToggleAutoWander,
       },
       {
         id: "sleep-wake",
-        text: actions.sleeping ? "Wake" : "Sleep",
+        text: actions.sleeping ? "唤醒" : "睡觉",
         action: actions.onToggleSleep,
       },
       { item: "Separator" },
       {
         id: "clear-conversation",
-        text: "Clear Current Conversation…",
+        text: "清空当前对话…",
         action: actions.onClearConversation,
       },
       { item: "Separator" },
-      { id: "quit", text: "Quit Remi", action: actions.onQuit },
+      { id: "quit", text: "退出 Remi", action: actions.onQuit },
     ],
   });
   try {

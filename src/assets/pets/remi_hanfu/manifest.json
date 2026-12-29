@@ -1,145 +1,32 @@
 {
   "id": "remi-hanfu-v1",
   "name": "Remi Hanfu",
-  "displayName": "Remi Hanfu Character v1",
-  "version": "2.0",
+  "version": "3.0",
   "defaultState": "idle",
   "states": {
-    "idle": [
-      "masters/idle_1.png",
-      "masters/idle_2.png",
-      "masters/idle_3.png",
-      "masters/idle_4.png",
-      "masters/idle_5.png"
-    ],
-    "walk": [
-      "masters/walk_1.png",
-      "masters/walk_2.png",
-      "masters/walk_3.png",
-      "masters/walk_4.png",
-      "masters/walk_5.png",
-      "masters/walk_6.png"
-    ],
-    "talk": [
-      "masters/talk_1.png",
-      "masters/talk_2.png",
-      "masters/talk_3.png",
-      "masters/talk_4.png",
-      "masters/talk_5.png"
-    ],
-    "think": [
-      "masters/think_1.png",
-      "masters/think_2.png",
-      "masters/think_3.png",
-      "masters/think_4.png"
-    ],
-    "sleep": [
-      "masters/sleep_1.png",
-      "masters/sleep_2.png",
-      "masters/sleep_3.png",
-      "masters/sleep_4.png"
-    ],
-    "curious": [
-      "masters/curious_1.png",
-      "masters/curious_2.png",
-      "masters/curious_3.png",
-      "masters/curious_4.png"
-    ],
-    "wave": [
-      "masters/wave_1.png",
-      "masters/wave_2.png",
-      "masters/wave_3.png",
-      "masters/wave_4.png",
-      "masters/wave_5.png"
-    ],
-    "stretch": [
-      "masters/stretch_1.png",
-      "masters/stretch_2.png",
-      "masters/stretch_3.png",
-      "masters/stretch_4.png",
-      "masters/stretch_5.png"
-    ],
-    "happy": [
-      "masters/happy_1.png",
-      "masters/happy_2.png",
-      "masters/happy_3.png",
-      "masters/happy_4.png"
-    ],
-    "reading": [
-      "masters/reading_1.png",
-      "masters/reading_2.png",
-      "masters/reading_3.png",
-      "masters/reading_4.png"
-    ],
-    "doze": ["masters/doze_1.png", "masters/doze_2.png", "masters/doze_3.png"]
+    "idle": ["strips/idle.png"],
+    "talk": ["strips/talk.png"],
+    "think": ["strips/think.png"],
+    "wave": ["strips/wave.png"],
+    "happy": ["strips/happy.png"],
+    "curious": ["strips/curious.png"],
+    "stretch": ["strips/stretch.png"],
+    "reading": ["strips/reading.png"],
+    "doze": ["strips/doze.png"],
+    "sleep": ["strips/sleep.png"],
+    "walk": ["strips/walk.png"]
   },
-  "suggestedLoops": {
-    "idle": [
-      "masters/idle_1.png",
-      "masters/idle_2.png",
-      "masters/idle_3.png",
-      "masters/idle_4.png",
-      "masters/idle_5.png"
-    ],
-    "walk": [
-      "masters/walk_1.png",
-      "masters/walk_2.png",
-      "masters/walk_3.png",
-      "masters/walk_4.png",
-      "masters/walk_5.png",
-      "masters/walk_6.png"
-    ],
-    "talk": [
-      "masters/talk_1.png",
-      "masters/talk_2.png",
-      "masters/talk_3.png",
-      "masters/talk_4.png",
-      "masters/talk_5.png"
-    ],
-    "think": [
-      "masters/think_1.png",
-      "masters/think_2.png",
-      "masters/think_3.png",
-      "masters/think_4.png"
-    ],
-    "sleep": [
-      "masters/sleep_1.png",
-      "masters/sleep_2.png",
-      "masters/sleep_3.png",
-      "masters/sleep_4.png"
-    ],
-    "curious": [
-      "masters/curious_1.png",
-      "masters/curious_2.png",
-      "masters/curious_3.png",
-      "masters/curious_4.png"
-    ],
-    "wave": [
-      "masters/wave_1.png",
-      "masters/wave_2.png",
-      "masters/wave_3.png",
-      "masters/wave_4.png",
-      "masters/wave_5.png"
-    ],
-    "stretch": [
-      "masters/stretch_1.png",
-      "masters/stretch_2.png",
-      "masters/stretch_3.png",
-      "masters/stretch_4.png",
-      "masters/stretch_5.png"
-    ],
-    "happy": [
-      "masters/happy_1.png",
-      "masters/happy_2.png",
-      "masters/happy_3.png",
-      "masters/happy_4.png"
-    ],
-    "reading": [
-      "masters/reading_1.png",
-      "masters/reading_2.png",
-      "masters/reading_3.png",
-      "masters/reading_4.png"
-    ],
-    "doze": ["masters/doze_1.png", "masters/doze_2.png", "masters/doze_3.png"]
+  "timelines": {
+    "idle": [[0,2250],[1,76],[2,57],[3,119],[4,76],[5,2575]],
+    "talk": [[0,135],[1,108],[2,178],[3,126],[0,120],[5,135],[2,144],[3,130],[4,112],[1,110]],
+    "think": [[0,150],[1,160],[2,700],[3,1150],[4,146],[3,950],[2,680],[1,190]],
+    "wave": [[0,190],[1,165],[2,250],[3,350],[2,230],[3,275],[2,185],[1,135],[0,220]],
+    "happy": [[0,220],[1,165],[2,140],[3,620],[4,265],[5,590]],
+    "curious": [[0,400],[1,360],[2,285],[3,990],[4,470],[5,495]],
+    "stretch": [[0,240],[4,116],[1,220],[2,260],[3,850],[2,190],[1,300],[5,324]],
+    "reading": [[0,780],[1,640],[2,880],[3,155],[4,510],[5,870]],
+    "doze": [[0,925],[1,520],[2,680],[3,1520],[4,720],[5,635]],
+    "sleep": [[0,785],[1,715],[2,745],[3,920],[4,725],[5,910]],
+    "walk": [[0,300],[1,180],[2,220],[3,300],[4,300],[5,180],[6,220],[7,300]]
   }
 }

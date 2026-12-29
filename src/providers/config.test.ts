@@ -61,3 +61,67 @@ describe("Provider credential command boundaries", () => {
     ]);
   });
 });
+
+import {
+  appendModels,
+  createProviderFromPreset,
+  discoverModels,
+} from "./config";
+
+describe("model directory", () => {
+  beforeEach(() => {
+    mocks.invoke.mockReset();
+    mocks.emit.mockClear();
+  });
+  it("can list a draft provider without persisting a provider or its draft key", async () => {
+    const draft = createProviderFromPreset("custom");
+    expect(draft.baseUrl).toBe("");
+    draft.baseUrl = "http://localhost:11434/v1";
+    mocks.invoke.mockResolvedValueOnce([
+      { id: "local", name: "Local", isDefault: false },
+    ]);
+    const list = await discoverModels(draft, "  demo-key  ");
+    expect(list.models[0].id).toBe("local");
+    expect(mocks.invoke).toHaveBeenCalledExactlyOnceWith(
+      "list_provider_models",
+      { providerId: draft.id, baseUrl: draft.baseUrl, apiKey: "demo-key" },
+    );
+    expect(mocks.emit).not.toHaveBeenCalled();
+  });
+  it("does not substitute a placeholder when querying a stored key", async () => {
+    const preset = createProviderFromPreset("openai");
+    mocks.invoke.mockResolvedValueOnce([]);
+    await discoverModels(preset, "");
+    expect(mocks.invoke).toHaveBeenCalledWith("list_provider_models", {
+      providerId: preset.id,
+      baseUrl: preset.baseUrl,
+      apiKey: undefined,
+    });
+  });
+  it("only starts OAuth explicitly and never passes API credentials to Codex", async () => {
+    const preset = createProviderFromPreset("codex");
+    expect(preset.baseUrl).toBe("");
+    expect(preset.type).toBe("codex");
+    await discoverModels(preset, "must-not-cross");
+    await discoverModels(preset, "", true);
+    expect(mocks.invoke.mock.calls).toEqual([
+      ["codex_models", { login: false }],
+      ["codex_models", { login: true }],
+    ]);
+  });
+  it("adds selected IDs once and preserves local identity, disabled flags and aliases", () => {
+    const saved = [
+      { id: "saved", modelId: "a", displayName: "My label", enabled: false },
+    ];
+    const more = ["a", "b", " b ", "custom/1", ""].map((id) => ({
+      id,
+      name: id,
+      isDefault: false,
+    }));
+    const result = appendModels(saved, more);
+    expect(result.map((m) => m.modelId)).toEqual(["a", "b", "custom/1"]);
+    expect(result[0]).toBe(saved[0]);
+    expect(result[0].enabled).toBe(false);
+    expect(saved).toHaveLength(1);
+  });
+});

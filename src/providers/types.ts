@@ -27,15 +27,3 @@ export type AgentLlmResponse = {
 export interface LlmProvider {
   complete(request: AgentLlmRequest): Promise<AgentLlmResponse>;
 }
-
-export interface EmbeddingProvider {
-  embed(texts: string[]): Promise<number[][]>;
-}
-
-export interface ImageProvider {
-  generate(request: unknown): Promise<unknown>;
-}
-
-export interface TtsProvider {
-  synthesize(request: unknown): Promise<unknown>;
-}

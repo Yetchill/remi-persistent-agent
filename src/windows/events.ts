@@ -16,15 +16,5 @@ export type BubbleRequestResult = {
   error?: string;
 };
 
-export type SpeechBubbleEvent = {
-  text: string;
-  durationMs: number;
-  source: "proactive" | "user_conversation" | "reminder";
-  placement: "above" | "below" | "left" | "right";
-};
-
-export type HeartbeatTriggerEvent = {
-  source: "scheduler" | "manual";
-  gateMode: "production" | "force_speak";
-  scheduledAt?: number;
-};
+export type { SpeechBubblePayload as SpeechBubbleEvent } from "../chat/bubbleState";
+export type { AgentHeartbeatTrigger as HeartbeatTriggerEvent } from "../agent/heartbeat";

@@ -71,15 +71,20 @@ pub fn delete_note(state: State<'_, AppState>, id: String) -> Result<bool, Strin
 
 #[tauri::command]
 pub fn create_task_item(
+    reminders: State<'_, crate::reminder::ReminderState>,
     state: State<'_, AppState>,
     kind: String,
     title: String,
     due_at: Option<i64>,
 ) -> Result<TaskItem, String> {
-    state
+    let item = state
         .database
         .create_task_item(&kind, &title, due_at)
-        .map_err(|error| error.to_string())
+        .map_err(|e| e.to_string())?;
+    if kind == "reminder" {
+        reminders.wake.notify();
+    }
+    Ok(item)
 }
 
 #[tauri::command]

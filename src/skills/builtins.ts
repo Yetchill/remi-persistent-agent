@@ -10,10 +10,11 @@ import {
   updateNote,
   type TaskItem,
 } from "../items/items";
+import { groundMemory } from "../memory/grounding";
 import { editMemory, getMemoryDetail, writeMemory } from "../memory/manager";
 import { getRelationshipSummary, retrieveMemories } from "../memory/retrieval";
 import { getPetState } from "../pet/petState";
-import { getProviderCatalog } from "../providers/config";
+import { activeSelection, getProviderCatalog } from "../providers/config";
 import {
   getAppSettings,
   getRuntimeOverview,
@@ -35,16 +36,6 @@ function optionalLimit(input: Record<string, unknown>, fallback = 10) {
     ? Math.min(50, Math.max(1, Math.round(value)))
     : fallback;
 }
-
-const objectSchema = (
-  properties: Record<string, unknown>,
-  required: string[] = [],
-) => ({
-  type: "object",
-  properties,
-  required,
-  additionalProperties: false,
-});
 
 function numberInput(input: Record<string, unknown>, key: string) {
   const value = input[key];
@@ -84,33 +75,21 @@ export function createBuiltinSkills(
   return [
     {
       id: "time.local",
-      name: "Local Time",
-      description: "Get the reliable local date, time, weekday, and timezone.",
-      inputSchema: objectSchema({}),
+      name: "本地时间",
+      description: "Local date, weekday and time zone.",
+      parameters: "",
       permission: "SAFE_READ",
-      enabled: true,
       async execute() {
         return dateSnapshot(now());
       },
     },
     {
       id: "time.calculate",
-      name: "Time Arithmetic",
-      description:
-        "Reliably add or subtract minutes, hours, days, or weeks and return an exact local timestamp. Use time.local first when the base time matters.",
-      inputSchema: objectSchema(
-        {
-          baseTimestamp: {
-            type: "number",
-            description: "Optional epoch milliseconds; defaults to now.",
-          },
-          amount: { type: "number", minimum: -3650, maximum: 3650 },
-          unit: { enum: ["minutes", "hours", "days", "weeks"] },
-        },
-        ["amount", "unit"],
-      ),
+      name: "时间推算",
+      description: "Add a duration to now or a base timestamp.",
+      parameters:
+        "amount:number, unit:minutes|hours|days|weeks, baseTimestamp?:ms",
       permission: "SAFE_READ",
-      enabled: true,
       async execute(input) {
         const amount = numberInput(input, "amount");
         if (Math.abs(amount) > 3650) {
@@ -142,23 +121,11 @@ export function createBuiltinSkills(
     },
     {
       id: "time.at_local",
-      name: "Local Calendar Time",
-      description:
-        "Resolve a wall-clock time on today or a future local calendar day. Use this for phrases such as tomorrow at 9 instead of guessing an epoch timestamp. Nonexistent DST times are rejected; repeated times use the platform's earlier compatible offset.",
-      inputSchema: objectSchema(
-        {
-          baseTimestamp: {
-            type: "number",
-            description: "Optional epoch milliseconds; defaults to now.",
-          },
-          dayOffset: { type: "number", minimum: 0, maximum: 3650 },
-          hour: { type: "number", minimum: 0, maximum: 23 },
-          minute: { type: "number", minimum: 0, maximum: 59 },
-        },
-        ["dayOffset", "hour"],
-      ),
+      name: "指定日期",
+      description: "Local calendar time. Tomorrow 9am = dayOffset 1, hour 9.",
+      parameters:
+        "dayOffset:number, hour:number, minute?:number, baseTimestamp?:ms",
       permission: "SAFE_READ",
-      enabled: true,
       async execute(input) {
         const dayOffset = Math.trunc(numberInput(input, "dayOffset"));
         const hour = Math.trunc(numberInput(input, "hour"));
@@ -210,78 +177,52 @@ export function createBuiltinSkills(
     },
     {
       id: "memory.search",
-      name: "Memory Search",
-      description:
-        "Search active long-term memory. Empty results mean Remi does not know.",
-      inputSchema: objectSchema(
-        {
-          query: { type: "string" },
-          limit: { type: "number", minimum: 1, maximum: 20 },
-        },
-        ["query"],
-      ),
+      name: "查找记忆",
+      description: "Only active memories. No hits means unknown.",
+      parameters: "query:string, limit?:number",
       permission: "SAFE_READ",
-      enabled: true,
       execute: (input) =>
         retrieveMemories(stringInput(input, "query"), optionalLimit(input, 6)),
     },
     {
       id: "memory.inspect",
-      name: "Memory Source Inspection",
-      description:
-        "Inspect one memory's provenance, relations, and lifecycle operations by id.",
-      inputSchema: objectSchema({ memoryId: { type: "string" } }, ["memoryId"]),
+      name: "记忆来源",
+      description: "Read source and changes.",
+      parameters: "memoryId:string",
       permission: "SAFE_READ",
-      enabled: true,
       execute: (input) => getMemoryDetail(stringInput(input, "memoryId")),
     },
     {
       id: "relationship.summary",
-      name: "Relationship Summary",
-      description:
-        "Read Remi's current grounded relationship summary for continuity without inventing shared history.",
-      inputSchema: objectSchema({}),
+      name: "关系摘要",
+      description: "Read shared history.",
+      parameters: "",
       permission: "SAFE_READ",
-      enabled: true,
       async execute() {
         return { summary: await getRelationshipSummary() };
       },
     },
     {
       id: "memory.save",
-      name: "Memory Save",
-      description:
-        "Save a durable user fact through the existing memory lifecycle.",
-      inputSchema: objectSchema(
-        {
-          content: { type: "string" },
-          sourceType: { enum: ["user_explicit", "agent_inferred"] },
-        },
-        ["content"],
-      ),
+      name: "保存记忆",
+      description: "Save a lasting fact with its source.",
+      parameters: "content:string, sourceType?:user_explicit|agent_inferred",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute(input, context) {
-        const explicit =
-          input.sourceType === "user_explicit" && context.userText;
-        return writeMemory(
-          explicit ? context.userText! : stringInput(input, "content"),
-          context.eventId,
-          explicit ? "user_explicit" : "agent_inferred",
+        const { content, sourceType } = groundMemory(
+          input.content,
+          input.sourceType,
+          context.userText,
         );
+        return writeMemory(content, context.eventId, sourceType);
       },
     },
     {
       id: "memory.update",
-      name: "Memory Correction",
-      description:
-        "Correct an existing memory by id while preserving correction provenance.",
-      inputSchema: objectSchema(
-        { memoryId: { type: "string" }, content: { type: "string" } },
-        ["memoryId", "content"],
-      ),
+      name: "更正记忆",
+      description: "Correct a known memory.",
+      parameters: "memoryId:string, content:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) =>
         editMemory(stringInput(input, "memoryId"), {
           content: stringInput(input, "content"),
@@ -289,24 +230,18 @@ export function createBuiltinSkills(
     },
     {
       id: "notes.create",
-      name: "Create Note",
-      description:
-        "Persist an explicit user note, separate from inferred memory.",
-      inputSchema: objectSchema({ content: { type: "string" } }, ["content"]),
+      name: "新建笔记",
+      description: "Save an explicit note.",
+      parameters: "content:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) => createNote(stringInput(input, "content")),
     },
     {
       id: "notes.search",
-      name: "Search Notes",
-      description: "Search or list explicit persistent notes.",
-      inputSchema: objectSchema({
-        query: { type: "string" },
-        limit: { type: "number" },
-      }),
+      name: "搜索笔记",
+      description: "List or search notes.",
+      parameters: "query?:string, limit?:number",
       permission: "SAFE_READ",
-      enabled: true,
       execute: (input) =>
         searchNotes(
           typeof input.query === "string" ? input.query : "",
@@ -315,36 +250,27 @@ export function createBuiltinSkills(
     },
     {
       id: "notes.update",
-      name: "Update Note",
-      description: "Update a persistent note by id.",
-      inputSchema: objectSchema(
-        { id: { type: "string" }, content: { type: "string" } },
-        ["id", "content"],
-      ),
+      name: "修改笔记",
+      description: "",
+      parameters: "id:string, content:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) =>
         updateNote(stringInput(input, "id"), stringInput(input, "content")),
     },
     {
       id: "notes.delete",
-      name: "Delete Note",
-      description: "Delete a persistent note by id.",
-      inputSchema: objectSchema({ id: { type: "string" } }, ["id"]),
+      name: "删除笔记",
+      description: "",
+      parameters: "id:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) => deleteNote(stringInput(input, "id")),
     },
     {
       id: "tasks.agenda",
-      name: "Task Agenda",
-      description:
-        "Read one chronological agenda across pending reminders and todos, grouped as overdue, today, upcoming, or unscheduled.",
-      inputSchema: objectSchema({
-        limit: { type: "number", minimum: 1, maximum: 50 },
-      }),
+      name: "日程总览",
+      description: "Pending reminders and todos by due date.",
+      parameters: "limit?:number",
       permission: "SAFE_READ",
-      enabled: true,
       async execute(input) {
         const generatedAt = now();
         const [reminders, todos] = await Promise.all([
@@ -401,12 +327,10 @@ export function createBuiltinSkills(
     ...taskSkills("todo"),
     {
       id: "companion.status",
-      name: "Companion Status",
-      description:
-        "Read Remi's current mood, activity, energy, goal, and local interaction policies without controlling the computer.",
-      inputSchema: objectSchema({}),
+      name: "角色状态",
+      description: "Mood, activity, goal and interaction settings.",
+      parameters: "",
       permission: "SAFE_READ",
-      enabled: true,
       async execute() {
         const [petState, settings] = await Promise.all([
           getPetState(),
@@ -427,24 +351,17 @@ export function createBuiltinSkills(
     },
     {
       id: "diagnostics.runtime",
-      name: "Runtime Diagnostics",
-      description:
-        "Inspect heartbeat, scheduler, provider, memory, cooldown, and runtime state.",
-      inputSchema: objectSchema({}),
+      name: "运行诊断",
+      description: "Scheduler, model and recent errors.",
+      parameters: "",
       permission: "SAFE_READ",
-      enabled: true,
       async execute() {
         const [heartbeat, runtime, catalog] = await Promise.all([
           invoke<HeartbeatDiagnostics>("get_heartbeat_diagnostics"),
           getRuntimeOverview(),
           getProviderCatalog(),
         ]);
-        const provider = catalog.providers.find(
-          (item) => item.id === catalog.activeProviderId,
-        );
-        const model = provider?.models.find(
-          (item) => item.id === catalog.activeModelId,
-        );
+        const { provider, model } = activeSelection(catalog);
         return {
           heartbeat,
           provider: provider?.displayName,
@@ -465,60 +382,57 @@ export function createBuiltinSkills(
 }
 
 function taskSkills(kind: TaskItem["kind"]): Skill[] {
-  const label = kind === "reminder" ? "Reminder" : "Todo";
+  const label = kind === "reminder" ? "提醒" : "待办";
   return [
     {
       id: `${kind}.create`,
-      name: `Create ${label}`,
-      description: `Persist a ${kind}. Use time.calculate for elapsed durations and time.at_local for calendar phrases such as tomorrow at 9. dueAt is epoch milliseconds.`,
-      inputSchema: objectSchema(
-        { title: { type: "string" }, dueAt: { type: "number" } },
-        ["title"],
-      ),
+      name: "新建" + label,
+      description: "Resolve dueAt with a time tool.",
+      parameters:
+        kind === "reminder"
+          ? "title:string, dueAt:ms"
+          : "title:string, dueAt?:ms",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) =>
         createTaskItem(
           kind,
           stringInput(input, "title"),
-          typeof input.dueAt === "number" ? input.dueAt : undefined,
+          kind === "reminder" || input.dueAt != null
+            ? numberInput(input, "dueAt")
+            : undefined,
         ),
     },
     {
       id: `${kind}.list`,
-      name: `List ${label}s`,
-      description: `List pending ${kind}s, including due timestamps.`,
-      inputSchema: objectSchema({ includeCompleted: { type: "boolean" } }),
+      name: "列出" + label,
+      description: "Returns IDs, pending by default.",
+      parameters: "includeCompleted?:boolean",
       permission: "SAFE_READ",
-      enabled: true,
       execute: (input) => listTaskItems(kind, input.includeCompleted === true),
     },
     {
       id: `${kind}.complete`,
-      name: `Complete ${label}`,
-      description: `Mark a ${kind} done by id.`,
-      inputSchema: objectSchema({ id: { type: "string" } }, ["id"]),
+      name: "完成" + label,
+      description: "",
+      parameters: "id:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) => setTaskItemStatus(stringInput(input, "id"), "done"),
     },
     {
       id: `${kind}.cancel`,
-      name: `Cancel ${label}`,
-      description: `Cancel a ${kind} by id without erasing its history. If the user says the latest or just-created ${kind}, list pending ${kind}s first and use the matching id.`,
-      inputSchema: objectSchema({ id: { type: "string" } }, ["id"]),
+      name: "取消" + label,
+      description: "Keep history. List first to identify the correct ID.",
+      parameters: "id:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) =>
         setTaskItemStatus(stringInput(input, "id"), "cancelled"),
     },
     {
       id: `${kind}.delete`,
-      name: `Delete ${label}`,
-      description: `Permanently delete a ${kind} by id.`,
-      inputSchema: objectSchema({ id: { type: "string" } }, ["id"]),
+      name: "删除" + label,
+      description: "Permanent deletion.",
+      parameters: "id:string",
       permission: "LOCAL_WRITE",
-      enabled: true,
       execute: (input) => deleteTaskItem(stringInput(input, "id")),
     },
   ];

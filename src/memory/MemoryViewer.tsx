@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   archiveMemory,
   consolidateMemories,
@@ -16,496 +16,384 @@ import type {
   MemoryStatus,
   MemoryViewerSnapshot,
 } from "./types";
+import { Icon } from "../settings/controls";
 
-type FilterValue<T extends string> = T | "all";
-
-type EditDraft = {
-  content: string;
-  kind: MemoryKind;
-  importance: number;
-  confidence: number;
+const kinds = {
+  semantic: "事实与偏好",
+  episodic: "经历",
+  relationship: "关系",
 };
+const statuses = {
+  active: "使用中",
+  archived: "已归档",
+  outdated: "已过期",
+  merged: "已合并",
+};
+const date = (timestamp?: number) =>
+  timestamp ? new Date(timestamp).toLocaleString() : "—";
+const empty: MemoryViewerSnapshot = {
+  memories: [],
+  operations: [],
+  counts: { active: 0, archived: 0, outdated: 0, merged: 0, total: 0 },
+  policyVersion: "",
+};
+
+function Metadata({ detail }: { detail: MemoryDetail }) {
+  const { memory: m, relations } = detail;
+  return (
+    <details>
+      <summary>来源与关联</summary>
+      <dl>
+        <dt>来源</dt>
+        <dd>
+          {m.sourceType ?? "未知"} · {m.sourceRef ?? "—"}
+        </dd>
+        <dt>重要度 / 置信度</dt>
+        <dd>
+          {m.importance.toFixed(2)} / {m.confidence.toFixed(2)}
+        </dd>
+        <dt>创建于</dt>
+        <dd>{date(m.createdAt)}</dd>
+        <dt>更新于</dt>
+        <dd>{date(m.updatedAt)}</dd>
+        <dt>有效期</dt>
+        <dd>
+          {date(m.validFrom)} 至 {date(m.validTo)}
+        </dd>
+        <dt>关联</dt>
+        <dd>
+          {relations.length
+            ? relations.map((r) => (
+                <div key={r.sourceId + r.targetId + r.relation}>
+                  {r.sourceId.slice(0, 8)} · {r.relation} →{" "}
+                  {r.targetId.slice(0, 8)}
+                </div>
+              ))
+            : "无"}
+        </dd>
+      </dl>
+    </details>
+  );
+}
 
 export function MemoryViewer({
   onError,
-  onChanged,
   previewMode = false,
 }: {
   onError: (message?: string) => void;
-  onChanged: () => void;
   previewMode?: boolean;
 }) {
-  const [kind, setKind] = useState<FilterValue<MemoryKind>>("all");
-  const [status, setStatus] = useState<FilterValue<MemoryStatus>>("all");
+  const [kind, setKind] = useState<MemoryKind | "">("");
+  const [status, setStatus] = useState<MemoryStatus | "">("");
   const [query, setQuery] = useState("");
-  const [activeQuery, setActiveQuery] = useState("");
+  const [filter, setFilter] = useState("");
   const [snapshot, setSnapshot] = useState<MemoryViewerSnapshot>();
+  const [selected, setSelected] = useState<string>();
   const [detail, setDetail] = useState<MemoryDetail>();
-  const [editDraft, setEditDraft] = useState<EditDraft>();
+  const [edit, setEdit] = useState<Memory>();
+  const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  const refresh = useCallback(async () => {
-    if (previewMode) {
-      setSnapshot(PREVIEW_SNAPSHOT);
-      return;
-    }
-    try {
-      const next = await getMemoryViewer({
-        kind: kind === "all" ? undefined : kind,
-        status: status === "all" ? undefined : status,
-        query: activeQuery || undefined,
-      });
-      setSnapshot(next);
-      if (detail && !next.memories.some(({ id }) => id === detail.memory.id)) {
-        setDetail(undefined);
-        setEditDraft(undefined);
-      }
-    } catch (error) {
-      onError(readError(error));
-    }
-  }, [activeQuery, detail, kind, onError, previewMode, status]);
+  const [revision, refresh] = useState(0);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  async function selectMemory(memory: Memory) {
-    onError(undefined);
-    try {
-      setDetail(await getMemoryDetail(memory.id));
-      setEditDraft(undefined);
-    } catch (error) {
-      onError(readError(error));
+    if (previewMode) {
+      setSnapshot(empty);
+      return;
     }
-  }
+    let current = true;
+    void getMemoryViewer(
+      {
+        kind: kind || undefined,
+        status: status || undefined,
+        query: filter || undefined,
+      },
+      40,
+    ).then(
+      (next) => {
+        if (!current) return;
+        setSnapshot(next);
+        setSelected((id) =>
+          next.memories.some((m) => m.id === id) ? id : undefined,
+        );
+      },
+      (e) => {
+        if (current) onError(String(e));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [filter, kind, onError, previewMode, revision, status]);
 
-  async function afterMutation(memoryId?: string) {
-    await refresh();
-    if (memoryId) setDetail(await getMemoryDetail(memoryId));
-    onChanged();
-  }
+  useEffect(() => {
+    setDetail(undefined);
+    setEdit(undefined);
+    setDeleting(false);
+    if (!selected) return;
+    let current = true;
+    void getMemoryDetail(selected).then(
+      (next) => {
+        if (current) setDetail(next);
+      },
+      (e) => {
+        if (current) onError(String(e));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [selected, revision, onError]);
 
-  async function runMutation(
-    action: () => Promise<unknown>,
-    memoryId?: string,
-  ) {
+  async function mutate(action: () => Promise<unknown>, close = false) {
     setBusy(true);
-    onError(undefined);
+    onError();
     try {
       await action();
-      await afterMutation(memoryId);
-    } catch (error) {
-      onError(readError(error));
+      if (close) setSelected(undefined);
+      refresh((v) => v + 1);
+    } catch (e) {
+      onError(String(e));
     } finally {
       setBusy(false);
     }
   }
-
-  function submitSearch(event: FormEvent) {
-    event.preventDefault();
-    setActiveQuery(query.trim());
-  }
-
-  function beginEdit(memory: Memory) {
-    setEditDraft({
-      content: memory.content,
-      kind: memory.kind,
-      importance: memory.importance,
-      confidence: memory.confidence,
-    });
-  }
-
-  async function saveEdit() {
-    if (!detail || !editDraft) return;
-    await runMutation(
-      () => editMemory(detail.memory.id, editDraft),
-      detail.memory.id,
-    );
-    setEditDraft(undefined);
-  }
-
-  async function trulyDelete(memory: Memory) {
-    if (
-      !window.confirm(
-        "Delete this long-term memory permanently? This cannot be undone.",
-      )
-    ) {
-      return;
-    }
-    await runMutation(() => deleteMemory(memory.id));
-    setDetail(undefined);
-    setEditDraft(undefined);
-  }
-
   const counts = snapshot?.counts;
-
+  const m = detail?.memory;
   return (
-    <section className="settings-section memory-inspector">
-      <div className="section-heading">
-        <div>
-          <h2>Memory</h2>
-          <p>Inspect and correct what Remi remembers. No LLM is used here.</p>
-        </div>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void runMutation(() => consolidateMemories()).then(() =>
-              setDetail(undefined),
-            )
-          }
-        >
-          Consolidate
-        </button>
-      </div>
-
-      <div className="memory-counts" aria-label="Memory status counts">
-        <Count label="Active" value={counts?.active} />
-        <Count label="Outdated" value={counts?.outdated} />
-        <Count label="Archived" value={counts?.archived} />
-        <Count label="Total" value={counts?.total} />
-      </div>
-
-      <form className="memory-search" onSubmit={submitSearch}>
+    <>
+      <form
+        className="memory-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setFilter(query.trim());
+        }}
+      >
         <input
           type="search"
+          aria-label="搜索记忆"
+          placeholder="搜索记忆…"
+          maxLength={500}
           value={query}
-          placeholder="Search memories…"
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            if (!e.target.value) setFilter("");
+          }}
         />
-        <button type="submit">Search</button>
-        {activeQuery && (
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => {
-              setQuery("");
-              setActiveQuery("");
-            }}
-          >
-            Clear
-          </button>
-        )}
-      </form>
-
-      <div className="memory-filters">
-        <label>
-          Type
-          <select
-            value={kind}
-            onChange={(event) =>
-              setKind(event.target.value as FilterValue<MemoryKind>)
-            }
-          >
-            <option value="all">All</option>
-            <option value="semantic">Semantic</option>
-            <option value="episodic">Episodic</option>
-            <option value="relationship">Relationship</option>
-          </select>
-        </label>
-        <label>
-          Status
-          <select
-            value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as FilterValue<MemoryStatus>)
-            }
-          >
-            <option value="all">All</option>
-            <option value="active">Active</option>
-            <option value="outdated">Outdated</option>
-            <option value="archived">Archived</option>
-            <option value="merged">Merged</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="memory-inspector-grid">
-        <div className="memory-list" aria-label="Long-term memories">
-          {(snapshot?.memories ?? []).map((memory) => (
-            <button
-              type="button"
-              className={`memory-row ${
-                detail?.memory.id === memory.id ? "selected" : ""
-              }`}
-              key={memory.id}
-              onClick={() => void selectMemory(memory)}
-            >
-              <header>
-                <span>{memory.kind}</span>
-                <span className={`memory-status ${memory.status}`}>
-                  {memory.status}
-                </span>
-                {memory.pinned && <span className="memory-pin">Pinned</span>}
-              </header>
-              <p>{memory.content}</p>
-              <footer>
-                Source: {memory.sourceType ?? "unknown"} · importance{" "}
-                {memory.importance.toFixed(2)} · confidence{" "}
-                {memory.confidence.toFixed(2)}
-              </footer>
-              <small>
-                Created {formatDate(memory.createdAt)} · Updated{" "}
-                {formatDate(memory.updatedAt)}
-              </small>
-            </button>
+        <button className="primary">搜索</button>
+        <select
+          aria-label="记忆类型"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as typeof kind)}
+        >
+          <option value="">全部类型</option>
+          {Object.entries(kinds).map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
           ))}
-          {snapshot?.memories.length === 0 && (
-            <p className="settings-note">No memories match this filter.</p>
-          )}
-        </div>
-
-        <div className="memory-detail" aria-live="polite">
-          {!detail && (
-            <p className="settings-note">
-              Select a memory to view provenance, relations, and controls.
+        </select>
+        <select
+          aria-label="记忆状态"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as typeof status)}
+        >
+          <option value="">全部状态 · {counts?.total ?? 0}</option>
+          {Object.entries(statuses).map(([v, label]) => (
+            <option key={v} value={v}>
+              {label} · {counts?.[v as MemoryStatus] ?? 0}
+            </option>
+          ))}
+        </select>
+      </form>
+      {snapshot &&
+        (snapshot.memories.length === 0 ? (
+          <div className="empty">
+            <Icon name="book" size={36} />
+            <h3>{counts?.total ? "没有符合条件的记忆" : "还没有长期记忆"}</h3>
+            <p>
+              {counts?.total
+                ? "试试其他关键词或筛选条件。"
+                : "聊天时可以说「记住，我喜欢清淡的咖啡」。"}
             </p>
-          )}
-          {detail && (
-            <>
-              <div className="memory-detail-heading">
-                <strong>Memory Detail</strong>
-                <span className={`memory-status ${detail.memory.status}`}>
-                  {detail.memory.status}
-                </span>
-              </div>
-
-              {editDraft ? (
-                <div className="memory-edit-form">
-                  <label>
-                    Content
-                    <textarea
-                      value={editDraft.content}
-                      onChange={(event) =>
-                        setEditDraft({
-                          ...editDraft,
-                          content: event.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Type
-                    <select
-                      value={editDraft.kind}
-                      onChange={(event) =>
-                        setEditDraft({
-                          ...editDraft,
-                          kind: event.target.value as MemoryKind,
-                        })
-                      }
-                    >
-                      <option value="semantic">Semantic</option>
-                      <option value="episodic">Episodic</option>
-                      <option value="relationship">Relationship</option>
-                    </select>
-                  </label>
-                  <div className="memory-score-grid">
-                    <label>
-                      Importance
-                      <input
-                        type="number"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={editDraft.importance}
-                        onChange={(event) =>
-                          setEditDraft({
-                            ...editDraft,
-                            importance: Number(event.target.value),
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Confidence
-                      <input
-                        type="number"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={editDraft.confidence}
-                        onChange={(event) =>
-                          setEditDraft({
-                            ...editDraft,
-                            confidence: Number(event.target.value),
-                          })
-                        }
-                      />
-                    </label>
-                  </div>
-                  <div className="memory-actions">
-                    <button
-                      type="button"
-                      disabled={busy || !editDraft.content.trim()}
-                      onClick={() => void saveEdit()}
-                    >
-                      Save Correction
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => setEditDraft(undefined)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <p className="memory-detail-content">{detail.memory.content}</p>
-              )}
-
-              <dl className="memory-metadata">
-                <dt>Type</dt>
-                <dd>{detail.memory.kind}</dd>
-                <dt>Source</dt>
-                <dd>{detail.memory.sourceType ?? "unknown"}</dd>
-                <dt>Source event</dt>
-                <dd>{detail.memory.sourceRef ?? "—"}</dd>
-                <dt>Importance</dt>
-                <dd>{detail.memory.importance.toFixed(2)}</dd>
-                <dt>Confidence</dt>
-                <dd>{detail.memory.confidence.toFixed(2)}</dd>
-                <dt>Created</dt>
-                <dd>{formatDate(detail.memory.createdAt)}</dd>
-                <dt>Updated</dt>
-                <dd>{formatDate(detail.memory.updatedAt)}</dd>
-                <dt>Valid from</dt>
-                <dd>{formatOptionalDate(detail.memory.validFrom)}</dd>
-                <dt>Valid to</dt>
-                <dd>{formatOptionalDate(detail.memory.validTo)}</dd>
-              </dl>
-
-              <div className="memory-relations">
-                <strong>Relations</strong>
-                {detail.relations.map((relation) => (
-                  <span
-                    key={`${relation.sourceId}-${relation.targetId}-${relation.relation}`}
-                  >
-                    {shortId(relation.sourceId)}{" "}
-                    {relation.relation.replace("_", " ")} →{" "}
-                    {shortId(relation.targetId)}
-                  </span>
-                ))}
-                {detail.relations.length === 0 && <span>None</span>}
-              </div>
-
-              <div className="memory-actions">
+          </div>
+        ) : (
+          <div className="group memory-list">
+            {snapshot.memories.map((item) => (
+              <article key={item.id}>
                 <button
-                  type="button"
+                  className="memory-entry"
                   disabled={busy}
-                  onClick={() => beginEdit(detail.memory)}
-                >
-                  Edit
-                </button>
-                {detail.memory.status === "active" && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void runMutation(
-                        () => archiveMemory(detail.memory.id),
-                        detail.memory.id,
-                      )
-                    }
-                  >
-                    Archive
-                  </button>
-                )}
-                {detail.memory.status === "archived" && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void runMutation(
-                        () => restoreMemory(detail.memory.id),
-                        detail.memory.id,
-                      )
-                    }
-                  >
-                    Restore
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={busy || detail.memory.pinned}
-                  title={detail.memory.pinned ? "Already pinned" : undefined}
+                  aria-expanded={selected === item.id}
                   onClick={() =>
-                    void runMutation(
-                      () => pinMemory(detail.memory.id),
-                      detail.memory.id,
-                    )
+                    setSelected(selected === item.id ? undefined : item.id)
                   }
                 >
-                  {detail.memory.pinned ? "Pinned" : "Pin"}
+                  <div>
+                    <small>
+                      {kinds[item.kind]} · {statuses[item.status]}{" "}
+                      {item.pinned && " · 已置顶"}
+                    </small>
+                    <p>{item.content}</p>
+                  </div>
+                  <Icon
+                    name={item.id === selected ? "down" : "right"}
+                    size={16}
+                  />
                 </button>
-                <button
-                  type="button"
-                  className="danger-text"
-                  disabled={busy}
-                  onClick={() => void trulyDelete(detail.memory)}
-                >
-                  Delete
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div className="memory-trace">
-        <h3>Recent Memory Operations</h3>
-        {(snapshot?.operations ?? []).slice(0, 40).map((operation) => (
-          <div key={operation.id}>
-            <time>{formatTime(operation.timestamp)}</time>
-            <strong>{operation.operation}</strong>
-            <span>{operation.reasonLabel ?? "unspecified"}</span>
-            <code>
-              {operation.memoryId ? shortId(operation.memoryId) : "—"}
-            </code>
+                {detail && m && m.id === item.id && selected === item.id && (
+                  <fieldset disabled={busy} className="memory-detail">
+                    {edit ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const { content, kind, importance, confidence } =
+                            edit;
+                          void mutate(() =>
+                            editMemory(m.id, {
+                              content,
+                              kind,
+                              importance,
+                              confidence,
+                            }),
+                          );
+                        }}
+                      >
+                        <textarea
+                          aria-label="记忆内容"
+                          value={edit.content}
+                          required
+                          onChange={(e) =>
+                            setEdit({ ...edit, content: e.target.value })
+                          }
+                        />
+                        <div className="inline">
+                          <label>
+                            类型
+                            <select
+                              value={edit.kind}
+                              onChange={(e) =>
+                                setEdit({
+                                  ...edit,
+                                  kind: e.target.value as MemoryKind,
+                                })
+                              }
+                            >
+                              {Object.entries(kinds).map(([k, v]) => (
+                                <option key={k} value={k}>
+                                  {v}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          {(["importance", "confidence"] as const).map((k) => (
+                            <label key={k}>
+                              {k === "importance" ? "重要度" : "置信度"}
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                max="1"
+                                required
+                                value={edit[k]}
+                                onChange={(e) =>
+                                  setEdit({
+                                    ...edit,
+                                    [k]: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </label>
+                          ))}
+                        </div>
+                        <div className="inline">
+                          <button
+                            className="primary"
+                            disabled={!edit.content.trim()}
+                          >
+                            保存更正
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEdit(undefined)}
+                          >
+                            取消
+                          </button>
+                        </div>
+                      </form>
+                    ) : deleting ? (
+                      <div className="inline">
+                        <strong>永久删除这条记忆？</strong>
+                        <button onClick={() => setDeleting(false)}>取消</button>
+                        <button
+                          className="danger-text"
+                          onClick={() =>
+                            void mutate(() => deleteMemory(m.id), true)
+                          }
+                        >
+                          确认删除
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline">
+                        <button onClick={() => setEdit(m)}>编辑</button>
+                        <button
+                          disabled={m.pinned}
+                          onClick={() => void mutate(() => pinMemory(m.id))}
+                        >
+                          {m.pinned ? "已置顶" : "置顶"}
+                        </button>
+                        {m.status === "active" && (
+                          <button
+                            onClick={() =>
+                              void mutate(() => archiveMemory(m.id))
+                            }
+                          >
+                            归档
+                          </button>
+                        )}
+                        {m.status === "archived" && (
+                          <button
+                            onClick={() =>
+                              void mutate(() => restoreMemory(m.id))
+                            }
+                          >
+                            恢复
+                          </button>
+                        )}
+                        <button
+                          className="danger-text"
+                          onClick={() => setDeleting(true)}
+                        >
+                          删除
+                        </button>
+                      </div>
+                    )}
+                    <Metadata detail={detail} />
+                  </fieldset>
+                )}
+              </article>
+            ))}
           </div>
         ))}
-      </div>
-    </section>
+      <details className="group">
+        <summary>
+          整理与操作记录<span>{counts?.active ?? 0} 条使用中</span>
+        </summary>
+        <div className="details-body">
+          <button
+            disabled={!counts?.active || busy}
+            onClick={() => void mutate(consolidateMemories, true)}
+          >
+            合并重复记忆
+          </button>
+          {snapshot?.operations.map((op) => (
+            <p key={op.id}>
+              <time>{date(op.timestamp)}</time> · {op.operation} ·{" "}
+              {op.reasonLabel} <code>{op.memoryId?.slice(0, 8)}</code>
+            </p>
+          ))}
+        </div>
+      </details>
+    </>
   );
-}
-
-const PREVIEW_SNAPSHOT: MemoryViewerSnapshot = {
-  memories: [],
-  relations: [],
-  operations: [],
-  counts: { active: 0, outdated: 0, archived: 0, merged: 0, total: 0 },
-  policyVersion: "evolving-memory-v1",
-};
-
-function Count({ label, value }: { label: string; value?: number }) {
-  return (
-    <div>
-      <span>{label}</span>
-      <strong>{value ?? "…"}</strong>
-    </div>
-  );
-}
-
-function readError(error: unknown) {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function shortId(value: string) {
-  return value.slice(0, 8);
-}
-
-function formatDate(value: number) {
-  return new Date(value).toLocaleString();
-}
-
-function formatOptionalDate(value?: number) {
-  return value ? formatDate(value) : "—";
-}
-
-function formatTime(value: number) {
-  return new Date(value).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }

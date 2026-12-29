@@ -13,10 +13,10 @@ import { PROFILE_IMPORTED } from "../windows/events";
 
 export function ProfileControls({
   onError,
-  onImported,
+  previewMode = false,
 }: {
   onError: (message?: string) => void;
-  onImported: () => void;
+  previewMode?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [profileJson, setProfileJson] = useState<string>();
@@ -62,7 +62,7 @@ export function ProfileControls({
     if (!profileJson || !preview) return;
     if (
       !window.confirm(
-        `Replace the current Remi profile with ${preview.agentName}? A local backup will be created first.`,
+        `用 ${preview.agentName} 的档案替换当前档案？将先在本机备份。`,
       )
     ) {
       return;
@@ -74,7 +74,6 @@ export function ProfileControls({
       setImportResult(result);
       setProfileJson(undefined);
       setPreview(undefined);
-      onImported();
       await Promise.all([
         emitTo("pet-window", PROFILE_IMPORTED),
         emitTo("settings-window", PROFILE_IMPORTED),
@@ -88,29 +87,24 @@ export function ProfileControls({
 
   return (
     <div className="profile-controls">
-      <div className="section-heading">
-        <div>
-          <h3>Companion Profile</h3>
-          <p>
-            Back up identity, SOUL, memories, relationships, behavior, and Pet
-            preference. Provider secrets are never included.
-          </p>
-        </div>
-      </div>
+      <p>
+        档案包含性格、长期记忆、关系和偏好，不包含 API
+        Key。导入前会先备份当前档案。
+      </p>
       <div className="profile-actions">
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || previewMode}
           onClick={() => void exportProfile()}
         >
-          Export Profile
+          导出档案
         </button>
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || previewMode}
           onClick={() => inputRef.current?.click()}
         >
-          Import Profile
+          导入档案
         </button>
         <input
           ref={inputRef}
@@ -123,43 +117,39 @@ export function ProfileControls({
 
       {exportResult && (
         <p className="profile-result">
-          Exported a readable profile to <code>{exportResult.path}</code>
+          档案已导出到 <code>{exportResult.path}</code>
         </p>
       )}
 
       {preview && (
         <div className="profile-preview">
-          <strong>Import preview</strong>
+          <strong>预览档案</strong>
           <dl>
-            <dt>Agent</dt>
+            <dt>名字</dt>
             <dd>{preview.agentName}</dd>
-            <dt>SOUL version</dt>
+            <dt>性格版本</dt>
             <dd>{preview.soulVersion}</dd>
-            <dt>Memories</dt>
+            <dt>记忆条数</dt>
             <dd>{preview.memoryCount}</dd>
-            <dt>Relationship state</dt>
+            <dt>关系记忆</dt>
             <dd>
               {preview.relationshipAvailable
-                ? `Available (${preview.relationshipMemoryCount})`
-                : "Not available"}
+                ? `已有（${preview.relationshipMemoryCount}）`
+                : "暂无"}
             </dd>
-            <dt>Pet preference</dt>
+            <dt>角色包</dt>
             <dd>{preview.activePetPackId}</dd>
-            <dt>Backend reference</dt>
-            <dd>{preview.provider.modelName ?? "None"}</dd>
+            <dt>参考模型</dt>
+            <dd>{preview.provider.modelName ?? "无"}</dd>
           </dl>
-          <p>
-            Import replaces the current portable profile only. Local Provider
-            configuration, API keys, recent conversation, position, and traces
-            remain unchanged.
-          </p>
+          <p>当前模型、密钥、近期对话、位置和日志保持不变。</p>
           <div className="profile-actions">
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || previewMode}
               onClick={() => void replaceProfile()}
             >
-              Replace Current Profile
+              替换当前档案
             </button>
             <button
               type="button"
@@ -169,7 +159,7 @@ export function ProfileControls({
                 setPreview(undefined);
               }}
             >
-              Cancel
+              取消
             </button>
           </div>
         </div>
@@ -177,7 +167,7 @@ export function ProfileControls({
 
       {importResult && (
         <p className="profile-result">
-          Imported {importResult.preview.agentName}. Previous profile backup:{" "}
+          已导入 {importResult.preview.agentName}，原档案备份在{" "}
           <code>{importResult.backupPath}</code>
         </p>
       )}

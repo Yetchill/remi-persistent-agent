@@ -12,7 +12,7 @@ export type ModelConfig = {
 export type ProviderConfig = {
   id: string;
   displayName: string;
-  type: "openai-compatible";
+  type: "openai-compatible" | "codex";
   baseUrl: string;
   enabled: boolean;
   credentialConfigured: boolean;
@@ -26,9 +26,20 @@ export type ProviderCatalog = {
   activeModelId?: string;
 };
 
-export type ProviderPreset = "openai" | "deepseek" | "qwen" | "kimi" | "custom";
+export function activeSelection(catalog: ProviderCatalog) {
+  const provider = catalog.providers.find(
+    (item) => item.id === catalog.activeProviderId,
+  );
+  const model = provider?.models.find(
+    (item) => item.id === catalog.activeModelId,
+  );
+  return { provider, model };
+}
 
-const PRESETS: Record<
+export type ProviderPreset =
+  "openai" | "deepseek" | "qwen" | "kimi" | "custom" | "codex";
+
+export const PRESETS: Record<
   ProviderPreset,
   { displayName: string; baseUrl: string }
 > = {
@@ -39,7 +50,8 @@ const PRESETS: Record<
     baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",
   },
   kimi: { displayName: "Kimi", baseUrl: "https://api.moonshot.cn/v1" },
-  custom: { displayName: "Custom Provider", baseUrl: "https://example.com/v1" },
+  codex: { displayName: "Codex", baseUrl: "" },
+  custom: { displayName: "自定义接口", baseUrl: "" },
 };
 
 export const PROVIDER_CATALOG_CHANGED = "provider-catalog-changed";
@@ -51,7 +63,7 @@ export function createProviderFromPreset(
   return {
     id: crypto.randomUUID(),
     displayName: values.displayName,
-    type: "openai-compatible",
+    type: preset === "codex" ? "codex" : "openai-compatible",
     baseUrl: values.baseUrl,
     enabled: true,
     credentialConfigured: false,
@@ -122,13 +134,48 @@ export function setActiveModel(providerId: string, modelId: string) {
   );
 }
 
-export function enabledModels(catalog?: ProviderCatalog) {
-  if (!catalog) return [];
-  return catalog.providers.flatMap((provider) =>
-    provider.enabled
-      ? provider.models
-          .filter((model) => model.enabled)
-          .map((model) => ({ provider, model }))
-      : [],
-  );
+export type RemoteModel = { id: string; name: string; isDefault: boolean };
+export type ModelDirectory = {
+  status: "api" | "chatgpt" | "signed-out" | "other" | "missing";
+  models: RemoteModel[];
+};
+
+export async function discoverModels(
+  provider: Pick<ProviderConfig, "id" | "type" | "baseUrl">,
+  key: string,
+  login = false,
+): Promise<ModelDirectory> {
+  if (provider.type === "codex")
+    return invoke<ModelDirectory>("codex_models", { login });
+  const models = await invoke<RemoteModel[]>("list_provider_models", {
+    providerId: provider.id,
+    baseUrl: provider.baseUrl.trim(),
+    apiKey: key.trim() || undefined,
+  });
+  return { status: "api", models };
+}
+
+export function cancelCodexLogin() {
+  return invoke<void>("cancel_codex_login");
+}
+
+export function appendModels(
+  saved: ModelConfig[],
+  additions: RemoteModel[],
+): ModelConfig[] {
+  const known = new Set(saved.map((m) => m.modelId.trim()));
+  const combined = [...saved];
+  for (const item of additions) {
+    const modelId = item.id.trim();
+    if (!modelId || known.has(modelId)) continue;
+    known.add(modelId);
+    combined.push({
+      id: crypto.randomUUID(),
+      modelId,
+      displayName: item.name.trim() || modelId,
+      enabled: true,
+      persisted: false,
+    });
+  }
+  return combined;
 }

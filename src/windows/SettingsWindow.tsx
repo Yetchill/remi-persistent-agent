@@ -1,18 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useEffect, useState } from "react";
-import { ModelSelector } from "../providers/ModelSelector";
+import { useEffect, useRef, useState } from "react";
 import {
   getProviderCatalog,
   PROVIDER_CATALOG_CHANGED,
   type ProviderCatalog,
 } from "../providers/config";
-import type { PetState } from "../pet/petState";
+import { getPetState, updatePetState } from "../pet/petState";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import {
   DEFAULT_SETTINGS,
   getAppSettings,
+  updateAppSettings,
   type AppSettings,
 } from "../settings/settings";
 import {
@@ -20,116 +20,135 @@ import {
   PROFILE_IMPORTED,
   SETTINGS_CHANGED,
 } from "./events";
-
-const EMPTY_PET_STATE: PetState = {
-  energy: 100,
-  boredom: 0,
-  mood: "neutral",
-  activity: "idle",
-  x: 0,
-  y: 0,
-  opacity: 1,
-};
+import { subscriptions } from "./subscriptions";
 
 export function SettingsWindow({ preview = false }: { preview?: boolean }) {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [petState, setPetState] = useState<PetState>(EMPTY_PET_STATE);
+  const [opacity, setOpacity] = useState(1);
   const [catalog, setCatalog] = useState<ProviderCatalog>({ providers: [] });
-  const [error, setError] = useState<string>();
+  const [error, onError] = useState<string>();
+  const [visible, setVisible] = useState(preview);
+  const [loaded, setLoaded] = useState(preview);
+  const writes = useRef(Promise.resolve());
+
+  function close() {
+    if (preview) return;
+    void invoke("hide_current_window")
+      .then(() => setVisible(false))
+      .catch((e) => onError(String(e)));
+  }
 
   useEffect(() => {
     if (preview) return;
+    const current = getCurrentWindow();
+    const { track, dispose } = subscriptions();
+    let active = true;
     const refresh = () =>
       void Promise.all([
         getAppSettings(),
-        invoke<PetState>("get_pet_state"),
+        getPetState(),
         getProviderCatalog(),
       ]).then(
-        ([savedSettings, savedPetState, savedCatalog]) => {
-          setSettings(savedSettings);
-          setPetState(savedPetState);
-          setCatalog(savedCatalog);
+        ([next, pet, providers]) => {
+          if (!active) return;
+          setSettings(next);
+          setOpacity(pet.opacity);
+          setCatalog(providers);
+          setLoaded(true);
         },
-        (caught: unknown) => setError(String(caught)),
+        (e) => onError(String(e)),
       );
     refresh();
-    const unlisteners: Array<() => void> = [];
-    let disposed = false;
-    const track = (promise: Promise<() => void>) =>
-      void promise.then((unlisten) =>
-        disposed ? unlisten() : unlisteners.push(unlisten),
-      );
-    track(
-      listen<ProviderCatalog>(PROVIDER_CATALOG_CHANGED, (event) => {
-        setCatalog(event.payload);
+    track(() =>
+      listen<ProviderCatalog>(PROVIDER_CATALOG_CHANGED, (e) =>
+        setCatalog(e.payload),
+      ),
+    );
+    track(() =>
+      listen<AppSettings>(SETTINGS_CHANGED, (e) => setSettings(e.payload)),
+    );
+    track(() => listen(PROFILE_IMPORTED, refresh));
+    track(() =>
+      current.onCloseRequested((e) => {
+        e.preventDefault();
+        close();
       }),
     );
-    track(
-      listen<AppSettings>(SETTINGS_CHANGED, (event) => {
-        setSettings(event.payload);
+    track(() =>
+      current.onFocusChanged((e) => {
+        if (e.payload) setVisible(true);
       }),
     );
-    track(listen(PROFILE_IMPORTED, refresh));
-    track(
-      getCurrentWindow().onCloseRequested((event) => {
-        event.preventDefault();
-        void invoke("hide_current_window");
-      }),
-    );
+    void current.isVisible().then((open) => {
+      if (active && open) setVisible(true);
+    });
     return () => {
-      disposed = true;
-      unlisteners.forEach((unlisten) => unlisten());
+      active = false;
+      dispose();
     };
   }, [preview]);
 
-  function applySettings(next: AppSettings) {
-    setSettings(next);
-    void emitTo("pet-window", SETTINGS_CHANGED, next).catch((caught) =>
-      setError(String(caught)),
-    );
-    void emitTo("chat-bubble-window", SETTINGS_CHANGED, next).catch((caught) =>
-      setError(String(caught)),
-    );
+  function save(patch: Partial<AppSettings>) {
+    onError(undefined);
+    setSettings((current) => ({ ...current, ...patch }));
+    if (preview) return;
+    // Serialize rapid input and merge only the edited fields with the latest cross-window state.
+    writes.current = writes.current
+      .then(async () => {
+        const next = await updateAppSettings({
+          ...(await getAppSettings()),
+          ...patch,
+        });
+        await Promise.all(
+          ["pet-window", "chat-bubble-window"].map((label) =>
+            emitTo(label, SETTINGS_CHANGED, next),
+          ),
+        );
+      })
+      .catch(async (e) => {
+        onError(String(e));
+        setSettings(await getAppSettings().catch(() => settings));
+      });
   }
 
-  function applyPetState(next: PetState) {
-    setPetState(next);
-    void emitTo("pet-window", PET_STATE_CHANGED, next).catch((caught) =>
-      setError(String(caught)),
-    );
+  function changeOpacity(value: number) {
+    setOpacity(value);
+    if (preview) return;
+    writes.current = writes.current
+      .then(async () => {
+        const pet = await updatePetState({ opacity: value });
+        await emitTo("pet-window", PET_STATE_CHANGED, pet);
+      })
+      .catch((e) => {
+        onError(String(e));
+        setOpacity(opacity);
+      });
   }
 
   return (
     <main className="settings-window-shell">
-      <header className="settings-window-header" data-tauri-drag-region>
-        <strong data-tauri-drag-region>Remi Settings</strong>
-        <div className="settings-header-actions">
-          <ModelSelector
-            compact
-            catalog={catalog}
-            onChange={setCatalog}
-            onError={setError}
-          />
-          <button
-            type="button"
-            aria-label="Close Settings"
-            onClick={() => void invoke("hide_current_window")}
-          >
+      {loaded && (
+        <SettingsPanel
+          settings={settings}
+          save={save}
+          opacity={opacity}
+          onOpacity={changeOpacity}
+          catalog={catalog}
+          onCatalogChange={setCatalog}
+          onError={onError}
+          previewMode={preview}
+          visible={visible}
+          close={close}
+        />
+      )}
+      {error && (
+        <div className="error-message" role="alert">
+          <span>{error}</span>
+          <button onClick={() => onError(undefined)} aria-label="关闭提示">
             ×
           </button>
         </div>
-      </header>
-      <SettingsPanel
-        settings={settings}
-        petState={petState}
-        catalog={catalog}
-        onSettingsChange={applySettings}
-        onPetStateChange={applyPetState}
-        onCatalogChange={setCatalog}
-        onError={preview ? () => undefined : setError}
-        previewMode={preview}
-      />
-      {error && <p className="settings-window-error">{error}</p>}
+      )}
     </main>
   );
 }

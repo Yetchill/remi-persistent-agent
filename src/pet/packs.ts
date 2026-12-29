@@ -1,9 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { REMI_HANFU_ASSET_BY_FILENAME } from "./assets";
+export { BUILTIN_PET_PACK_ID } from "./assets";
 import type { PetVisualState } from "./animation";
 
-export const BUILTIN_PET_PACK_ID = "remi-hanfu-v1";
 export const PET_PACK_CHANGED_EVENT = "pet-pack-changed";
 
 export type PetPackSource = "builtin" | "imported";
@@ -68,12 +67,6 @@ export function frameFilesForState(
 }
 
 async function resolveFrame(pack: PetPack, filename: string) {
-  if (pack.source === "builtin") {
-    return (
-      REMI_HANFU_ASSET_BY_FILENAME[filename] ??
-      REMI_HANFU_ASSET_BY_FILENAME[pack.states.idle?.[0] ?? "idle_1.png"]
-    );
-  }
   if (!pack.rootPath) {
     throw new Error(`Imported Pet Pack '${pack.id}' has no asset root`);
   }
@@ -90,6 +83,7 @@ async function resolveFrame(pack: PetPack, filename: string) {
 
 /** Resolves bundled imports or scoped app-data asset URLs for the renderer. */
 export async function resolvePetPack(pack: PetPack): Promise<ResolvedPetPack> {
+  if (pack.source === "builtin") return { ...pack, allFrames: [] };
   const filenames = [
     ...new Set([
       ...Object.values(pack.states).flat(),
@@ -128,12 +122,7 @@ export async function resolvePetPack(pack: PetPack): Promise<ResolvedPetPack> {
     ...pack,
     states,
     suggestedLoops,
-    allFrames: [
-      ...new Set([
-        ...Object.values(states).flat(),
-        ...Object.values(suggestedLoops).flat(),
-      ]),
-    ],
+    allFrames: resolvedUrls,
   };
 }
 

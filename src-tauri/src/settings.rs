@@ -102,6 +102,7 @@ pub fn update_app_settings(
         .database
         .save_app_settings(&settings)
         .map_err(|error| error.to_string())?;
+    state.heartbeat.wake.notify();
     Ok(settings)
 }
 

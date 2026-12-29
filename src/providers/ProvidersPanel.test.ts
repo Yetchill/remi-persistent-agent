@@ -43,3 +43,19 @@ describe("Provider draft reconciliation", () => {
     expect(reconcileProviderCatalogDraft(stale, saved, false)).toBe(saved);
   });
 });
+
+it("keeps a separate dirty provider when another one has been saved", () => {
+  const draft = {
+    ...saved.providers[0],
+    id: "draft",
+    displayName: "Second",
+    persisted: false,
+  };
+  const next = reconcileProviderCatalogDraft(
+    { providers: [draft] },
+    saved,
+    true,
+  );
+  expect(next.providers).toEqual([saved.providers[0], draft]);
+  expect(next.activeProviderId).toBe(saved.activeProviderId);
+});

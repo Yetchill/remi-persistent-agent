@@ -54,11 +54,13 @@ export function ModelSelector({
   return (
     <select
       className={compact ? "model-selector compact" : "model-selector"}
-      aria-label="Active Provider and Model"
+      aria-label="当前模型"
       value={selected}
       onChange={(event) => void select(event.target.value)}
     >
-      <option value="">Select Provider · Model</option>
+      <option value="" disabled>
+        选择模型
+      </option>
       {enabledProviders.map(({ provider, models }) => (
         <optgroup label={provider.displayName} key={provider.id}>
           {models.map((model) => (

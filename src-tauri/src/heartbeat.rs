@@ -1,8 +1,5 @@
-use std::{
-    sync::Mutex,
-    thread,
-    time::{Duration, SystemTime, UNIX_EPOCH},
-};
+use crate::{scheduler, timestamp_ms};
+use std::{sync::Mutex, thread, time::Duration};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -14,14 +11,9 @@ const RUN_AGENT_HEARTBEAT_EVENT: &str = "run-agent-heartbeat";
 const SCHEDULER_POLL_MS: u64 = 1_000;
 const NORMAL_MIN_INTERVAL_SECONDS: i64 = 600;
 const DEV_MIN_INTERVAL_SECONDS: i64 = 10;
+// The longest setting is four hours with a 1.5x low-frequency multiplier.
+const MAX_COOLDOWN_MS: i64 = 6 * 60 * 60_000;
 const RECENT_USER_WINDOW_MS: i64 = 5 * 60_000;
-
-fn timestamp_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as i64
-}
 
 fn random_unit(now: i64) -> f64 {
     let mut value = now as u64 ^ 0x9e37_79b9_7f4a_7c15;
@@ -99,6 +91,7 @@ pub struct HeartbeatDiagnostics {
 }
 
 pub struct HeartbeatState {
+    pub wake: scheduler::Wake,
     diagnostics: Mutex<HeartbeatDiagnostics>,
 }
 
@@ -113,6 +106,7 @@ impl HeartbeatState {
         };
         Self {
             diagnostics: Mutex::new(diagnostics),
+            wake: scheduler::Wake::default(),
         }
     }
 
@@ -137,7 +131,7 @@ impl HeartbeatState {
             diagnostics.last_provider_http_status = http_status;
             diagnostics.last_provider_error = error;
             diagnostics.provider_status = if diagnostics.last_provider_error.is_none()
-                && http_status.is_some_and(|status| (200..300).contains(&status))
+                && http_status.is_none_or(|status| (200..300).contains(&status))
             {
                 "SUCCESS".to_string()
             } else {
@@ -173,6 +167,7 @@ struct ScheduledHeartbeatPayload {
 }
 
 pub fn start_scheduler(app: AppHandle) {
+    let changes = app.state::<AppState>().heartbeat.wake.subscribe();
     thread::spawn(move || {
         {
             let state = app.state::<AppState>();
@@ -204,6 +199,7 @@ pub fn start_scheduler(app: AppHandle) {
                 dev_mode,
             );
             let mut dispatch = false;
+            let delay;
             {
                 let state = app.state::<AppState>();
                 let Ok(mut diagnostics) = state.heartbeat.diagnostics.lock() else {
@@ -255,6 +251,11 @@ pub fn start_scheduler(app: AppHandle) {
                     diagnostics.in_flight_since = Some(now);
                     dispatch = true;
                 }
+                delay = if diagnostics.in_flight {
+                    SCHEDULER_POLL_MS
+                } else {
+                    scheduler::wait_ms(now, diagnostics.next_heartbeat_at)
+                };
             }
 
             if dispatch
@@ -274,7 +275,7 @@ pub fn start_scheduler(app: AppHandle) {
                 diagnostics.last_result = Some("FAILED".to_string());
                 diagnostics.last_runtime_error = Some(error.to_string());
             }
-            thread::sleep(Duration::from_millis(SCHEDULER_POLL_MS));
+            scheduler::wait(&changes, delay);
         }
     });
 }
@@ -436,7 +437,7 @@ pub fn get_recent_proactive_speech_timestamps(
 ) -> Result<Vec<i64>, String> {
     state
         .database
-        .get_recent_proactive_speech_timestamps(timestamp_ms() - 60 * 60_000)
+        .get_recent_proactive_speech_timestamps(timestamp_ms() - MAX_COOLDOWN_MS)
         .map_err(|error| error.to_string())
 }
 
@@ -450,7 +451,7 @@ pub fn get_heartbeat_diagnostics(
         .map_err(|error| error.to_string())?;
     let recent = state
         .database
-        .get_recent_proactive_speech_timestamps(timestamp_ms() - 60 * 60_000)
+        .get_recent_proactive_speech_timestamps(timestamp_ms() - MAX_COOLDOWN_MS)
         .map_err(|error| error.to_string())?;
     let now = timestamp_ms();
     let pet_state = state
@@ -483,7 +484,10 @@ pub fn get_heartbeat_diagnostics(
         .map(|last| (last + RECENT_USER_WINDOW_MS - now).max(0))
         .unwrap_or(0);
     diagnostics.cooldown_remaining_ms = remaining;
-    diagnostics.proactive_messages_this_hour = recent.len();
+    diagnostics.proactive_messages_this_hour = recent
+        .iter()
+        .filter(|&&t| t > now - 60 * 60_000 && t <= now)
+        .count();
     diagnostics.do_not_disturb = settings.do_not_disturb;
     diagnostics.quiet_hours_enabled = settings.quiet_hours_enabled;
     diagnostics.quiet_hours_start = settings.quiet_hours_start;
@@ -494,6 +498,15 @@ pub fn get_heartbeat_diagnostics(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_codex_transport_has_no_http_status() {
+        let state = HeartbeatState::new();
+        state.record_provider_response(1, None, None);
+        assert_eq!(state.diagnostics.lock().unwrap().provider_status, "SUCCESS");
+        state.record_provider_response(2, None, Some("disconnected".to_owned()));
+        assert_eq!(state.diagnostics.lock().unwrap().provider_status, "ERROR");
+    }
 
     #[test]
     fn scheduling_jitter_stays_within_bounds() {

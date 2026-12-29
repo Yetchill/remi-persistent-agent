@@ -47,6 +47,6 @@ pub fn get_recent_messages(
 pub fn clear_current_conversation(state: State<'_, AppState>) -> Result<usize, String> {
     state
         .database
-        .clear_current_conversation(crate::memory::timestamp_ms())
+        .clear_current_conversation(crate::timestamp_ms())
         .map_err(|error| error.to_string())
 }

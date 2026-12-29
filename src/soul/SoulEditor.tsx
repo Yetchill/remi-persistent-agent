@@ -1,23 +1,26 @@
+import seed from "./SOUL.md?raw";
 import { type FormEvent, useEffect, useState } from "react";
 import { getSoul, updateSoul } from "./soul";
 
 type SoulEditorProps = {
+  previewMode?: boolean;
   onError: (message?: string) => void;
 };
 
-export function SoulEditor({ onError }: SoulEditorProps) {
-  const [content, setContent] = useState("");
+export function SoulEditor({ onError, previewMode }: SoulEditorProps) {
+  const [content, setContent] = useState(previewMode ? seed : "");
   const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState(1);
 
   useEffect(() => {
+    if (previewMode) return;
     void getSoul()
       .then((document) => {
         setContent(document.content);
         setVersion(document.soulVersion);
       })
       .catch((error: unknown) => onError(String(error)));
-  }, [onError]);
+  }, [onError, previewMode]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -36,14 +39,23 @@ export function SoulEditor({ onError }: SoulEditorProps) {
   return (
     <form className="soul-editor" onSubmit={(event) => void save(event)}>
       <label>
-        SOUL.md（身份 source of truth，v{version}）
+        SOUL.md · 版本 {version}
         <textarea
           value={content}
-          onChange={(event) => setContent(event.target.value)}
+          onChange={(event) => {
+            setContent(event.target.value);
+            setSaved(false);
+          }}
           required
         />
       </label>
-      <button type="submit">{saved ? "Soul 已保存" : "保存 Soul"}</button>
+      <button
+        className="primary"
+        disabled={previewMode || !content.trim()}
+        type="submit"
+      >
+        {saved ? "已保存" : "保存性格"}
+      </button>
     </form>
   );
 }

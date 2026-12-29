@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   Memory,
+  MemorySourceType,
   MemoryDeleteResult,
   MemoryDetail,
   MemoryFilter,
@@ -12,13 +13,7 @@ import type {
 export function writeMemory(
   content: string,
   sourceRef: string,
-  sourceType:
-    | "user_explicit"
-    | "agent_inferred"
-    | "conversation"
-    | "heartbeat"
-    | "reflection"
-    | "system",
+  sourceType: MemorySourceType,
 ) {
   return invoke<MemoryWriteResult>("write_memory", {
     candidate: { content, sourceRef, sourceType },
@@ -30,17 +25,6 @@ export function getMemoryViewer(filter?: MemoryFilter, operationLimit = 100) {
     filter,
     operationLimit,
   });
-}
-
-export function listMemories(filter?: MemoryFilter) {
-  return getMemoryViewer(filter);
-}
-
-export function searchMemories(
-  query: string,
-  filter: Omit<MemoryFilter, "query"> = {},
-) {
-  return getMemoryViewer({ ...filter, query });
 }
 
 export function getMemoryDetail(memoryId: string) {

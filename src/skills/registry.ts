@@ -15,14 +15,20 @@ export type Skill = {
   id: string;
   name: string;
   description: string;
-  inputSchema: Record<string, unknown>;
+  parameters?: string;
   permission: SkillPermission;
-  enabled: boolean;
+  enabled?: boolean;
   execute(
     input: Record<string, unknown>,
     context: SkillContext,
   ): Promise<unknown>;
 };
+
+// Apply the same permission rule when advertising a tool and when executing it.
+// A model may request a tool that was never listed in its prompt.
+function permitted(skill: Skill, caller?: SkillCaller) {
+  return caller !== "heartbeat" || skill.permission === "SAFE_READ";
+}
 
 export class SkillRegistry {
   private readonly skills = new Map<string, Skill>();
@@ -46,21 +52,20 @@ export class SkillRegistry {
 
   list(caller?: SkillCaller) {
     return [...this.skills.values()].filter(
-      (skill) =>
-        skill.enabled &&
-        (caller !== "heartbeat" || skill.permission === "SAFE_READ"),
+      (skill) => skill.enabled !== false && permitted(skill, caller),
     );
   }
 
   describe(caller: SkillCaller) {
-    return this.list(caller).map((skill) =>
-      JSON.stringify({
-        id: skill.id,
-        name: skill.name,
-        description: skill.description,
-        inputSchema: skill.inputSchema,
-        permission: skill.permission,
-      }),
+    return this.list(caller).map(
+      ({ id, parameters, permission, description }) =>
+        [
+          permission === "SAFE_READ" ? "read" : "write",
+          id + "(" + (parameters ?? "") + ")",
+          description,
+        ]
+          .filter(Boolean)
+          .join(" "),
     );
   }
 
@@ -74,10 +79,10 @@ export class SkillRegistry {
     context: SkillContext,
   ): Promise<SkillResult> {
     const skill = this.skills.get(id);
-    if (!skill || !skill.enabled) {
+    if (!skill || skill.enabled === false) {
       return { ok: false, error: `Skill is unavailable: ${id}` };
     }
-    if (context.caller === "heartbeat" && skill.permission !== "SAFE_READ") {
+    if (!permitted(skill, context.caller)) {
       return {
         ok: false,
         error: `Heartbeat cannot invoke ${skill.permission} Skill: ${id}`,
