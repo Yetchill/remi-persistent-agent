@@ -86,7 +86,10 @@ export function ProfileControls({
   }
 
   return (
-    <div className="profile-controls">
+    <div
+      className="profile-controls"
+      data-keep-settings={busy || !!profileJson}
+    >
       <p>
         档案包含性格、长期记忆、关系和偏好，不包含 API
         Key。导入前会先备份当前档案。

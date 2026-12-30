@@ -507,3 +507,88 @@ fn a_pet_name_a_question_or_an_inference_cannot_identify_the_user() {
     assert_eq!(hits[0].content, "My name is Lin");
     assert_eq!(hits[0].source_type.as_deref(), Some("user_explicit"));
 }
+
+#[test]
+fn family_preference_coexists_with_a_later_user_correction() {
+    let db = Database::in_memory().unwrap();
+    let original = write_candidate(&db, candidate("我最喜欢喝咖啡。", "self"))
+        .unwrap()
+        .memory
+        .unwrap();
+    let family = write_candidate(&db, candidate("妹妹最喜欢喝茶。", "family")).unwrap();
+    assert_eq!(family.decision, "ADD");
+    assert_eq!(db.get_memory(&original.id).unwrap().status, "active");
+    assert!(db.list_memory_relations().unwrap().is_empty());
+
+    let changed = write_candidate(&db, candidate("我现在最喜欢喝红茶。", "change")).unwrap();
+    assert_eq!(changed.decision, "SUPERSEDE");
+    assert_eq!(changed.lifecycle.related_memory_ids, [original.id]);
+    assert_eq!(
+        db.get_memory(&family.memory.unwrap().id).unwrap().status,
+        "active"
+    );
+    assert_eq!(db.list_active_memories().unwrap().len(), 2);
+}
+
+#[test]
+fn distinct_owners_can_each_revise_their_own_preference() {
+    let db = Database::in_memory().unwrap();
+    let write = |content: &str| write_candidate(&db, candidate(content, "dialogue")).unwrap();
+    let a = write("姐姐最喜欢喝咖啡。").memory.unwrap();
+    let b = write("弟弟最喜欢喝茶。").memory.unwrap();
+    let change = write("我的姐姐现在更喜欢喝红茶。");
+    assert_eq!(change.decision, "SUPERSEDE");
+    assert_eq!(change.lifecycle.related_memory_ids, [a.id]);
+    assert_eq!(db.get_memory(&b.id).unwrap().status, "active");
+    assert_eq!(db.list_active_memories().unwrap().len(), 2);
+}
+
+#[test]
+fn ambiguous_or_multiple_owners_do_not_retire_a_preference() {
+    let db = Database::in_memory().unwrap();
+    let original = write_candidate(&db, candidate("我最喜欢喝咖啡。", "one"))
+        .unwrap()
+        .memory
+        .unwrap();
+    for statement in ["她喜欢喝茶。", "喜欢喝茶。", "我喜欢喝茶，姐姐最爱咖啡。"]
+    {
+        let result = write_candidate(&db, candidate(statement, "other")).unwrap();
+        assert_eq!(result.decision, "ADD", "{statement}");
+    }
+    assert_eq!(db.get_memory(&original.id).unwrap().status, "active");
+    assert!(db.list_memory_relations().unwrap().is_empty());
+}
+
+#[test]
+fn an_omitted_subject_can_follow_a_change_in_the_same_sentence() {
+    let db = Database::in_memory().unwrap();
+    let first = write_candidate(&db, candidate("我喜欢喝咖啡。", "one"))
+        .unwrap()
+        .memory
+        .unwrap();
+    let update =
+        write_candidate(&db, candidate("我不喜欢喝咖啡了，现在喜欢喝茶。", "two")).unwrap();
+    assert_eq!(update.decision, "SUPERSEDE");
+    assert_eq!(update.lifecycle.related_memory_ids, [first.id]);
+    let other = write_candidate(
+        &db,
+        candidate("朋友不喜欢喝咖啡了，现在喜欢喝茶。", "three"),
+    )
+    .unwrap();
+    assert_eq!(other.decision, "ADD");
+    assert_eq!(db.list_active_memories().unwrap().len(), 2);
+}
+
+#[test]
+fn an_unresolved_subject_after_a_sentence_break_does_not_overwrite() {
+    let db = Database::in_memory().unwrap();
+    write_candidate(&db, candidate("我喜欢喝咖啡。", "one")).unwrap();
+    for text in [
+        "我不喜欢喝咖啡了。现在喜欢喝茶。",
+        "她不喜欢喝咖啡了，现在喜欢喝茶。",
+    ] {
+        let outcome = write_candidate(&db, candidate(text, "other")).unwrap();
+        assert_eq!(outcome.decision, "ADD", "{text}");
+    }
+    assert!(db.list_memory_relations().unwrap().is_empty());
+}

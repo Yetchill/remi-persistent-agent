@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
 use uuid::Uuid;
 
-use crate::{database::Database, state::AppState};
+use crate::bridge::Desktop;
 
 pub const BUILTIN_PET_PACK_ID: &str = "remi-hanfu-v1";
 pub const PET_PACK_CHANGED_EVENT: &str = "pet-pack-changed";
@@ -64,12 +64,26 @@ pub struct PetPackCatalog {
     pub packs: Vec<PetPack>,
 }
 
-fn pack_store_from_state(state: &AppState) -> Result<PathBuf, String> {
-    state
-        .soul_path
-        .parent()
-        .map(|directory| directory.join(PET_PACK_DIRECTORY))
-        .ok_or_else(|| "Remi app-data directory is unavailable".to_string())
+trait PackSelection {
+    fn current(&self) -> Result<String, String>;
+    fn select(&self, id: &str) -> Result<(), String>;
+}
+impl PackSelection for Desktop {
+    fn current(&self) -> Result<String, String> {
+        self.get_active_pet_pack_id()
+    }
+    fn select(&self, id: &str) -> Result<(), String> {
+        self.set_active_pet_pack_id(id)
+    }
+}
+#[cfg(test)]
+impl PackSelection for crate::database::Database {
+    fn current(&self) -> Result<String, String> {
+        self.get_active_pet_pack_id().map_err(|e| e.to_string())
+    }
+    fn select(&self, id: &str) -> Result<(), String> {
+        self.set_active_pet_pack_id(id).map_err(|e| e.to_string())
+    }
 }
 
 fn trim_optional(value: Option<String>) -> Option<String> {
@@ -291,16 +305,17 @@ fn installed_pet_packs(store_root: &Path) -> Result<Vec<PetPack>, String> {
     Ok(packs)
 }
 
-fn pet_pack_catalog(database: &Database, store_root: &Path) -> Result<PetPackCatalog, String> {
+fn pet_pack_catalog(
+    database: &impl PackSelection,
+    store_root: &Path,
+) -> Result<PetPackCatalog, String> {
     let packs = installed_pet_packs(store_root)?;
-    let requested = database
-        .get_active_pet_pack_id()
-        .map_err(|error| error.to_string())?;
+    let requested = database.current().map_err(|error| error.to_string())?;
     let active_pet_pack_id = if packs.iter().any(|pack| pack.manifest.id == requested) {
         requested
     } else {
         database
-            .set_active_pet_pack_id(BUILTIN_PET_PACK_ID)
+            .select(BUILTIN_PET_PACK_ID)
             .map_err(|error| error.to_string())?;
         BUILTIN_PET_PACK_ID.to_string()
     };
@@ -387,7 +402,7 @@ fn import_from_folder(store_root: &Path, folder_path: &str) -> Result<PetPack, S
 }
 
 fn activate_pack(
-    database: &Database,
+    database: &impl PackSelection,
     store_root: &Path,
     pet_pack_id: &str,
 ) -> Result<(PetPackCatalog, PetPack), String> {
@@ -399,7 +414,7 @@ fn activate_pack(
         .cloned()
         .ok_or_else(|| format!("Pet Pack '{pet_pack_id}' is not installed"))?;
     database
-        .set_active_pet_pack_id(pet_pack_id)
+        .select(pet_pack_id)
         .map_err(|error| error.to_string())?;
     catalog.active_pet_pack_id = pet_pack_id.to_string();
     Ok((catalog, pack))
@@ -430,36 +445,36 @@ fn read_imported_frame(
 }
 
 #[tauri::command]
-pub fn list_pet_packs(state: State<'_, AppState>) -> Result<PetPackCatalog, String> {
-    let store_root = pack_store_from_state(&state)?;
-    pet_pack_catalog(&state.database, &store_root)
+pub fn list_pet_packs(state: State<'_, Desktop>) -> Result<PetPackCatalog, String> {
+    let store_root = state.root.join(PET_PACK_DIRECTORY);
+    pet_pack_catalog(&*state, &store_root)
 }
 
 #[tauri::command]
-pub fn import_pet_pack(state: State<'_, AppState>, folder_path: String) -> Result<PetPack, String> {
-    let store_root = pack_store_from_state(&state)?;
+pub fn import_pet_pack(state: State<'_, Desktop>, folder_path: String) -> Result<PetPack, String> {
+    let store_root = state.root.join(PET_PACK_DIRECTORY);
     import_from_folder(&store_root, &folder_path)
 }
 
 #[tauri::command]
 pub fn read_pet_pack_frame(
-    state: State<'_, AppState>,
+    state: State<'_, Desktop>,
     pet_pack_id: String,
     filename: String,
 ) -> Result<tauri::ipc::Response, String> {
-    let store_root = pack_store_from_state(&state)?;
+    let store_root = state.root.join(PET_PACK_DIRECTORY);
     read_imported_frame(&store_root, &pet_pack_id, &filename).map(tauri::ipc::Response::new)
 }
 
 #[tauri::command]
 pub fn activate_pet_pack(
     app: AppHandle,
-    state: State<'_, AppState>,
+    state: State<'_, Desktop>,
     pet_pack_id: String,
 ) -> Result<PetPackCatalog, String> {
     validate_pack_id(&pet_pack_id)?;
-    let store_root = pack_store_from_state(&state)?;
-    let (catalog, active_pack) = activate_pack(&state.database, &store_root, &pet_pack_id)?;
+    let store_root = state.root.join(PET_PACK_DIRECTORY);
+    let (catalog, active_pack) = activate_pack(&*state, &store_root, &pet_pack_id)?;
     app.emit(PET_PACK_CHANGED_EVENT, active_pack)
         .map_err(|error| {
             format!("Pet Pack was activated but the renderer was not notified: {error}")
@@ -470,6 +485,7 @@ pub fn activate_pet_pack(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::database::Database;
     use crate::{memory::NewMemory, working_memory::WorkingMessage};
 
     struct TestDirectory(PathBuf);

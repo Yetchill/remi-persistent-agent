@@ -1,5 +1,7 @@
 # Remi 的 Agent
 
+> 本目录保留 755db10 的 TypeScript 对照实现和测试。日常入口见 [Python 运行指南](../../ARCHITECTURE.md) 和 [桌面适配器](../windows/agent.ts)。
+
 [项目首页](../../README.zh-CN.md) · [整体架构 / Architecture](../../ARCHITECTURE.md) · [运行测试](#运行测试)
 
 从 [runtime.ts](runtime.ts) 的 `AgentRuntime.runTurn` 开始。它负责读取上下文、让模型选择动作并执行最终动作。改对话逻辑通常只需阅读本目录。窗口、SQLite 和网络请求通过 `RuntimeDependencies` 接入。
@@ -49,6 +51,8 @@
 主动聊天由 [heartbeat.rs](../../src-tauri/src/heartbeat.rs) 唤起。已创建的一次性提醒由 [reminder.rs](../../src-tauri/src/reminder.rs) 独立计时和投递。点击、拖动、待机和提醒到期都不需要模型请求。
 
 ## 运行测试
+
+[Agent Evaluation](../../evaluation/README.md) 提供 19 个合成场景、成对写入与可选的限额模型复测。首次结果与失败案例见[实验摘要](../../docs/remi-evaluation.md)。
 
 从仓库根目录运行。以下测试使用预设回复和临时数据库，无需 API Key。
 

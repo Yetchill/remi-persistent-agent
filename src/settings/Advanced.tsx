@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ProfileControls } from "../profile/ProfileControls";
-import { getBuiltinSkillCatalog } from "../skills/builtins";
+import skills from "../../remi/prompts/tools.json";
 import {
   AGENT_HEARTBEAT_FINISHED,
   RUN_AGENT_HEARTBEAT,
@@ -18,7 +18,6 @@ import {
 } from "./settings";
 import { RequestLog } from "./RequestLog";
 
-const skills = getBuiltinSkillCatalog();
 const groups: Record<string, string> = {
   time: "日期与时间",
   memory: "记忆",
@@ -69,7 +68,9 @@ function Skills() {
                 <div key={s.id}>
                   <span>{s.name}</span>
                   <code>{s.id}</code>
-                  <small>{s.heartbeatAvailable ? "只读" : "本地写入"}</small>
+                  <small>
+                    {s.permission === "SAFE_READ" ? "只读" : "本地写入"}
+                  </small>
                 </div>
               ))}
           </div>

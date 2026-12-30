@@ -44,23 +44,26 @@ pub fn write_candidate(
     }
 
     expire(database, draft.created_at)?;
-    let active = database.list_active_memories()?;
     let normalized = normalize(&draft.content);
-    if let Some(duplicate) = active.iter().find(|m| normalize(&m.content) == normalized) {
-        return record(
-            database,
-            draft,
-            Outcome::Duplicate,
-            Some(duplicate.clone()),
-            Some(duplicate.id.clone()),
-        );
+    let key = revision_key(&normalized);
+    let mut previous = None;
+    // Check all rows for an exact duplicate before acting on the most recent
+    // matching key. Each stored statement is normalized only once.
+    for memory in database.list_active_memories()? {
+        let text = normalize(&memory.content);
+        if text == normalized {
+            let id = memory.id.clone();
+            return record(database, draft, Outcome::Duplicate, Some(memory), Some(id));
+        }
+        if previous.is_none()
+            && memory.kind == draft.kind
+            && key.is_some()
+            && revision_key(&text) == key
+        {
+            previous = Some((memory, text));
+        }
     }
-
-    let slot = memory_slot(&draft.content);
-    let previous = active
-        .into_iter()
-        .find(|m| slot.is_some() && m.kind == draft.kind && memory_slot(&m.content) == slot);
-    let Some(previous) = previous else {
+    let Some((previous, previous_text)) = previous else {
         let memory = database.insert_memory(&draft)?;
         return record(database, draft, Outcome::Add, Some(memory), None);
     };
@@ -82,8 +85,8 @@ pub fn write_candidate(
     // record so old evidence remains inspectable but leaves active retrieval.
     let changed = has_change_signal(&draft.content);
     if !changed
-        && !slot.is_some_and(|slot| slot.starts_with("preference:"))
-        && normalized.contains(&normalize(&previous.content))
+        && !matches!(key, Some(RevisionKey::Preference { .. }))
+        && normalized.contains(&previous_text)
     {
         draft.importance = draft.importance.max(previous.importance);
         draft.confidence = draft.confidence.max(previous.confidence);

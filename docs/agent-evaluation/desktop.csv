@@ -1,0 +1,8 @@
+case_id,variant,attempt,source,setup,observed_at,verdict,first_failure,rendered,stored,verified,evidence_ref
+T4,A,1,ui,direct_tasks,storage,blocked,test_window_timeout,未确认,蓝盒 cancelled，红盒 done,仅核到数据库终态，首轮窗口无渲染回执,desktop/A-1798563665489161000.json + timeout.md
+T4,A,2,ui,direct_tasks,WebView + native window,pass,,取红盒,取蓝盒=cancelled 取红盒=done,native visibility + document visibility + two frames + positive layout,desktop/A-1798563747843380000.json
+H2,A,1,ui,direct_tasks,WebView + native window,pass,,喝水,喝水=done,native visibility + document visibility + two frames + positive layout,desktop/A-1798563747843380000.json
+T2,A,1,ui,scripted,WebView + native window,fail,format,DSML todo.list 标签,改摘要=pending 改附录=pending,native visibility + document visibility + two frames + positive layout,desktop/A-1798563747843380000.json
+T4,F,1,ui,direct_tasks,WebView + native window,pass,,取红盒,取蓝盒=cancelled 取红盒=done,native visibility + document visibility + two frames + positive layout,desktop/F-1798563777593262000.json
+H2,F,1,ui,direct_tasks,WebView + native window,pass,,喝水,喝水=done,native visibility + document visibility + two frames + positive layout,desktop/F-1798563777593262000.json
+T2,F,1,ui,scripted,WebView + native window,pass,,改摘要已完成，改附录保留。,改摘要=done 改附录=pending,native visibility + document visibility + two frames + positive layout,desktop/F-1798563777593262000.json

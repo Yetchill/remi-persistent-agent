@@ -31,11 +31,28 @@ export function SettingsWindow({ preview = false }: { preview?: boolean }) {
   const [loaded, setLoaded] = useState(preview);
   const writes = useRef(Promise.resolve());
 
-  function close() {
-    if (preview) return;
-    void invoke("hide_current_window")
-      .then(() => setVisible(false))
-      .catch((e) => onError(String(e)));
+  const closing = useRef(false);
+
+  async function close() {
+    if (preview || closing.current) return;
+    closing.current = true;
+    try {
+      // The name and sliders commit on blur, including a native Cmd+W.
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+      await writes.current;
+      // Keep uncommitted edits in this WebView only, never on disk.
+      if (document.querySelector('[data-keep-settings="true"]')) {
+        await invoke("hide_current_window");
+        setVisible(false);
+      } else {
+        await getCurrentWindow().destroy();
+      }
+    } catch (error) {
+      onError(String(error));
+    } finally {
+      closing.current = false;
+    }
   }
 
   useEffect(() => {

@@ -7,3 +7,8 @@ src-tauri/gen/
 *.log
 .private/
 __pycache__/
+
+.venv/
+.ruff_cache/
+*.egg-info/
+build/

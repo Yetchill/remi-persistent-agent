@@ -1,13 +1,14 @@
 {
   "name": "remi-persistent-agent",
   "private": true,
-  "version": "0.3.4",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "node node_modules/vite/bin/vite.js",
     "build": "node node_modules/typescript/bin/tsc -b && node node_modules/vite/bin/vite.js build",
     "typecheck": "node node_modules/typescript/bin/tsc -b --pretty false",
     "test": "node node_modules/vitest/vitest.mjs run",
+    "eval:agent": "node evaluation/cli.mjs",
     "format:check": "node node_modules/prettier/bin/prettier.cjs --check .",
     "format": "node node_modules/prettier/bin/prettier.cjs --write .",
     "tauri": "node node_modules/@tauri-apps/cli/tauri.js"

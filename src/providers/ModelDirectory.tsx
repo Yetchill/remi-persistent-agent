@@ -163,7 +163,13 @@ export function ModelDirectory({
   const needLogin =
     listing?.status === "signed-out" || listing?.status === "other";
   return (
-    <section className="group catalog" aria-label="模型目录">
+    <section
+      className="group catalog"
+      aria-label="模型目录"
+      data-keep-settings={
+        !!custom.trim() || selected.size > 0 || pending === "login"
+      }
+    >
       <div className="section-heading">
         <h2>模型目录{all.length > 0 && <small> · {all.length}</small>}</h2>
         {pending === "login" ? (

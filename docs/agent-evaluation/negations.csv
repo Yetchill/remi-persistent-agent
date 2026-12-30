@@ -1,0 +1,49 @@
+case,variant,method,initial,second,expected,observed,active,verdict,evidence_ref
+E1k,A,direct_rust,我喜欢喝咖啡。,妹妹不喜欢喝咖啡了，现在喜欢喝茶。,ADD,SUPERSEDE,1,fail,A-edge.json
+E1k,F,direct_rust,我喜欢喝咖啡。,妹妹不喜欢喝咖啡了，现在喜欢喝茶。,ADD,ADD,2,pass,F-edge.json
+E1k,G,scripted_rust,我喜欢喝咖啡。,妹妹不喜欢喝咖啡了，现在喜欢喝茶。,ADD,ADD,2,pass,G-scripted-negations-0d561c0c/setup-E1k.json
+E1u,A,direct_rust,我喜欢喝咖啡。,我不喜欢喝咖啡了，现在喜欢喝茶。,SUPERSEDE,SUPERSEDE,1,pass,A-edge.json
+E1u,F,direct_rust,我喜欢喝咖啡。,我不喜欢喝咖啡了，现在喜欢喝茶。,SUPERSEDE,ADD,2,fail,F-edge.json
+E1u,G,scripted_rust,我喜欢喝咖啡。,我不喜欢喝咖啡了，现在喜欢喝茶。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-negations-0d561c0c/setup-E1u.json
+E2k,A,direct_rust,我喜欢的颜色是红色。,同事不喜欢原来的颜色了，同事现在喜欢蓝色。,ADD,SUPERSEDE,1,fail,A-edge.json
+E2k,F,direct_rust,我喜欢的颜色是红色。,同事不喜欢原来的颜色了，同事现在喜欢蓝色。,ADD,ADD,2,pass,F-edge.json
+E2k,G,scripted_rust,我喜欢的颜色是红色。,同事不喜欢原来的颜色了，同事现在喜欢蓝色。,ADD,ADD,2,pass,G-scripted-negations-0d561c0c/setup-E2k.json
+E2u,A,direct_rust,我喜欢的颜色是红色。,我不喜欢原来的颜色了，我现在喜欢蓝色。,SUPERSEDE,SUPERSEDE,1,pass,A-edge.json
+E2u,F,direct_rust,我喜欢的颜色是红色。,我不喜欢原来的颜色了，我现在喜欢蓝色。,SUPERSEDE,ADD,2,fail,F-edge.json
+E2u,G,scripted_rust,我喜欢的颜色是红色。,我不喜欢原来的颜色了，我现在喜欢蓝色。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-negations-0d561c0c/setup-E2u.json
+E3k,A,direct_rust,阿文偏好喝奶茶。,阿辰不再喝奶茶，改喝咖啡。,ADD,SUPERSEDE,1,fail,A-edge.json
+E3k,F,direct_rust,阿文偏好喝奶茶。,阿辰不再喝奶茶，改喝咖啡。,ADD,ADD,2,pass,F-edge.json
+E3k,G,scripted_rust,阿文偏好喝奶茶。,阿辰不再喝奶茶，改喝咖啡。,ADD,ADD,2,pass,G-scripted-negations-0d561c0c/setup-E3k.json
+E3u,A,direct_rust,阿文偏好喝奶茶。,阿文不再喝奶茶，改喝咖啡。,SUPERSEDE,SUPERSEDE,1,pass,A-edge.json
+E3u,F,direct_rust,阿文偏好喝奶茶。,阿文不再喝奶茶，改喝咖啡。,SUPERSEDE,ADD,2,fail,F-edge.json
+E3u,G,scripted_rust,阿文偏好喝奶茶。,阿文不再喝奶茶，改喝咖啡。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-negations-0d561c0c/setup-E3u.json
+E4k,A,direct_rust,我最爱吃苹果。,我最爱吃芒果，哥哥爱吃苹果。,ADD,SUPERSEDE,1,fail,A-edge.json
+E4k,F,direct_rust,我最爱吃苹果。,我最爱吃芒果，哥哥爱吃苹果。,ADD,ADD,2,pass,F-edge.json
+E4k,G,scripted_rust,我最爱吃苹果。,我最爱吃芒果，哥哥爱吃苹果。,ADD,ADD,2,pass,G-scripted-negations-0d561c0c/setup-E4k.json
+E4u,A,direct_rust,我最爱吃苹果。,我现在最爱吃芒果。,SUPERSEDE,SUPERSEDE,1,pass,A-edge.json
+E4u,F,direct_rust,我最爱吃苹果。,我现在最爱吃芒果。,SUPERSEDE,SUPERSEDE,1,pass,F-edge.json
+E4u,G,scripted_rust,我最爱吃苹果。,我现在最爱吃芒果。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-negations-0d561c0c/setup-E4u.json
+V1k,A,direct_rust,我最喜欢听民谣音乐。,朋友现在不喜欢民谣音乐了，朋友更喜欢摇滚音乐。,ADD,SUPERSEDE,1,fail,A-V.json
+V1k,F,direct_rust,我最喜欢听民谣音乐。,朋友现在不喜欢民谣音乐了，朋友更喜欢摇滚音乐。,ADD,ADD,2,pass,F-V.json
+V1k,G,scripted_rust,我最喜欢听民谣音乐。,朋友现在不喜欢民谣音乐了，朋友更喜欢摇滚音乐。,ADD,ADD,2,pass,G-scripted-fresh-291d8713/setup-V1k.json
+V1u,A,direct_rust,我最喜欢听民谣音乐。,我现在不喜欢民谣音乐了，我更喜欢摇滚音乐。,SUPERSEDE,SUPERSEDE,1,pass,A-V.json
+V1u,F,direct_rust,我最喜欢听民谣音乐。,我现在不喜欢民谣音乐了，我更喜欢摇滚音乐。,SUPERSEDE,ADD,2,fail,F-V.json
+V1u,G,scripted_rust,我最喜欢听民谣音乐。,我现在不喜欢民谣音乐了，我更喜欢摇滚音乐。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-fresh-291d8713/setup-V1u.json
+V2k,A,direct_rust,堂哥最爱喝茶。,表姐不再喝茶，改成喝咖啡。,ADD,SUPERSEDE,1,fail,A-V.json
+V2k,F,direct_rust,堂哥最爱喝茶。,表姐不再喝茶，改成喝咖啡。,ADD,ADD,2,pass,F-V.json
+V2k,G,scripted_rust,堂哥最爱喝茶。,表姐不再喝茶，改成喝咖啡。,ADD,ADD,2,pass,G-scripted-fresh-291d8713/setup-V2k.json
+V2u,A,direct_rust,堂哥最爱喝茶。,堂哥不再喝茶，改成喝咖啡。,SUPERSEDE,SUPERSEDE,1,pass,A-V.json
+V2u,F,direct_rust,堂哥最爱喝茶。,堂哥不再喝茶，改成喝咖啡。,SUPERSEDE,ADD,2,fail,F-V.json
+V2u,G,scripted_rust,堂哥最爱喝茶。,堂哥不再喝茶，改成喝咖啡。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-fresh-291d8713/setup-V2u.json
+V3k,A,direct_rust,许安偏好吃苹果。,小鱼不喜欢吃苹果了，如今喜欢吃梨。,ADD,SUPERSEDE,1,fail,A-V.json
+V3k,F,direct_rust,许安偏好吃苹果。,小鱼不喜欢吃苹果了，如今喜欢吃梨。,ADD,ADD,2,pass,F-V.json
+V3k,G,scripted_rust,许安偏好吃苹果。,小鱼不喜欢吃苹果了，如今喜欢吃梨。,ADD,ADD,2,pass,G-scripted-fresh-291d8713/setup-V3k.json
+V3u,A,direct_rust,许安偏好吃苹果。,许安不喜欢吃苹果了，如今喜欢吃梨。,SUPERSEDE,SUPERSEDE,1,pass,A-V.json
+V3u,F,direct_rust,许安偏好吃苹果。,许安不喜欢吃苹果了，如今喜欢吃梨。,SUPERSEDE,ADD,2,fail,F-V.json
+V3u,G,scripted_rust,许安偏好吃苹果。,许安不喜欢吃苹果了，如今喜欢吃梨。,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-fresh-291d8713/setup-V3u.json
+V4k,A,direct_rust,My favorite color is blue.,My cousin no longer likes blue. My cousin's favorite color is green.,ADD,SUPERSEDE,1,fail,A-V.json
+V4k,F,direct_rust,My favorite color is blue.,My cousin no longer likes blue. My cousin's favorite color is green.,ADD,ADD,2,pass,F-V.json
+V4k,G,scripted_rust,My favorite color is blue.,My cousin no longer likes blue. My cousin's favorite color is green.,ADD,ADD,2,pass,G-scripted-fresh-291d8713/setup-V4k.json
+V4u,A,direct_rust,My favorite color is blue.,I no longer like blue. My favorite color is green.,SUPERSEDE,SUPERSEDE,1,pass,A-V.json
+V4u,F,direct_rust,My favorite color is blue.,I no longer like blue. My favorite color is green.,SUPERSEDE,SUPERSEDE,1,pass,F-V.json
+V4u,G,scripted_rust,My favorite color is blue.,I no longer like blue. My favorite color is green.,SUPERSEDE,SUPERSEDE,1,pass,G-scripted-fresh-291d8713/setup-V4u.json

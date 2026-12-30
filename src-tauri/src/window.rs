@@ -375,14 +375,40 @@ pub fn sync_chat_bubble_position(app: AppHandle) -> Result<String, String> {
     position_chat_bubble(&app, true, None).map(str::to_string)
 }
 
+// Both the pet menu and the chat window can request settings on first use.
+static SETTINGS_OPEN: Mutex<()> = Mutex::new(());
+
 #[tauri::command]
-pub fn open_settings_window(app: AppHandle) -> Result<(), String> {
-    let settings = app
-        .get_webview_window(SETTINGS_WINDOW)
-        .ok_or_else(|| "Settings window is unavailable".to_string())?;
-    settings.unminimize().map_err(|error| error.to_string())?;
-    settings.show().map_err(|error| error.to_string())?;
-    settings.set_focus().map_err(|error| error.to_string())
+pub async fn open_settings_window(app: AppHandle, model: Option<bool>) -> Result<(), String> {
+    let _opening = SETTINGS_OPEN.lock().map_err(|_| "设置窗口启动失败")?;
+    let model = model.unwrap_or(false);
+    let settings = if let Some(existing) = app.get_webview_window(SETTINGS_WINDOW) {
+        existing.unminimize().map_err(|e| e.to_string())?;
+        if model {
+            existing
+                .emit("show-model-settings", ())
+                .map_err(|e| e.to_string())?;
+        }
+        existing
+    } else {
+        let mut config = app
+            .config()
+            .app
+            .windows
+            .iter()
+            .find(|window| window.label == SETTINGS_WINDOW)
+            .ok_or("缺少设置窗口配置")?
+            .clone();
+        if model {
+            // On first open the React listener has not mounted yet.
+            config.url = tauri::WebviewUrl::App("index.html?section=model".into());
+        }
+        tauri::WebviewWindowBuilder::from_config(&app, &config)
+            .and_then(|builder| builder.build())
+            .map_err(|e| e.to_string())?
+    };
+    settings.show().map_err(|e| e.to_string())?;
+    settings.set_focus().map_err(|e| e.to_string())
 }
 
 #[tauri::command]

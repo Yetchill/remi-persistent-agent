@@ -1,0 +1,24 @@
+[project]
+name = "remi-agent"
+version = "0.4.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+remi = "remi.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["remi*"]
+
+[tool.setuptools.package-data]
+remi = ["prompts/*", "schema.sql"]
+
+[dependency-groups]
+dev = ["ruff>=0.12"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "time.local",
+    "name": "本地时间",
+    "parameters": "",
+    "description": "Local date, weekday and time zone.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "time.calculate",
+    "name": "时间推算",
+    "parameters": "amount:number, unit:minutes|hours|days|weeks, baseTimestamp?:ms",
+    "description": "Add a duration to now or a base timestamp.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "time.at_local",
+    "name": "指定日期",
+    "parameters": "dayOffset:number, hour:number, minute?:number, baseTimestamp?:ms",
+    "description": "Local calendar time. Tomorrow 9am = dayOffset 1, hour 9.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "memory.search",
+    "name": "查找记忆",
+    "parameters": "query:string, limit?:number",
+    "description": "Only active memories. No hits means unknown.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "memory.inspect",
+    "name": "记忆来源",
+    "parameters": "memoryId:string",
+    "description": "Read source and changes.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "relationship.summary",
+    "name": "关系摘要",
+    "parameters": "",
+    "description": "Read shared history.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "notes.search",
+    "name": "搜索笔记",
+    "parameters": "query?:string, limit?:number",
+    "description": "List or search notes.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "tasks.agenda",
+    "name": "日程总览",
+    "parameters": "limit?:number",
+    "description": "Pending reminders and todos by due date.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "companion.status",
+    "name": "角色状态",
+    "parameters": "",
+    "description": "Mood, activity, goal and interaction settings.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "diagnostics.runtime",
+    "name": "运行诊断",
+    "parameters": "",
+    "description": "Scheduler, model and recent errors.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "todo.list",
+    "name": "列出待办",
+    "parameters": "includeCompleted?:boolean",
+    "description": "Pending by default.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "reminder.list",
+    "name": "列出提醒",
+    "parameters": "includeCompleted?:boolean",
+    "description": "Pending by default.",
+    "permission": "SAFE_READ"
+  },
+  {
+    "id": "memory.save",
+    "name": "保存记忆",
+    "parameters": "content:string, sourceType?:user_explicit|agent_inferred",
+    "description": "Save a lasting fact with its source.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "memory.update",
+    "name": "更正记忆",
+    "parameters": "memoryId:string, content:string",
+    "description": "Use only for a direct user correction to the same subject and attribute. The original statement is used, never model text.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "notes.create",
+    "name": "新建笔记",
+    "parameters": "content:string",
+    "description": "Save an explicit note.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "notes.update",
+    "name": "修改笔记",
+    "parameters": "id:string, content:string",
+    "description": "",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "notes.delete",
+    "name": "删除笔记",
+    "parameters": "id:string",
+    "description": "",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "todo.create",
+    "name": "新建待办",
+    "parameters": "title:string, dueAt?:ms",
+    "description": "Resolve dueAt with a time tool.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "todo.complete",
+    "name": "完成待办",
+    "parameters": "id:string",
+    "description": "",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "todo.cancel",
+    "name": "取消待办",
+    "parameters": "id:string",
+    "description": "List first to identify the ID.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "todo.delete",
+    "name": "删除待办",
+    "parameters": "id:string",
+    "description": "Permanent deletion.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "reminder.create",
+    "name": "新建提醒",
+    "parameters": "title:string, dueAt:ms",
+    "description": "Resolve dueAt with a time tool.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "reminder.complete",
+    "name": "完成提醒",
+    "parameters": "id:string",
+    "description": "",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "reminder.cancel",
+    "name": "取消提醒",
+    "parameters": "id:string",
+    "description": "List first to identify the ID.",
+    "permission": "LOCAL_WRITE"
+  },
+  {
+    "id": "reminder.delete",
+    "name": "删除提醒",
+    "parameters": "id:string",
+    "description": "Permanent deletion.",
+    "permission": "LOCAL_WRITE"
+  }
+]

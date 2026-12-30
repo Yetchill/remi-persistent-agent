@@ -46,7 +46,7 @@ impl ReminderState {
     }
 }
 
-#[tauri::command]
+#[cfg_attr(not(test), tauri::command)]
 pub fn set_reminder_ui_ready(
     state: State<'_, ReminderState>,
     registration_id: String,
@@ -165,6 +165,9 @@ pub fn start_scheduler(app: AppHandle) {
         }
     });
 }
+
+#[cfg(test)]
+mod evaluation;
 
 #[cfg(test)]
 mod tests {

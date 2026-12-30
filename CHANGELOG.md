@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 2026-12-31
+
+- Share one local Python agent between the macOS desktop and the CLI. Install Python 3.12 and run `uv sync --locked --python 3.12` before starting.
+- Keep message times and recent tool receipts available across turns. Guard memory revisions, reject quoted tool examples and shorten large tool results without breaking JSON.
+- Use indexed SQLite tables and a separate local credential store. The Python data directory is separate from 0.3.4. Existing Rust profiles are not automatically migrated.
+- Create the settings window on demand and release it after closing when there are no pending edits.
+
 ## 0.3.4 - 2026-12-29
 
 - Separated turn scheduling, model steps, tool validation, final actions and proactive checks. Added an [Agent guide](src/agent/README.md) and separate prompt files.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Remi",
-  "version": "0.3.4",
-  "identifier": "dev.remi.personal-agent",
+  "version": "0.4.0",
+  "identifier": "dev.remi.python-agent",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -42,6 +42,7 @@
       },
       {
         "label": "settings-window",
+        "create": false,
         "title": "Remi Settings",
         "width": 864,
         "height": 660,
@@ -63,6 +64,14 @@
   "bundle": {
     "active": true,
     "targets": ["app"],
-    "icon": ["icons/icon.icns", "icons/icon.png"]
+    "icon": ["icons/icon.icns", "icons/icon.png"],
+    "resources": {
+      "../remi/schema.sql": "agent-runtime/remi/schema.sql",
+      "../remi/*.py": "agent-runtime/remi/",
+      "../remi/tools/*.py": "agent-runtime/remi/tools/",
+      "../remi/memory/*.py": "agent-runtime/remi/memory/",
+      "../remi/agent/*.py": "agent-runtime/remi/agent/",
+      "../remi/prompts/*": "agent-runtime/remi/prompts/"
+    }
   }
 }

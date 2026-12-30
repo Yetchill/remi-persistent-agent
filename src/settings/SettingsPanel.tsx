@@ -43,7 +43,11 @@ export function SettingsPanel(props: SettingsProps) {
     settings,
     save,
   } = props;
-  const [section, navigate] = useState<(typeof pages)[number][0]>("portrait");
+  const [section, navigate] = useState<(typeof pages)[number][0]>(() =>
+    new URLSearchParams(window.location.search).get("section") === "model"
+      ? "model"
+      : "portrait",
+  );
   const scroll = useRef<HTMLDivElement>(null);
   const { model: active } = activeSelection(catalog);
   function go(page: typeof section) {

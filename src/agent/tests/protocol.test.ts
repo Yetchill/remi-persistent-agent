@@ -17,9 +17,11 @@ const save = `<skill_call id="memory.save">
 <parameter name="sourceType">user_explicit</parameter>
 </skill_call>`;
 
-describe("Provider protocol compatibility", () => {
-  beforeEach(() => invoke.mockReset());
+beforeEach(() => {
+  invoke.mockReset();
+});
 
+describe("Provider protocol compatibility", () => {
   it("routes a complete XML lookup through the registry and displays only the final answer", async () => {
     invoke.mockResolvedValue([
       { content: "我叫小林", sourceType: "user_explicit" },
@@ -142,5 +144,166 @@ describe("Provider protocol compatibility", () => {
       skillId: "notes.create",
       input: { content: "007 & 008" },
     });
+  });
+});
+
+// A short, independent reproducer for the alternate syntax seen in evaluation.
+// Only the registry can execute the decoded calls.
+describe("DSML tool messages", () => {
+  const group = (...calls: string[]) =>
+    `<｜｜DSML｜｜ calls>\n${calls.join("\n")}\n</｜｜DSML｜｜ calls>`;
+  const call = (name: string, body = "") =>
+    `<｜｜DSML｜｜ invoke name="${name}">${body}</｜｜DSML｜｜ invoke>`;
+  const field = (name: string, value: string, typed = false) =>
+    `<｜｜DSML｜｜ parameter name="${name}" string="${!typed}">${value}</｜｜DSML｜｜ parameter>`;
+  const create = call("todo.create", field("title", "007"));
+  const query = group(call("todo.list"));
+  const save = group(
+    call(
+      "skill_call",
+      field("skillId", "memory.save") +
+        field(
+          "input",
+          '{"content":"model guess","sourceType":"user_explicit"}',
+          true,
+        ),
+    ),
+  );
+
+  it("routes list and complete through real tools, preserving IDs and displaying only the answer", async () => {
+    const todos = [
+      { id: "x", title: "修订目录", status: "pending" },
+      { id: "y", title: "核对页码", status: "pending" },
+    ];
+    invoke.mockImplementation(async (cmd, args) => {
+      if (cmd === "list_task_items") return structuredClone(todos);
+      if (cmd === "set_task_item_status") {
+        const item = todos.find((t) => t.id === args.id)!;
+        item.status = args.status;
+        return item;
+      }
+      throw Error("unexpected command");
+    });
+    const done = group(call("todo.complete", field("id", "y")));
+    const provider = scriptedProvider(query, done, "页码已核对。");
+    const onMessage = vi.fn();
+    await makeRuntime({
+      provider,
+      onMessage,
+      skillRegistry: createDesktopSkillRegistry(),
+    }).handleUserMessage("完成核对页码");
+    expect(todos.map((t) => t.status)).toEqual(["pending", "done"]);
+    expect(
+      provider.complete.mock.calls[1][0].messages.at(-1)?.content,
+    ).toContain("核对页码");
+    expect(onMessage.mock.calls.map(([m]) => m.content)).toEqual([
+      "完成核对页码",
+      "页码已核对。",
+    ]);
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+  it("retains string, number and boolean types and the order of multiple calls", () => {
+    const raw = group(
+      create,
+      call(
+        "time.calculate",
+        field("amount", "12", true) + field("unit", "minutes"),
+      ),
+      call("todo.list", field("input", '{"includeCompleted":false}', true)),
+    );
+    expect(parseAgentResponse(raw).envelope.actions).toEqual([
+      { type: "skill_call", skillId: "todo.create", input: { title: "007" } },
+      {
+        type: "skill_call",
+        skillId: "time.calculate",
+        input: { amount: 12, unit: "minutes" },
+      },
+      {
+        type: "skill_call",
+        skillId: "todo.list",
+        input: { includeCompleted: false },
+      },
+    ]);
+  });
+  it("grounds wrapped writes in user input while keeping proactive writes disabled", async () => {
+    invoke.mockResolvedValue({ decision: "ADD" });
+    const provider = scriptedProvider(
+      save,
+      "记住了。",
+      save,
+      '{"type":"noop"}',
+    );
+    const runtime = makeRuntime({
+      provider,
+      skillRegistry: createDesktopSkillRegistry(),
+      loadHeartbeatPolicy: async () => heartbeatPolicy(),
+    });
+    await runtime.handleUserMessage("我喜欢散步");
+    await runtime.recordAgentHeartbeat();
+    expect(invoke).toHaveBeenCalledOnce();
+    expect(invoke).toHaveBeenCalledWith("write_memory", {
+      candidate: {
+        content: "我喜欢散步",
+        sourceRef: expect.any(String),
+        sourceType: "user_explicit",
+      },
+    });
+    expect(
+      provider.complete.mock.calls[3][0].messages.at(-1)?.content,
+    ).toContain("Heartbeat cannot invoke LOCAL_WRITE");
+  });
+  it.each([
+    group(create).slice(0, -1),
+    "举例：" + group(create),
+    "```\n" + group(create) + "\n```",
+    group(
+      create,
+      call("todo.create", field("title", "a") + field("title", "b")),
+    ),
+    group(create, call("notes.create", field("content", "broken", true))),
+    group(create, call("skill_call", field("skillId", "todo.list"))),
+    group(
+      create,
+      call("notes.create", field("input", "{}", true) + field("content", "a")),
+    ),
+    group(create, call("todo.list", field("input", '{"__proto__":{}}', true))),
+    group(create, call("memory.search", field("input", "[]", true))),
+    group(create, '<invoke name="todo.list"/>'),
+    group(
+      create,
+      call(
+        "todo.list",
+        field("query", "x").replace('string="true"', 'string="x"'),
+      ),
+    ),
+    group(create, call("todo.list", field("content", "x".repeat(24000)))),
+    JSON.stringify({ type: "speak", text: group(create) }),
+  ])(
+    "rejects the entire malformed or quoted message before any side effect (%#)",
+    async (raw) => {
+      const provider = scriptedProvider(raw, raw);
+      const onMessage = vi.fn();
+      await makeRuntime({
+        provider,
+        onMessage,
+        skillRegistry: createDesktopSkillRegistry(),
+      }).handleUserMessage("测试");
+      expect(invoke).not.toHaveBeenCalled();
+      expect(provider.complete).toHaveBeenCalledTimes(2);
+      expect(onMessage.mock.calls.at(-1)?.[0].content).toContain(
+        "没有组织好回复",
+      );
+    },
+  );
+
+  it("drops leaked assistant markup before loading history while retaining user quotes", async () => {
+    invoke.mockResolvedValue([
+      { role: "assistant", content: query },
+      { role: "user", content: query },
+    ]);
+    expect(await getRecentWorkingMessages()).toEqual([
+      { role: "user", content: query },
+    ]);
+    expect(invoke).toHaveBeenCalledOnce();
   });
 });

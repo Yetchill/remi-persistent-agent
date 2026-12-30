@@ -197,46 +197,161 @@ pub(super) fn states_user_name(text: &str) -> bool {
         })
 }
 
-pub(super) fn memory_slot(content: &str) -> Option<&'static str> {
-    let lower = content.to_lowercase();
-    if states_user_name(&lower) {
+/// Values may supersede one another only within the same revision key. The
+/// owner borrows the normalized statement, so existing rows need no migration.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum RevisionKey<'a> {
+    Fact(&'static str),
+    Preference {
+        attribute: &'static str,
+        owner: &'a str,
+    },
+}
+
+pub(super) fn revision_key(text: &str) -> Option<RevisionKey<'_>> {
+    let attribute = memory_slot(text)?;
+    if attribute.starts_with("preference:") {
+        Some(RevisionKey::Preference {
+            attribute,
+            owner: preference_owner(text)?,
+        })
+    } else {
+        Some(RevisionKey::Fact(attribute))
+    }
+}
+
+// A preference can be revised only when its subject is unambiguous. In a
+// compound sentence a change phrase can refer back to the previous clause.
+// Never carry that subject into a separate sentence or across a new speaker.
+fn preference_owner(text: &str) -> Option<&str> {
+    let mut owner = None;
+    let mut previous_clause = None;
+    for clause in text.split_inclusive(['，', ',', '。', '.', '!', '！', '；', ';']) {
+        let prior = previous_clause.take();
+        let Some(prefix) = preference_prefix(clause.trim()) else {
+            continue;
+        };
+        let subject = match owner_stem(prefix) {
+            "" if !prefix.is_empty() => prior?,
+            name => normalize_owner(name)?,
+        };
+        if owner.is_some_and(|known| known != subject) {
+            return None;
+        }
+        owner = Some(subject);
+        if clause.ends_with(['，', ',']) {
+            previous_clause = owner;
+        }
+    }
+    owner
+}
+
+fn preference_prefix(clause: &str) -> Option<&str> {
+    let verbs = [
+        "喜欢",
+        "偏好",
+        "偏爱",
+        "最爱",
+        "爱喝",
+        "爱吃",
+        "爱听",
+        "喝",
+        "吃",
+        " prefer",
+        " like",
+        " drink",
+        " eat",
+        " love",
+        " favorite",
+        " favourite",
+    ];
+    let end = verbs.iter().filter_map(|verb| clause.find(verb)).min()?;
+    Some(clause[..end].trim())
+}
+
+// Repeated modifiers such as "现在不" belong to the predicate, not the name.
+fn owner_stem(mut prefix: &str) -> &str {
+    const MODIFIERS: &[&str] = &[
+        "不再",
+        "现在",
+        "一直",
+        "已经",
+        "如今",
+        "后来",
+        "改成",
+        "改为",
+        "改",
+        "最",
+        "更",
+        "很",
+        "不",
+        " now",
+        " really",
+        " doesn't",
+        " don't",
+        " no longer",
+        "'s",
+        "的",
+    ];
+    while let Some(rest) = MODIFIERS.iter().find_map(|word| prefix.strip_suffix(word)) {
+        prefix = rest.trim_end();
+    }
+    prefix
+}
+
+fn normalize_owner(name: &str) -> Option<&str> {
+    match name {
+        "我" | "本人" | "用户" | "i" | "my" | "user" | "the user" => Some("我"),
+        "" | "他" | "她" | "它" | "他们" | "她们" | "he" | "she" | "they" => None,
+        _ => {
+            let named = ["我的", "我", "用户的", "my ", "the user's "]
+                .iter()
+                .find_map(|prefix| name.strip_prefix(prefix))
+                .unwrap_or(name)
+                .trim();
+            (!named.is_empty()).then_some(named)
+        }
+    }
+}
+
+fn memory_slot(lower: &str) -> Option<&'static str> {
+    if states_user_name(lower) {
         return Some("fact:user_name");
     }
-    if contains_any(
-        &lower,
-        &["coffee", "tea", "咖啡", "茶", "espresso", "latte"],
-    ) && contains_any(
-        &lower,
-        &[
-            "drink", "prefer", "like", "favorite", "喝", "喜欢", "偏好", "最爱",
-        ],
-    ) {
+    if contains_any(lower, &["coffee", "tea", "咖啡", "茶", "espresso", "latte"])
+        && contains_any(
+            lower,
+            &[
+                "drink", "prefer", "like", "favorite", "喝", "喜欢", "偏好", "最爱",
+            ],
+        )
+    {
         return Some("preference:beverage");
     }
-    if contains_any(&lower, &["cat", "猫"]) && contains_any(&lower, &["name", "叫", "名字"]) {
+    if contains_any(lower, &["cat", "猫"]) && contains_any(lower, &["name", "叫", "名字"]) {
         return Some("fact:cat_name");
     }
-    if contains_any(&lower, &["dog", "狗"]) && contains_any(&lower, &["name", "叫", "名字"]) {
+    if contains_any(lower, &["dog", "狗"]) && contains_any(lower, &["name", "叫", "名字"]) {
         return Some("fact:dog_name");
     }
-    if contains_any(&lower, &["live in", "lives in", "住在", "居住"]) {
+    if contains_any(lower, &["live in", "lives in", "住在", "居住"]) {
         return Some("fact:residence");
     }
-    if contains_any(&lower, &["work as", "works as", "职业", "工作是"]) {
+    if contains_any(lower, &["work as", "works as", "职业", "工作是"]) {
         return Some("fact:occupation");
     }
-    if contains_any(&lower, &["color", "colour", "颜色"]) {
+    if contains_any(lower, &["color", "colour", "颜色"]) {
         return Some("preference:color");
     }
-    if contains_any(&lower, &["music", "song", "音乐", "歌"]) {
+    if contains_any(lower, &["music", "song", "音乐", "歌"]) {
         return Some("preference:music");
     }
-    if contains_any(&lower, &["food", "dish", "吃", "食物", "菜"]) {
+    if contains_any(lower, &["food", "dish", "吃", "食物", "菜"]) {
         return Some("preference:food");
     }
-    if contains_any(&lower, &["fruit", "mango", "peach", "水果", "芒果", "桃"])
+    if contains_any(lower, &["fruit", "mango", "peach", "水果", "芒果", "桃"])
         && contains_any(
-            &lower,
+            lower,
             &["prefer", "like", "favorite", "喜欢", "偏好", "最爱"],
         )
     {

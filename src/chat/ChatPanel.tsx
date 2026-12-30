@@ -64,6 +64,7 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
   const [petName, setPetName] = useState("Remi");
   const [catalog, setCatalog] = useState<ProviderCatalog>({ providers: [] });
   const inputRef = useRef<HTMLInputElement>(null);
+  const speechRef = useRef<HTMLSpanElement>(null);
   const bubbleRef = useRef<BubbleState>(initialBubble);
   const proactiveTimerRef = useRef<number | undefined>(undefined);
 
@@ -133,6 +134,20 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
     track(() =>
       listen(BUBBLE_OPEN_INTERACTIVE, () => {
         cancelProactiveTimer();
+        // A CLI turn or model selection may have completed while hidden.
+        void Promise.all([
+          getProviderCatalog(),
+          getRecentWorkingMessages(),
+        ]).then(
+          ([fresh, messages]) => {
+            setCatalog(fresh);
+            const text = messages
+              .filter((m) => m.role === "assistant")
+              .at(-1)?.content;
+            updateBubble({ text: text ?? "", source: "user_conversation" });
+          },
+          () => {},
+        );
         updateBubble({ mode: "interactive" });
         requestAnimationFrame(() => inputRef.current?.focus());
       }),
@@ -215,20 +230,39 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
     ) {
       return;
     }
-    const frame = window.requestAnimationFrame(() => {
-      void invoke<boolean>("is_chat_bubble_visible")
-        .then((visible) =>
-          reportHeartbeatStage({
-            stage: "bubble_rendered",
-            visible,
-          }),
-        )
-        .catch((caught: unknown) =>
-          console.error("Failed to verify proactive bubble render", caught),
-        );
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [bubble.mode, bubble.source, preview, proactiveRenderSequence]);
+    // WebKit can suspend animation frames in an unfocused overlay. Verify
+    // the committed text and layout while the native bubble is still open.
+    let active = true;
+    void invoke<boolean>("is_chat_bubble_visible")
+      .then((visible) => {
+        if (!active) return;
+        const node = speechRef.current;
+        const bounds = node?.getBoundingClientRect();
+        return reportHeartbeatStage({
+          stage: "bubble_rendered",
+          visible: Boolean(
+            visible &&
+            node?.isConnected &&
+            node.textContent === truncateSpeechText(bubble.text) &&
+            bounds &&
+            bounds.width > 0 &&
+            bounds.height > 0,
+          ),
+        });
+      })
+      .catch((caught: unknown) =>
+        console.error("Failed to verify proactive bubble render", caught),
+      );
+    return () => {
+      active = false;
+    };
+  }, [
+    bubble.mode,
+    bubble.source,
+    bubble.text,
+    preview,
+    proactiveRenderSequence,
+  ]);
 
   const hasActiveModel =
     preview || Boolean(catalog.activeProviderId && catalog.activeModelId);
@@ -262,7 +296,7 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
         aria-live="polite"
       >
         {bubble.source === "reminder" ? <Icon name="bell" /> : <Flower />}
-        <span>
+        <span ref={speechRef}>
           {truncateSpeechText(
             bubble.source === "reminder"
               ? bubble.text.replace(/^⏰\s*/u, "")
@@ -275,8 +309,7 @@ export function ChatPanel({ preview = false }: { preview?: boolean }) {
 
   async function setupModel() {
     if (preview) return;
-    await invoke("open_settings_window");
-    await emitTo("settings-window", "show-model-settings");
+    await invoke("open_settings_window", { model: true });
   }
 
   return (

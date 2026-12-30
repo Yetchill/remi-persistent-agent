@@ -244,7 +244,11 @@ export function ProvidersPanel({
   }
 
   return (
-    <fieldset className="provider-settings" disabled={busy}>
+    <fieldset
+      className="provider-settings"
+      disabled={busy}
+      data-keep-settings={busy || drafts.length > 0 || !!key.trim()}
+    >
       {hasModels && (
         <div className="group">
           <Row title="默认模型">

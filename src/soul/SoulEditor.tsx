@@ -9,6 +9,7 @@ type SoulEditorProps = {
 
 export function SoulEditor({ onError, previewMode }: SoulEditorProps) {
   const [content, setContent] = useState(previewMode ? seed : "");
+  const [original, setOriginal] = useState(previewMode ? seed : "");
   const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState(1);
 
@@ -17,6 +18,7 @@ export function SoulEditor({ onError, previewMode }: SoulEditorProps) {
     void getSoul()
       .then((document) => {
         setContent(document.content);
+        setOriginal(document.content);
         setVersion(document.soulVersion);
       })
       .catch((error: unknown) => onError(String(error)));
@@ -29,6 +31,7 @@ export function SoulEditor({ onError, previewMode }: SoulEditorProps) {
     try {
       const document = await updateSoul(content);
       setContent(document.content);
+      setOriginal(document.content);
       setVersion(document.soulVersion);
       setSaved(true);
     } catch (error) {
@@ -37,7 +40,11 @@ export function SoulEditor({ onError, previewMode }: SoulEditorProps) {
   }
 
   return (
-    <form className="soul-editor" onSubmit={(event) => void save(event)}>
+    <form
+      className="soul-editor"
+      data-keep-settings={content !== original}
+      onSubmit={(event) => void save(event)}
+    >
       <label>
         SOUL.md · 版本 {version}
         <textarea

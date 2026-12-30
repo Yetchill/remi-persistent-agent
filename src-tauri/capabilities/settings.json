@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings-lifecycle",
+  "description": "Release the settings WebView when its editor closes.",
+  "windows": ["settings-window"],
+  "permissions": ["core:window:allow-destroy"]
+}

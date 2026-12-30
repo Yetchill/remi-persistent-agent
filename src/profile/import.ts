@@ -11,7 +11,7 @@ export function previewCompanionProfile(profileJson: string) {
 }
 
 /**
- * Replaces the portable profile after explicit confirmation. Rust creates a
+ * Replaces the portable profile after explicit confirmation. The service creates a
  * readable backup before applying the import in a SQLite transaction.
  */
 export function importCompanionProfile(

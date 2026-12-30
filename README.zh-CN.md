@@ -55,9 +55,10 @@ Remi 是一个本地优先的 macOS 桌面 AI 陪伴助手。她的记忆、便�
 
 ### 1. 本地运行
 
-在 Mac 上安装 **Node.js**、**稳定版 Rust** 和 **Xcode 命令行工具**，然后在项目根目录运行：
+在 Mac 上安装 **Python 3.12**、**uv**、**Node.js**、**稳定版 Rust** 和 **Xcode 命令行工具**，然后在项目根目录运行以下命令。
 
 ```bash
+uv sync --locked --python 3.12
 npm ci
 npm run tauri -- dev
 ```
@@ -69,6 +70,8 @@ npm run tauri -- dev
 3. 在[模型目录](docs/screenshots/remi-model-picker.png)中勾选需要的模型（或手动输入模型 ID），点击 **添加到可用列表**，再将其 **设为默认**。
 
 ### 3. 日常使用
+
+在项目根目录运行 `uv run remi chat`，就能在终端继续桌面上的对话。
 
 - **点击 Remi**：打开聊天气泡开始对话（如果她睡着了，点一下就能叫醒）。
 - **拖动 Remi**：将她移动到桌面任意位置。
@@ -87,4 +90,4 @@ API 密钥以明文保存在本机的独立文件中，仅当前用户可读写�
 
 ---
 
-[对话流程](src/agent/README.md) · [项目架构](ARCHITECTURE.md) · [更新记录](CHANGELOG.md)
+[运行与架构](ARCHITECTURE.md) · [智能体源码](remi/agent/) · [更新记录](CHANGELOG.md)

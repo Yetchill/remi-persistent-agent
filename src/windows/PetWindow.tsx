@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState } from "react";
-import { createDesktopRuntime } from "../agent/desktop";
+import { createDesktopRuntime } from "./agent";
 import {
   estimateSpeechBubbleDuration,
   type BubblePlacement,

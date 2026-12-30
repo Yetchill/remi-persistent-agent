@@ -55,9 +55,10 @@ Remi is a local-first macOS desktop companion powered by LLMs. Her memories, not
 
 ### 1. Run locally
 
-Install **Node.js**, **stable Rust**, and the **Xcode Command Line Tools** on your Mac, then run from the project root:
+Install **Python 3.12**, **uv**, **Node.js**, **stable Rust** and the **Xcode Command Line Tools** on your Mac. Run these commands from the project root.
 
 ```bash
+uv sync --locked --python 3.12
 npm ci
 npm run tauri -- dev
 ```
@@ -66,11 +67,13 @@ npm run tauri -- dev
 
 > Note: The app interface is currently in Chinese.
 
-1. Right-click Remi on your desktop and open **Settings (设置)** → **Model Connection (模型连接)**.
+1. Right-click Remi on your desktop and open **Settings** → **Model Connection**.
 2. Choose a provider (OpenAI, DeepSeek, Qwen, Kimi, or Custom OpenAI-compatible API) and enter your API key — or select **Codex** to sign in with ChatGPT via the [Codex CLI](https://developers.openai.com/codex/cli/).
 3. In the [model picker](docs/screenshots/remi-model-picker.png), check the models you want (or enter a custom model ID), add them to your available list, and set one as the default.
 
 ### 3. Interact with Remi
+
+Run `uv run remi chat` in the project directory to continue the same conversation in a terminal.
 
 - **Click Remi** to open the chat bubble (or wake her up if she is asleep).
 - **Drag Remi** to move her anywhere on your screen.

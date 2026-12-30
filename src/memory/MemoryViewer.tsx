@@ -163,6 +163,7 @@ export function MemoryViewer({
     <>
       <form
         className="memory-search"
+        data-keep-settings={busy || !!edit}
         onSubmit={(e) => {
           e.preventDefault();
           setFilter(query.trim());
