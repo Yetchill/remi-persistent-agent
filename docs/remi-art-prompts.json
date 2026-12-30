@@ -1,6 +1,6 @@
 {
   "generator": "Built-in imagegen",
-  "reference": "src/assets/pets/remi_hanfu/masters/idle_1.png",
+  "reference": "frontend/assets/pets/remi_hanfu/masters/idle_1.png",
   "roles": {
     "sprites": "Attach canonical identity first, the matching hatch-pet count guide second. Use native alpha.",
     "walkFar": "Attach walk3 as the third reference.",

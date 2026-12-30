@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1] / "src/assets/pets/remi_hanfu"
+ROOT = Path(__file__).resolve().parents[1] / "frontend/assets/pets/remi_hanfu"
 WIDTH, HEIGHT = 336, 448
 
 

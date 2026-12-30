@@ -200,7 +200,7 @@ class AgentTests(IsolatedAsyncioTestCase):
         self.assertFalse(s.acknowledge(key, self.now, True))
 
     async def test_codex_fixture(self):
-        exe = Path("src-tauri/tests/fixtures/codex-server.cjs").resolve()
+        exe = Path("tests/fixtures/codex-server.cjs").resolve()
         self.assertEqual(len((await run(binary=exe))["models"]), 2)
         result = await run(
             binary=exe,

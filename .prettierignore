@@ -2,6 +2,6 @@ dist/
 node_modules/
 src-tauri/target/
 src-tauri/gen/
-src/assets/pets/remi_hanfu/README.md
+frontend/assets/pets/remi_hanfu/README.md
 .private/
-src/assets/pets/remi_hanfu/manifest.json
+frontend/assets/pets/remi_hanfu/manifest.json

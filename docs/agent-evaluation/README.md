@@ -1,6 +1,6 @@
 # Agent Evaluation · 验收明细
 
-[一页结论](../remi-evaluation.md) · [逐例表](checks.csv) · [批次与开销](runs.csv) · [桌面验证](desktop.csv) · [复跑方法](../../evaluation/README.md)
+[一页结论](../remi-evaluation.md) · [逐例表](checks.csv) · [批次与开销](runs.csv) · [桌面验证](desktop.csv) · [复跑方法](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/README.md)
 
 ## 可比较的版本
 
@@ -14,7 +14,7 @@
 
 `f31bda4` 为原版首次真实运行使用的评测提交。`56f991b` 追加预注册的配对数据。`1623651` 只完善实验工具。首次离线检查在产品 A 上带未提交的测试适配层执行，随后在已提交的适配层上复跑 19 项，判定一致。`runs.csv` 保留每次运行的版本与工作区状态。
 
-**统一条件。** 使用项目自带的 [SOUL.md](../../src/soul/SOUL.md) 初始内容和版本 1，25 个内置工具，主动回合只暴露 12 个只读工具。使用 [actions](../../src/agent/prompts/actions.txt)、[chat](../../src/agent/prompts/chat.txt)、[heartbeat](../../src/agent/prompts/heartbeat.txt) 三份原始提示词。时区 `Asia/Shanghai`，模拟日期 2026-12-30，普通频率、基础冷却 30 分钟、每小时最多 2 次、气泡空闲，H2 单独设置勿扰。主动检查使用 `production`，没有强制发言。
+**统一条件。** 使用项目自带的 [SOUL.md](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src/soul/SOUL.md) 初始内容和版本 1，25 个内置工具，主动回合只暴露 12 个只读工具。使用 [actions](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src/agent/prompts/actions.txt)、[chat](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src/agent/prompts/chat.txt)、[heartbeat](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src/agent/prompts/heartbeat.txt) 三份原始提示词。时区 `Asia/Shanghai`，模拟日期 2026-12-30，普通频率、基础冷却 30 分钟、每小时最多 2 次、气泡空闲，H2 单独设置勿扰。主动检查使用 `production`，没有强制发言。
 
 **证据边界。** 测试直接运行桌面 Agent 和工具注册表，原生调用由测试进程连接实际 Rust 记忆、任务、SQLite 和提醒投递函数。每个初态独立建库。要求冷启动的案例清除测试对话、关闭数据库、复制相同快照、重建运行时并核对恢复的行。T4 按题意保留对话。这里没有宣称每次都重启了 GUI。仅下文的独立桌面测试使用完整的新进程。
 
@@ -22,9 +22,9 @@
 
 起点类型检查通过，Agent 与工具 85 项、记忆 20 项、提醒 5 项通过。完整前端 166 项、Rust 81 项通过，子集不重复计数。最终前端 189 项、Rust 86 项通过。另有一个标准输入适配测试由评测命令显式启用，常规 Rust 测试会跳过它。前端构建、Prettier、Rust 格式及 Clippy 检查均通过。
 
-- 记忆实验只改 [policy.rs](../../src-tauri/src/memory/policy.rs) 和 [write.rs](../../src-tauri/src/memory/write.rs) 的匹配规则。保留 C 和后续修订 G。单独撤回这条路线时，依次还原 `e6d0c6a`、`b0b23e8` 和 `de78709` 三次产品提交，连同各自测试一起还原。
-- 格式实验只改 [protocol.ts](../../src/agent/protocol.ts) 及测试。保留 F。还原 `a749cf9` 可以单独撤掉它。两条实验都没有数据库迁移。撤回代码不会自动恢复已经被改动的历史数据。
-- 当前工作只在实验分支，本机安装和旧 Release 没有变化。若要临时运行原版，可使用[独立工作区](../../evaluation/README.md)。
+- 记忆实验只改 [policy.rs](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src-tauri/src/memory/policy.rs) 和 [write.rs](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src-tauri/src/memory/write.rs) 的匹配规则。保留 C 和后续修订 G。单独撤回这条路线时，依次还原 `e6d0c6a`、`b0b23e8` 和 `de78709` 三次产品提交，连同各自测试一起还原。
+- 格式实验只改 [protocol.ts](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src/agent/protocol.ts) 及测试。保留 F。还原 `a749cf9` 可以单独撤掉它。两条实验都没有数据库迁移。撤回代码不会自动恢复已经被改动的历史数据。
+- 当前工作只在实验分支，本机安装和旧 Release 没有变化。若要临时运行原版，可使用[独立工作区](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/README.md)。
 
 ## 离线机制
 
@@ -41,7 +41,7 @@
 
 ### 成对写入测试
 
-每对包含同一人更改偏好和另一人陈述偏好两条路径。只改第二条的主体，各从空库开始，给定明确的用户原话。核对有效行、旧 ID 的状态和替代关系方向。两侧都对才通过。输入见 [cases.mjs](../../evaluation/cases.mjs)，逐条筛选 `suite=control` 或 `held`。
+每对包含同一人更改偏好和另一人陈述偏好两条路径。只改第二条的主体，各从空库开始，给定明确的用户原话。核对有效行、旧 ID 的状态和替代关系方向。两侧都对才通过。输入见 [cases.mjs](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/cases.mjs)，逐条筛选 `suite=control` 或 `held`。
 
 | 样例                 | A   | B   | C   | F   |
 | -------------------- | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ A → B 新增 D1k、D2k、D3k、U1k、U3k。B → C 新增 D4k、U2k、U4k。�
 
 ## 真实 DeepSeek 首次结果
 
-同一组 19 题，每格依次给出通过 / 已判定、已判定 / 计划。首批是 19 题的子集。问答与状态按[预设规则](../../evaluation/protocol.md)复核，保留共享前置造成的连带失败。
+同一组 19 题，每格依次给出通过 / 已判定、已判定 / 计划。首批是 19 题的子集。问答与状态按[预设规则](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/protocol.md)复核，保留共享前置造成的连带失败。
 
 | 版本 | 首批 7 题 | 记忆     | 工具与任务 | 对话约定 | 主动与提醒 | 全部         |
 | ---- | --------- | -------- | ---------- | -------- | ---------- | ------------ |

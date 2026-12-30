@@ -2,7 +2,7 @@
 
 ## Identity
 
-The [original master](../src/assets/pets/remi_hanfu/masters/idle_1.png) defines Remi. Keep her navy twin tails and ahoge, the two white blossom ornaments and pearl drops, blue eyes, white cross-collar jacket, navy cuffs, dark sash and embroidered skirt. The full figure and both shoes must fit inside each pose. Separate expressions through gaze, sleeves, hands, posture and timing.
+The [original master](../frontend/assets/pets/remi_hanfu/masters/idle_1.png) defines Remi. Keep her navy twin tails and ahoge, the two white blossom ornaments and pearl drops, blue eyes, white cross-collar jacket, navy cuffs, dark sash and embroidered skirt. The full figure and both shoes must fit inside each pose. Separate expressions through gaze, sleeves, hands, posture and timing.
 
 The v3 rows were made with the built-in image generation tool, using the local hatch-pet identity and layout workflow and native-alpha extraction from the companion creation toolkit. The [generation prompts](remi-art-prompts.json) describe the selected poses and settings illustrations. Remi uses its own eleven actions. It does not require a Codex pet installation or a ChatGPT pet upload.
 
@@ -10,7 +10,7 @@ The v3 rows were made with the built-in image generation tool, using the local h
 
 ## Timing and registration
 
-The [manifest](../src/assets/pets/remi_hanfu/manifest.json) is authoritative. Each pair contains a zero-based exposure index and the duration in milliseconds. Reuse an index for a returning gesture. The runtime uses step-end keyframes so adjacent cells never scroll past the viewer.
+The [manifest](../frontend/assets/pets/remi_hanfu/manifest.json) is authoritative. Each pair contains a zero-based exposure index and the duration in milliseconds. Reuse an index for a returning gesture. The runtime uses step-end keyframes so adjacent cells never scroll past the viewer.
 
 | State   | Source frames |    Cycle | Motion                                                   |
 | ------- | ------------: | -------: | -------------------------------------------------------- |

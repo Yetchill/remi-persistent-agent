@@ -9,7 +9,7 @@
 
 ## 0.3.4 - 2026-12-29
 
-- Separated turn scheduling, model steps, tool validation, final actions and proactive checks. Added an [Agent guide](src/agent/README.md) and separate prompt files.
+- Separated turn scheduling, model steps, tool validation, final actions and proactive checks. Added an [Agent guide](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/src/agent/README.md) and separate prompt files.
 - Recognize complete XML skill requests, keep internal tool instructions out of speech and allow one bounded format correction. Loading older conversations skips leaked assistant markup.
 - Retrieve confirmed names for identity questions and preserve corrections across restarts. Keep memory replacement and reminder claims atomic.
 - Grouped native persistence, memory and provider modules by responsibility. Historical animation reports remain available with [v0.2.0](https://github.com/Yetchill/remi-persistent-agent/tree/v0.2.0/reports).

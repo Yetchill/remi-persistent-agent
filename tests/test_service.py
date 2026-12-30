@@ -19,6 +19,34 @@ class ServiceTests(IsolatedAsyncioTestCase):
         self.addCleanup(self.service.db.sql.close)
         self.call = self.service.call
 
+    async def test_pack_selection_preserves_conversation_memory_and_identity(self):
+        self.service.agent.provider = Scripted(
+            [
+                {
+                    "actions": [
+                        {
+                            "type": "remember",
+                            "sourceType": "user_explicit",
+                            "content": "name",
+                        },
+                        {"type": "speak", "text": "收到"},
+                    ]
+                }
+            ]
+        )
+        await self.call("chat", {"text": "我叫小林"})
+        before = await self.call("get_recent_messages", {})
+        memory = self.service.db.rows("memory")
+        self.assertEqual(len(memory), 1)
+        soul = await self.call("get_soul", {})
+        state = await self.call("get_pet_state", {})
+        await self.call("set_pack", {"id": "minimal-pet"})
+        self.assertEqual(await self.call("get_pack", {}), "minimal-pet")
+        self.assertEqual(await self.call("get_recent_messages", {}), before)
+        self.assertEqual(self.service.db.rows("memory"), memory)
+        self.assertEqual(await self.call("get_soul", {}), soul)
+        self.assertEqual(await self.call("get_pet_state", {}), state)
+
     async def test_model_and_profile_do_not_export_key(self):
         args = dict(
             url="https://example.invalid/v1",

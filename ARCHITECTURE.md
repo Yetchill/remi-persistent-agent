@@ -2,6 +2,17 @@
 
 Remi 0.4.0 使用 Python 3.12 运行 Agent，桌面和命令行共享同一段对话。应用标识为 `dev.remi.python-agent`，新用户从空库开始，已有 Python 单表库会自动升级。
 
+## 代码目录
+
+| 目录                             | 职责                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [remi/](remi/)                   | 唯一的 Agent 实现。对话、工具、记忆、模型请求、调度和 SQLite 存储均在 Python 中运行             |
+| [frontend/](frontend/)           | React 界面。`api/` 封装桌面调用，`windows/` 连接窗口事件，`chat/`、`pet/`、`settings/` 展示结果 |
+| [src-tauri/src/](src-tauri/src/) | Rust 程序入口、窗口管理、角色资源包、macOS 适配和 Python 进程通信                               |
+| [tests/](tests/)                 | Python 测试和模拟服务。前端测试放在相应组件旁，Rust 测试放在原生模块内                          |
+| [evaluation/](evaluation/)       | 使用当前 Python 运行时回放合成样本                                                              |
+| [scripts/](scripts/)             | 角色资源检查与桌面验收                                                                          |
+
 ## 运行
 
 在 macOS 的仓库根目录执行以下命令。开发桌面还需要 Node.js、Rust 和 Xcode 命令行工具。
@@ -29,7 +40,7 @@ remi status
 
 ## 从一条消息读起
 
-1. [桌面适配器](src/windows/agent.ts) 和 [CLI](remi/cli.py) 都发出 `chat` 请求。桌面由 [Rust 桥接](src-tauri/src/bridge.rs) 转发，同时保留原生窗口、位置、拖动、气泡和外观包。角色播放由 [React](src/windows/PetWindow.tsx) 和 [PosePlayer](src/pet/playback.ts) 处理。
+1. [桌面适配器](frontend/api/agent.ts) 和 [CLI](remi/cli.py) 都发出 `chat` 请求。桌面由 [Rust 桥接](src-tauri/src/bridge.rs) 转发，同时保留原生窗口、位置、拖动、气泡和外观包。角色播放由 [React](frontend/windows/PetWindow.tsx) 和 [PosePlayer](frontend/pet/playback.ts) 处理。
 2. [服务](remi/server.py) 持有一个 [Runtime](remi/agent/runtime.py)。用户消息、主动回合、清空对话、切换模型和替换档案共用 FIFO 锁。收到第二条消息时，第一轮完成后才记录第二条。等待模型的过程中，窗口状态和勿扰设置仍可更新。
 3. [上下文](remi/agent/context.py) 每轮组装一次 SOUL、模型、角色状态、最近 12 条消息、相关记忆和工具清单。当前输入已写入历史。系统消息单列本地时间、时区和按序号对应的发送时间，聊天正文保留原角色。最近 128 条追踪中，最多附上与当前历史相关的 8 条成功回执，仅含工具名、时间和任务状态等字段。过去创建成功与现在是否仍然待办要分别判断。
 4. [模型循环](remi/agent/loop.py) 最多请求五次。[解析器](remi/agent/actions.py) 校验整批动作，支持 JSON、完整 XML 和 DSML。格式纠正占用同一预算。只接受完整的协议消息。说明文字、代码围栏、嵌套示例以及工具和回复混在同一步的内容都不会执行。工具结果以完整 JSON 回填，超过 12000 个 UTF-8 字节会缩短文本、减少列表项并注明截断。连续重复的调用会被阻止。成功执行的工具写入立即提交，后续模型失败也保留写入。
@@ -71,11 +82,9 @@ uv run python -m unittest discover -s tests
 uv run python -m evaluation.offline
 npm test
 cargo test --offline --locked --manifest-path src-tauri/Cargo.toml
-npm run eval:agent -- --provider scripted --suite negations
-npm run eval:agent -- --provider scripted --suite fresh
 ```
 
-[Python 回放](evaluation/offline.py) 每题创建独立内存库，复用正式循环，核对 16 组 G 样本的操作、内容、来源与取代关系。原 [TypeScript 运行时](src/agent/runtime.ts) 和仅在测试中编译的 Rust 业务模块保留作基线。后两条命令运行该基线。脚本输出能检验机制，无法衡量真实模型选择工具或回答问题的准确率。时间通过 `Database(clock=...)` 注入。
+[Python 回放](evaluation/offline.py) 每题创建独立内存库，复用正式循环，核对 16 组 G 样本的操作、内容、来源与取代关系。历史对照实验的版本和操作方式见[评测说明](evaluation/README.md)。脚本输出能检验机制，无法衡量真实模型选择工具或回答问题的准确率。时间通过 `Database(clock=...)` 注入。
 
 本地调试包可用下列命令构建和冒烟验证。脚本会在新目录中启动工作区的调试窗口，验证断线重连、提醒确认和主动气泡渲染后退出。
 

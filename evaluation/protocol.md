@@ -1,6 +1,6 @@
 # Agent Evaluation · 评测约定
 
-以 `v0.3.4`（`eb77865`）为产品 A。首批和补测的原话、时间、分支与预期固定在 [cases.mjs](cases.mjs)。不把问题编号、期望、未来事件或脚本传给真实模型。只有离线脚本预定动作。每轮保留首次结果，服务错误、未触发和语义不确定分别标记。试通接口的 `pilot` 不计分。
+以 `v0.3.4`（`eb77865`）为产品 A。首批和补测的原话、时间、分支与预期固定在 [cases.mjs](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/cases.mjs)。不把问题编号、期望、未来事件或脚本传给真实模型。只有离线脚本预定动作。每轮保留首次结果，服务错误、未触发和语义不确定分别标记。试通接口的 `pilot` 不计分。
 
 ## 观察边界
 
@@ -28,7 +28,7 @@
 
 ## 写入对照
 
-先冻结 D1–D4 四组原话，各自独立从空库开始。每组第一条相同，第二条只切换陈述主体。`u` 要求同一人改口后只有新值有效，原 ID 标为过时，保留有方向的替代关系。`k` 要求不同人都保留，不能产生替代关系。两侧都正确才算一对通过。固定 `user_explicit` 写入，排除不同模型自由选择的影响。D1 对应原始饮料题，D2 换颜色，D3 调换顺序，D4 比较两位第三人。见 [输入](cases.mjs) 与 [判定](measure.mjs)。
+先冻结 D1–D4 四组原话，各自独立从空库开始。每组第一条相同，第二条只切换陈述主体。`u` 要求同一人改口后只有新值有效，原 ID 标为过时，保留有方向的替代关系。`k` 要求不同人都保留，不能产生替代关系。两侧都正确才算一对通过。固定 `user_explicit` 写入，排除不同模型自由选择的影响。D1 对应原始饮料题，D2 换颜色，D3 调换顺序，D4 比较两位第三人。见 [输入](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/cases.mjs) 与 [判定](https://github.com/Yetchill/remi-persistent-agent/blob/ffbdbd22eeebaa75b09ffaaa8d296508652a3f68/evaluation/measure.mjs)。
 
 若 B 未能处理不同第三人，再试对主体做显式区分。只改变偏好写入的冲突判定。参考 [IntentDelta 第 3.2–3.3 节](https://arxiv.org/pdf/2610.33806#page=3) 将约束的适用范围与取值分开、区分状态恢复和执行结果的做法。原文面向交互任务，未规定 Remi 的匹配算法。另设独立留出集，确认后才打开结果。
 

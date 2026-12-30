@@ -76,16 +76,6 @@ impl PackSelection for Desktop {
         self.set_active_pet_pack_id(id)
     }
 }
-#[cfg(test)]
-impl PackSelection for crate::database::Database {
-    fn current(&self) -> Result<String, String> {
-        self.get_active_pet_pack_id().map_err(|e| e.to_string())
-    }
-    fn select(&self, id: &str) -> Result<(), String> {
-        self.set_active_pet_pack_id(id).map_err(|e| e.to_string())
-    }
-}
-
 fn trim_optional(value: Option<String>) -> Option<String> {
     value
         .map(|value| value.trim().to_string())
@@ -261,7 +251,7 @@ fn read_manifest(directory: &Path, fallback_id: &str) -> Result<PetPackManifest,
 
 fn builtin_pet_pack() -> Result<PetPack, String> {
     let raw: RawPetPackManifest = serde_json::from_str(include_str!(
-        "../../src/assets/pets/remi_hanfu/manifest.json"
+        "../../frontend/assets/pets/remi_hanfu/manifest.json"
     ))
     .map_err(|error| format!("Bundled Remi Pet Pack manifest is invalid: {error}"))?;
     Ok(PetPack {
@@ -306,17 +296,15 @@ fn installed_pet_packs(store_root: &Path) -> Result<Vec<PetPack>, String> {
 }
 
 fn pet_pack_catalog(
-    database: &impl PackSelection,
+    selection: &impl PackSelection,
     store_root: &Path,
 ) -> Result<PetPackCatalog, String> {
     let packs = installed_pet_packs(store_root)?;
-    let requested = database.current().map_err(|error| error.to_string())?;
+    let requested = selection.current()?;
     let active_pet_pack_id = if packs.iter().any(|pack| pack.manifest.id == requested) {
         requested
     } else {
-        database
-            .select(BUILTIN_PET_PACK_ID)
-            .map_err(|error| error.to_string())?;
+        selection.select(BUILTIN_PET_PACK_ID)?;
         BUILTIN_PET_PACK_ID.to_string()
     };
     Ok(PetPackCatalog {
@@ -402,20 +390,18 @@ fn import_from_folder(store_root: &Path, folder_path: &str) -> Result<PetPack, S
 }
 
 fn activate_pack(
-    database: &impl PackSelection,
+    selection: &impl PackSelection,
     store_root: &Path,
     pet_pack_id: &str,
 ) -> Result<(PetPackCatalog, PetPack), String> {
-    let mut catalog = pet_pack_catalog(database, store_root)?;
+    let mut catalog = pet_pack_catalog(selection, store_root)?;
     let pack = catalog
         .packs
         .iter()
         .find(|pack| pack.manifest.id == pet_pack_id)
         .cloned()
         .ok_or_else(|| format!("Pet Pack '{pet_pack_id}' is not installed"))?;
-    database
-        .select(pet_pack_id)
-        .map_err(|error| error.to_string())?;
+    selection.select(pet_pack_id)?;
     catalog.active_pet_pack_id = pet_pack_id.to_string();
     Ok((catalog, pack))
 }
@@ -485,8 +471,20 @@ pub fn activate_pet_pack(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::database::Database;
-    use crate::{memory::NewMemory, working_memory::WorkingMessage};
+    use std::cell::RefCell;
+
+    struct Selection(RefCell<String>);
+
+    impl PackSelection for Selection {
+        fn current(&self) -> Result<String, String> {
+            Ok(self.0.borrow().clone())
+        }
+
+        fn select(&self, id: &str) -> Result<(), String> {
+            self.0.replace(id.to_owned());
+            Ok(())
+        }
+    }
 
     struct TestDirectory(PathBuf);
 
@@ -568,65 +566,29 @@ mod tests {
     }
 
     #[test]
-    fn import_and_activation_preserve_agent_identity_memory_and_conversation() {
+    fn import_and_activation_persist_the_selected_pack() {
         let source = TestDirectory::new("pack-source");
         let store = TestDirectory::new("pack-store");
         write_minimal_pack(&source, "minimal-pet");
-        let database = Database::in_memory().unwrap();
-        database
-            .persist_message(&WorkingMessage {
-                id: "message-before-pack-switch".to_string(),
-                role: "user".to_string(),
-                content: "Keep this conversation".to_string(),
-                timestamp: 1,
-            })
-            .unwrap();
-        database
-            .insert_memory(&NewMemory {
-                id: "memory-before-pack-switch".to_string(),
-                kind: "semantic".to_string(),
-                content: "Keep this memory".to_string(),
-                importance: 0.8,
-                confidence: 1.0,
-                created_at: 1,
-                valid_from: None,
-                valid_to: None,
-                source_type: "user_explicit".to_string(),
-                source_ref: None,
-            })
-            .unwrap();
-        let soul_version = database.get_soul_version().unwrap();
-        let pet_state = serde_json::to_value(database.get_pet_state().unwrap()).unwrap();
+        let selection = Selection(RefCell::new(BUILTIN_PET_PACK_ID.into()));
 
         let imported = import_from_folder(&store.0, source.0.to_str().unwrap()).unwrap();
         assert_eq!(imported.manifest.id, "minimal-pet");
         assert!(store.0.join("minimal-pet/idle.png").is_file());
-        let (catalog, _) = activate_pack(&database, &store.0, "minimal-pet").unwrap();
+        let (catalog, _) = activate_pack(&selection, &store.0, "minimal-pet").unwrap();
 
         assert_eq!(catalog.active_pet_pack_id, "minimal-pet");
-        assert_eq!(database.get_active_pet_pack_id().unwrap(), "minimal-pet");
-        assert_eq!(database.get_soul_version().unwrap(), soul_version);
-        assert_eq!(
-            serde_json::to_value(database.get_pet_state().unwrap()).unwrap(),
-            pet_state
-        );
-        assert_eq!(database.list_active_memories().unwrap().len(), 1);
-        assert_eq!(database.get_recent_messages(10).unwrap().len(), 1);
+        assert_eq!(selection.current().unwrap(), "minimal-pet");
     }
 
     #[test]
     fn catalog_self_heals_a_missing_active_pack_to_builtin() {
         let store = TestDirectory::new("pack-catalog");
-        let database = Database::in_memory().unwrap();
-        database.set_active_pet_pack_id("removed-pack").unwrap();
-
-        let catalog = pet_pack_catalog(&database, &store.0).unwrap();
+        let selection = Selection(RefCell::new("removed-pack".into()));
+        let catalog = pet_pack_catalog(&selection, &store.0).unwrap();
 
         assert_eq!(catalog.active_pet_pack_id, BUILTIN_PET_PACK_ID);
-        assert_eq!(
-            database.get_active_pet_pack_id().unwrap(),
-            BUILTIN_PET_PACK_ID
-        );
+        assert_eq!(selection.current().unwrap(), BUILTIN_PET_PACK_ID);
         assert_eq!(catalog.packs[0].manifest.id, BUILTIN_PET_PACK_ID);
     }
 
