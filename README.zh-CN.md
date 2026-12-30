@@ -1,85 +1,46 @@
-# Remi
+<h1 align="center">Remi</h1>
 
-[English](README.md) · 简体中文
+<p align="center">
+  住在 Mac 桌面上的小伙伴，换了模型也记得你。
+</p>
 
-Remi 是一位常驻 macOS 桌面的 AI 伙伴。点她聊天，把她拖到喜欢的位置，或让她记下一条笔记、安排提醒。换模型、换形象后，性格与记忆仍然保留。
+<p align="center">
+  <a href="#快速开始">快速开始</a> ·
+  <a href="docs/screenshots/remi-actions.gif">动作预览</a> ·
+  <a href="README.md">English</a>
+</p>
 
-![汉服 Remi 的动作预览](docs/screenshots/remi-actions.gif)
+<p align="center">
+  <img src="docs/screenshots/remi-walk.gif" width="640" alt="樱花树下，Remi 沿着湖边散步">
+</p>
 
-## 开始使用
+## 让 Remi 陪你读会儿书
 
-右键点击角色，打开「设置… → 模型连接」。已有配置时，点「添加服务商」可以再接入一个账号。
+点一下 Remi，说 **「陪我读书」**，她就会捧起一本书。再试试 **「25 分钟后提醒我起来走走」**。即使开了勿扰模式，到点也会弹出提醒。
 
-1. 选择 OpenAI、DeepSeek、通义千问或 Kimi，填入 API Key。也可以选「自定义接口」，填写兼容 OpenAI 的接口地址。使用 HTTPS 或本机地址时，输入密钥后会自动获取目录。免密接口可直接点「获取模型」。
-2. 搜索并勾选需要的模型，点击「添加到可用列表」。可跨搜索结果多选，也可全选当前结果。添加时会保存连接和密钥。
-3. 在可用列表中点「设为默认」。以后可在顶部切换。刷新目录不会自动添加、删除或替换你保存的模型。
+合上书前，可以让她把页码记在便签里。跟她说声 **「晚安」**，她就睡了。再点一下就能叫醒她。
 
-服务商的[模型目录](https://developers.openai.com/api/reference/resources/models/methods/list/)可能包含非聊天模型，实际权限以服务商为准。Remi 不逐个发送推理请求验证。如果没有目录或找不到所需模型，在「手动输入模型 ID」中填写完整名称，再点「添加自定义」。远程 HTTP 接口需要手动获取，请留意明文传输风险。
+## 快速开始
 
-| 选择服务商                                         | 搜索和批量添加（示例数据）                          |
-| -------------------------------------------------- | --------------------------------------------------- |
-| ![服务商选择](docs/screenshots/remi-providers.png) | ![勾选模型](docs/screenshots/remi-model-picker.png) |
-
-### 用 ChatGPT 登录 Codex
-
-安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后，在「模型连接」里选「Codex」。Remi 会优先使用本机已有的 ChatGPT 登录。未登录时，点击「使用 ChatGPT 登录」，在系统浏览器授权后回到 Remi 勾选模型。通过 [Codex App Server](https://developers.openai.com/codex/app-server/) 获取目录和处理对话，无需给 Remi 填写 OpenAI API Key。
-
-Codex 管理登录凭证。Remi 只保存选中的模型，移除连接不会退出 CLI。选为默认后，对话和主动聊天使用该账号的 Codex 额度。不希望后台调用时，可在「互动偏好」关闭主动聊天。
-
-### 桌面互动
-
-点击角色可以展开输入框。输入「你好」会看到挥手，「陪我读书」会让她拿起书，「晚安」会进入睡眠。再次点击即可唤醒。回复出现后就能继续输入，按 Esc 可收起气泡。
-
-![Remi 聊天气泡](docs/screenshots/remi-chat.png)
-
-| 设置     | 可以做什么                                                                   |
-| -------- | ---------------------------------------------------------------------------- |
-| 桌面形象 | 逐个预览 11 组动作，修改名字、大小和透明度，导入或切换 PNG 角色包            |
-| 互动偏好 | 设置主动聊天、勿扰、定时安静和散步，编辑性格文件 `SOUL.md`                   |
-| 记忆管理 | 搜索、筛选、更正、置顶、归档、恢复、删除记忆，查看来源并合并重复项           |
-| 模型连接 | 管理服务商、接口地址、密钥和模型，随时切换当前模型                           |
-| 高级设置 | 查看 25 个内置工具、运行诊断和请求日志，调整主动聊天间隔，导入或导出角色档案 |
-
-![Remi 桌面形象设置](docs/screenshots/remi-settings.png)
-
-新安装默认原地陪伴。升级会保留旧版的自动散步偏好，可在右键菜单中直接关闭。打开「互动偏好 → 自动散步」后，可以单独调整出发间隔和移动速度。悠闲、正常、轻快三档每步分别约 1.35 秒、1 秒和 0.8 秒。每次落脚只前进一个步长。[查看桌面散步效果](docs/screenshots/remi-walk.gif)。手动拖动、待机和小动作不调用模型。系统开启「减少动态效果」时，角色动画显示静态帧。
-
-## 聊天与提醒
-
-可以直接说「半小时后提醒我喝水」「记一条笔记，周五带书」「列出今天的待办」。模型可调用本地的时间、记忆、笔记、提醒、待办、日程与诊断工具。主动聊天只能调用其中 12 个只读工具。
-
-- 主动聊天默认约每 10 分钟检查一次。检查时可能调用模型，也可能保持安静。默认发言冷却 30 分钟，每小时最多两次。
-- 一次性提醒在创建后由本机计时。勿扰只暂停主动聊天。若气泡被占用，Remi 会等待重试。退出应用期间到期的提醒会在下次启动后补发。
-- 对话保存在本机，模型请求包含最近至多 12 条消息、性格和相关长期记忆。使用外部服务时，这些内容会发往所选服务商。
-
-## 数据与备份
-
-应用沿用 `dev.remi.personal-agent` 数据目录。SQLite 保存对话、记忆、便签、任务、设置与运行记录。API Key 单独保存在仅当前用户可读写的本地明文凭证文件中。角色档案只迁移身份、性格、长期记忆、关系和偏好，导入前会创建本地备份。密钥、近期对话、任务和日志不随档案迁移。
-
-「清空当前对话」保留长期记忆和日志。在「高级设置 → 请求日志」可以查看最近 50 条摘要，也可以单独清空全部模型请求日志。默认不保存新的请求和响应正文。调试时可以为本次运行打开正文记录，重启后自动关闭。过去已保存的正文会保留，直到手动清空。
-
-## 阅读 Agent 代码
-
-[从「我是谁？」读懂一轮对话](src/agent/README.md)介绍消息队列、提示词、工具调用、长期记忆和动作执行，并列出每个模块的入口和测试。
-
-调整个人口吻可直接在「互动偏好 → 性格与说话方式」编辑 `SOUL.md`，点「保存性格」后下一轮生效。「高级设置 → 角色档案」用于备份和导入。开发者可在 [prompts/](src/agent/prompts/) 修改随程序发布的聊天、主动聊天和动作格式规则。
-
-## 开发和构建
-
-安装 Node.js、Rust stable 和 Apple Command Line Tools，在仓库根目录运行以下命令。
+在 Mac 上安装 Node.js、稳定版 Rust 和 Xcode 命令行工具，然后在项目根目录运行以下命令。
 
 ```bash
 npm ci
 npm run tauri -- dev
 ```
 
-首次启动时，如果没有服务商配置，可用 `REMI_LLM_BASE_URL` 和 `REMI_LLM_MODEL` 初始化接口和模型。密钥在应用内设置。
+1. 右键点击 Remi，打开「设置」里的[模型连接](docs/screenshots/remi-providers.png)。
+2. 选择服务商并填入密钥，或安装 [Codex 命令行工具](https://developers.openai.com/codex/cli/)，用 ChatGPT 账号登录。
+3. [勾选模型](docs/screenshots/remi-model-picker.png)，点击「添加到可用列表」，再点「设为默认」。
 
-```bash
-npm run typecheck
-npm test
-cargo test --manifest-path src-tauri/Cargo.toml
-npm run tauri -- build --bundles app
-```
+在设置里，你还可以[给 Remi 换个形象](docs/screenshots/remi-settings.png)，调整她说话的口吻，或查看和更正她记住的事。
 
-生成的应用位于 `src-tauri/target/release/bundle/macos/Remi.app`。可将其复制到「应用程序」。开发资料见[架构](ARCHITECTURE.md)、[动画与资源检查](docs/character-animation-spec.md)和[更新记录](CHANGELOG.md)。
+### 隐私
+
+对话和记忆保存在你的 Mac 上。使用远程模型时，服务商会收到近期对话、相关记忆和 Remi 的性格设定。主动聊天也可能在后台调用模型，可在「互动偏好」中关闭。
+
+密钥以明文保存在本机的独立文件中，仅当前用户可读写。
+
+---
+
+[对话流程](src/agent/README.md) · [项目架构](ARCHITECTURE.md) · [更新记录](CHANGELOG.md)
